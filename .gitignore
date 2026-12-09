@@ -8,8 +8,10 @@
 **/node_modules/
 **/__pycache__/
 **/.ce/
-ce/benchmarks/work/
-ce/artifacts/
+**/.mue/
+**/artifacts/
+.archive/
+mue/benchmarks/work/
 fx*/
 LIBFX_RESEARCH.md
 libfx_*/

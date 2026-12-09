@@ -1,0 +1,14 @@
+[package]
+name = "mue-core"
+description = "The bounded, host-independent μe agent state machine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

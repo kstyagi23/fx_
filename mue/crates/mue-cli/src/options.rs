@@ -1,0 +1,265 @@
+use mue_core::{Error, Result};
+use std::path::PathBuf;
+
+pub const HELP: &str = "\
+μe (Mew-ee) - native agent harness
+
+Usage:
+  mue                        Start a persistent conversation
+  mue ask [options] <prompt>  Run one task; use - to read the prompt from stdin
+  mue resume [options]       Continue an interrupted saved session
+  mue worker [options]       Run the NDJSON host protocol over stdin/stdout
+  mue tools [options]        Print the installed tool contracts as JSON
+  mue tool <name> <json>     Invoke a native or installed toolkit tool directly
+  mue --version
+
+Options:
+  --config <path>            JSON model configuration
+  --env-file <path>          Provider settings; defaults to .env in cwd or parent
+  --base-url <url>           OpenAI-compatible API base URL
+  --api-key <key>            API key (or MUE_API_KEY / LLM_API_KEY)
+  --api <type>               chat_completions or responses; inferred from full URL
+  --model <id>               Model ID (otherwise LLM_MODEL_ID from environment)
+  --context-window <tokens>  Required model context capacity (or MUE_CONTEXT_WINDOW)
+  --reasoning <effort>       none|minimal|low|medium|high|xhigh|max; default omits it
+  --reasoning-summary <type> Responses: auto|concise|detailed
+  --reasoning-mode <mode>    Responses: standard|pro, when supported
+  --reasoning-context <type> Responses: auto|current_turn|all_turns
+  --thinking <type>          Chat-compatible extension: enabled|disabled
+  --output-limit-field <key> Chat: max_completion_tokens (default) or max_tokens
+  --workspace <path>         Working directory for native tools
+  --instructions <text>      System instructions
+  --instructions-file <path> Read system instructions from a UTF-8 file
+  --tools <names>            Comma-separated capability allowlist, or none
+  --toolkit <manifest>       Install a command toolkit; repeatable
+  --system-paths             Permit file tools to access paths outside workspace
+  --session <id>             Stable saved conversation ID
+  --session-file <path>      Explicit checkpoint path
+  --state-dir <path>         Session storage directory
+  --ephemeral               Keep this conversation in memory
+  --max-steps <n>            Maximum model requests per turn (default 32)
+  --max-output-tokens <n>    Requested model output limit (default 4096)
+  --context-bytes <n>        Request context byte budget (default 262144)
+  --no-compact              Disable automatic context summarization
+  --compact-percent <n>      Compaction threshold, 50..95 (default 80)
+  --timeout-seconds <n>      Whole-turn deadline (default 300)
+  --tool-timeout-seconds <n> Tool deadline (default 30)
+  --json                    Print one JSON result
+  --events                  Stream NDJSON events
+
+Provider variables: MUE_BASE_URL, MUE_API_KEY, MUE_MODEL, MUE_CONTEXT_WINDOW.
+Legacy CE_*, LLM_* and OPENAI_* aliases remain supported.
+";
+
+#[derive(Debug)]
+pub enum Command {
+    Help,
+    Version,
+    Chat,
+    Ask { prompt: String },
+    Resume,
+    Worker,
+    Tools,
+    Tool { name: String, input: String },
+}
+
+pub struct Options {
+    pub command: Command,
+    pub workspace: PathBuf,
+    pub env_file: Option<PathBuf>,
+    pub config_file: Option<PathBuf>,
+    pub base_url: Option<String>,
+    pub api_key: Option<String>,
+    pub api: Option<String>,
+    pub model: Option<String>,
+    pub context_window: Option<String>,
+    pub reasoning: Option<String>,
+    pub reasoning_summary: Option<String>,
+    pub reasoning_mode: Option<String>,
+    pub reasoning_context: Option<String>,
+    pub thinking: Option<String>,
+    pub output_limit_field: Option<String>,
+    pub instructions: Option<String>,
+    pub instructions_file: Option<PathBuf>,
+    pub tools: Option<Vec<String>>,
+    pub toolkits: Vec<PathBuf>,
+    pub system_paths: bool,
+    pub session: Option<String>,
+    pub session_file: Option<PathBuf>,
+    pub state_dir: Option<PathBuf>,
+    pub ephemeral: bool,
+    pub max_steps: u32,
+    pub max_output_tokens: u32,
+    pub context_bytes: usize,
+    pub compact: bool,
+    pub compact_percent: u32,
+    pub timeout_seconds: u64,
+    pub tool_timeout_seconds: u64,
+    pub json: bool,
+    pub events: bool,
+}
+
+impl Options {
+    pub fn parse(args: impl Iterator<Item = String>) -> Result<Self> {
+        let mut options = Self {
+            command: Command::Chat,
+            workspace: PathBuf::from("."),
+            env_file: None,
+            config_file: None,
+            base_url: None,
+            api_key: None,
+            api: None,
+            model: None,
+            context_window: None,
+            reasoning: None,
+            reasoning_summary: None,
+            reasoning_mode: None,
+            reasoning_context: None,
+            thinking: None,
+            output_limit_field: None,
+            instructions: None,
+            instructions_file: None,
+            tools: None,
+            toolkits: Vec::new(),
+            system_paths: false,
+            session: None,
+            session_file: None,
+            state_dir: None,
+            ephemeral: false,
+            max_steps: 32,
+            max_output_tokens: 4096,
+            context_bytes: 256 * 1024,
+            compact: true,
+            compact_percent: 80,
+            timeout_seconds: 300,
+            tool_timeout_seconds: 30,
+            json: false,
+            events: false,
+        };
+        let mut args = args.peekable();
+        let name = if args.peek().is_some_and(|arg| !arg.starts_with('-')) {
+            args.next().unwrap_or_default()
+        } else {
+            String::new()
+        };
+        let mut positional = Vec::new();
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "--help" | "-h" => {
+                    options.command = Command::Help;
+                    return Ok(options);
+                }
+                "--version" | "-V" => {
+                    options.command = Command::Version;
+                    return Ok(options);
+                }
+                "--" => {
+                    positional.extend(args);
+                    break;
+                }
+                "--env-file" => options.env_file = Some(next(&mut args, &arg)?.into()),
+                "--config" => options.config_file = Some(next(&mut args, &arg)?.into()),
+                "--workspace" => options.workspace = next(&mut args, &arg)?.into(),
+                "--base-url" => options.base_url = Some(next(&mut args, &arg)?),
+                "--api-key" => options.api_key = Some(next(&mut args, &arg)?),
+                "--api" => options.api = Some(next(&mut args, &arg)?),
+                "--model" | "--model-id" => options.model = Some(next(&mut args, &arg)?),
+                "--context-window" => options.context_window = Some(next(&mut args, &arg)?),
+                "--reasoning" => options.reasoning = Some(next(&mut args, &arg)?),
+                "--reasoning-summary" => options.reasoning_summary = Some(next(&mut args, &arg)?),
+                "--reasoning-mode" => options.reasoning_mode = Some(next(&mut args, &arg)?),
+                "--reasoning-context" => options.reasoning_context = Some(next(&mut args, &arg)?),
+                "--thinking" => options.thinking = Some(next(&mut args, &arg)?),
+                "--output-limit-field" => options.output_limit_field = Some(next(&mut args, &arg)?),
+                "--instructions" => options.instructions = Some(next(&mut args, &arg)?),
+                "--instructions-file" => {
+                    options.instructions_file = Some(next(&mut args, &arg)?.into())
+                }
+                "--toolkit" => options.toolkits.push(next(&mut args, &arg)?.into()),
+                "--tools" => {
+                    let value = next(&mut args, &arg)?;
+                    options.tools = Some(if value == "none" {
+                        Vec::new()
+                    } else {
+                        value.split(',').map(str::to_owned).collect()
+                    });
+                }
+                "--system-paths" => options.system_paths = true,
+                "--session" => options.session = Some(next(&mut args, &arg)?),
+                "--session-file" => options.session_file = Some(next(&mut args, &arg)?.into()),
+                "--state-dir" => options.state_dir = Some(next(&mut args, &arg)?.into()),
+                "--ephemeral" => options.ephemeral = true,
+                "--max-steps" => options.max_steps = number(&mut args, &arg)?,
+                "--max-output-tokens" => options.max_output_tokens = number(&mut args, &arg)?,
+                "--context-bytes" => options.context_bytes = number(&mut args, &arg)?,
+                "--no-compact" => options.compact = false,
+                "--compact-percent" => options.compact_percent = number(&mut args, &arg)?,
+                "--timeout-seconds" => options.timeout_seconds = number(&mut args, &arg)?,
+                "--tool-timeout-seconds" => options.tool_timeout_seconds = number(&mut args, &arg)?,
+                "--json" => options.json = true,
+                "--events" => options.events = true,
+                "-" => positional.push(arg),
+                value if value.starts_with('-') => {
+                    return Err(Error::new("usage", format!("unknown option: {value}")));
+                }
+                _ => positional.push(arg),
+            }
+        }
+        options.command = match name.as_str() {
+            "" | "chat" => Command::Chat,
+            "help" => Command::Help,
+            "version" => Command::Version,
+            "ask" if !positional.is_empty() => Command::Ask {
+                prompt: positional.join(" "),
+            },
+            "ask" => return Err(Error::new("usage", "mue ask needs a prompt")),
+            "resume" => Command::Resume,
+            "worker" => Command::Worker,
+            "tools" => Command::Tools,
+            "tool" if positional.len() == 2 => Command::Tool {
+                name: positional[0].clone(),
+                input: positional[1].clone(),
+            },
+            "tool" => {
+                return Err(Error::new(
+                    "usage",
+                    "mue tool needs a name and one JSON argument",
+                ));
+            }
+            _ => return Err(Error::new("usage", format!("unknown command: {name}"))),
+        };
+        if options.timeout_seconds == 0 || options.tool_timeout_seconds == 0 {
+            return Err(Error::new("usage", "timeouts must be positive"));
+        }
+        if matches!(options.command, Command::Resume)
+            && options.session.is_none()
+            && options.session_file.is_none()
+        {
+            return Err(Error::new(
+                "usage",
+                "resume requires --session or --session-file",
+            ));
+        }
+        if options.ephemeral && (options.session.is_some() || options.session_file.is_some()) {
+            return Err(Error::new(
+                "usage",
+                "--ephemeral cannot select a saved session",
+            ));
+        }
+        if options.json && options.events {
+            return Err(Error::new("usage", "choose --json or --events"));
+        }
+        Ok(options)
+    }
+}
+
+fn next(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<String> {
+    args.next()
+        .ok_or_else(|| Error::new("usage", format!("{flag} needs a value")))
+}
+
+fn number<T: std::str::FromStr>(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<T> {
+    next(args, flag)?
+        .parse()
+        .map_err(|_| Error::new("usage", format!("{flag} needs a positive integer")))
+}

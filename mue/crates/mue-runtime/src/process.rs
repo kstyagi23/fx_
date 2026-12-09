@@ -1,0 +1,153 @@
+use crate::io_error;
+use mue_core::{Error, Result};
+#[cfg(windows)]
+use process_wrap::tokio::JobObject;
+#[cfg(unix)]
+use process_wrap::tokio::ProcessGroup;
+use process_wrap::tokio::{CommandWrap, KillOnDrop};
+use serde::Serialize;
+use std::{io, path::Path, process::Stdio, time::Duration};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
+use tokio_util::sync::CancellationToken;
+
+const STOP_TIMEOUT: Duration = Duration::from_secs(5);
+const PROVIDER_ENV_KEYS: &[&str] = &[
+    "LLM_API_KEY",
+    "CE_API_KEY",
+    "MUE_API_KEY",
+    "OPENAI_API_KEY",
+    "AZURE_OPENAI_API_KEY",
+    "AI_GATEWAY_API_KEY",
+    "ANTHROPIC_API_KEY",
+];
+
+#[derive(Serialize)]
+pub(crate) struct ProcessOutput {
+    pub exit_code: Option<i32>,
+    pub success: bool,
+    pub stdout: String,
+    pub stderr: String,
+}
+
+pub(crate) async fn run_process(
+    program: &str,
+    args: &[String],
+    workspace: &Path,
+    input: Option<Vec<u8>>,
+    output_limit: usize,
+    deadline: Duration,
+    cancel: &CancellationToken,
+) -> Result<ProcessOutput> {
+    if cancel.is_cancelled() {
+        return Err(Error::new(
+            "cancelled",
+            "command cancelled before it started",
+        ));
+    }
+    let mut command = CommandWrap::with_new(program, |command| {
+        command
+            .args(args)
+            .current_dir(workspace)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        for key in PROVIDER_ENV_KEYS {
+            command.env_remove(key);
+        }
+    });
+    command.wrap(KillOnDrop);
+    #[cfg(windows)]
+    command.wrap(JobObject);
+    #[cfg(unix)]
+    command.wrap(ProcessGroup::leader());
+    let mut child = command
+        .spawn()
+        .map_err(|error| io_error("start command", error))?;
+    let stdin = child.stdin().take();
+    let stdout = child
+        .stdout()
+        .take()
+        .ok_or_else(|| Error::new("command_pipe", "missing stdout pipe"))?;
+    let stderr = child
+        .stderr()
+        .take()
+        .ok_or_else(|| Error::new("command_pipe", "missing stderr pipe"))?;
+    let operation = async {
+        let input_write = async move {
+            if let Some(mut pipe) = stdin {
+                if let Some(input) = input {
+                    pipe.write_all(&input).await?;
+                }
+                pipe.shutdown().await?;
+            }
+            Ok::<_, io::Error>(())
+        };
+        let (status, stdout, stderr, ()) = tokio::try_join!(
+            child.wait(),
+            read_limited(stdout, output_limit),
+            read_limited(stderr, output_limit),
+            input_write,
+        )?;
+        Ok::<_, io::Error>(ProcessOutput {
+            exit_code: status.code(),
+            success: status.success(),
+            stdout: String::from_utf8_lossy(&stdout).into_owned(),
+            stderr: String::from_utf8_lossy(&stderr).into_owned(),
+        })
+    };
+    let result = tokio::select! {
+        biased;
+        _ = cancel.cancelled() => Err(Error::new("cancelled", "command cancelled")),
+        result = tokio::time::timeout(deadline, operation) => match result {
+            Err(_) => Err(Error::new("tool_timeout", "command exceeded its time limit")),
+            Ok(Err(error)) if error.kind() == io::ErrorKind::FileTooLarge =>
+                Err(Error::new("tool_output_limit", "command exceeded its output limit")),
+            Ok(Err(error)) => Err(io_error("run command", error)),
+            Ok(Ok(output)) => Ok(output),
+        },
+    };
+    if result.is_err() {
+        child
+            .start_kill()
+            .map_err(|error| io_error("stop command group", error))?;
+        tokio::time::timeout(STOP_TIMEOUT, child.wait())
+            .await
+            .map_err(|_| {
+                Error::new(
+                    "command_cleanup",
+                    "command group did not exit after termination",
+                )
+            })?
+            .map_err(|error| io_error("reap command group", error))?;
+    }
+    result
+}
+
+async fn read_limited(reader: impl AsyncRead + Unpin, limit: usize) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    reader
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)
+        .await?;
+    if bytes.len() > limit {
+        return Err(io::Error::new(
+            io::ErrorKind::FileTooLarge,
+            "command output limit",
+        ));
+    }
+    Ok(bytes)
+}
+
+pub(crate) fn shell_command(command: &str) -> (String, Vec<String>) {
+    #[cfg(windows)]
+    {
+        (
+            std::env::var("COMSPEC").unwrap_or_else(|_| "cmd.exe".into()),
+            vec!["/D".into(), "/S".into(), "/C".into(), command.into()],
+        )
+    }
+    #[cfg(not(windows))]
+    {
+        ("/bin/sh".into(), vec!["-c".into(), command.into()])
+    }
+}

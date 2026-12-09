@@ -1,0 +1,11 @@
+μe native agent runtime
+
+This implementation translates and adapts agent-runtime behavior from fx,
+https://github.com/vercel-labs/fx.
+
+Original fx copyright: Copyright 2025 Vercel, Inc.
+Original fx license: Apache License, Version 2.0.
+
+The Rust source files are new implementations. This notice preserves attribution
+for the original behavioral adaptation. Subsequent work is described in the
+project's documentation and Git history.

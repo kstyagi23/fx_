@@ -1,0 +1,37 @@
+# μe verification
+
+The pre-migration engine passed 41 Rust tests on this Windows x64 device on
+December 9, 2026. The baseline is preserved in Git commit `268d642`.
+
+## Milestone 1: native μe identity
+
+Executed on Windows x64 on December 9, 2026:
+
+- Formatting and Clippy with warnings denied: passed.
+- Rust tests: 42 passed.
+- Release build and `mue --version`: passed.
+- Executable/C integration checks: 22 passed.
+- TLA+ recovery model: correct case passed and both defects detected.
+- Release executable SHA-256:
+  `2a92b06bf50722370abcbb0a0f5582e3382ac7232dd18ac3af7b6c059905c91d`.
+
+Release validation uses:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo build --workspace --release --locked
+python scripts/verify.py
+python tests/tla/check.py --download
+```
+
+The executable/C integration suite uses local scripted providers and checks
+streaming, reasoning replay, file effects, exclusive ownership, process
+cleanup, recovery, and context compaction.
+
+The abstract recovery model and its planted defects are covered by the TLA+
+checker. These checks establish recovery-policy behavior, not model quality.
+
+Native platform execution is distinguished from target compilation. The CI
+matrix is at `../../../.github/workflows/mue-desktop.yml`.

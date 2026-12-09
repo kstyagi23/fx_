@@ -1,0 +1,19 @@
+[package]
+name = "mue-ffi"
+description = "Versioned C ABI for the μe state machine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "mue_ffi"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+mue-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
