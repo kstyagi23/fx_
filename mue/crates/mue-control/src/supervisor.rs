@@ -117,6 +117,8 @@ pub struct Agent {
     pub wait: Option<Wait>,
     pub mailbox: Vec<String>,
     pub result: Option<Value>,
+    #[serde(default)]
+    pub reported: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -191,6 +193,7 @@ impl Supervisor {
             wait: None,
             mailbox: Vec::new(),
             result: None,
+            reported: false,
         };
         let mut state = Self {
             version: CONTROL_VERSION,
@@ -237,7 +240,7 @@ impl Supervisor {
                 || !(1..=MAX_LEVEL).contains(&agent.level)
                 || !(1..=MAX_LEVEL).contains(&task.level_floor)
                 || agent.mailbox.len() > self.limits.max_mailbox
-                || task.owner != *id
+                || (task.owner != *id && !agent.status.terminal())
             {
                 return Err(Error::new(
                     "run_snapshot",
@@ -293,6 +296,186 @@ impl Supervisor {
         }
         self.effect_counter += 1;
         Ok(format!("effect-{}", self.effect_counter))
+    }
+
+    pub fn spawn(
+        &mut self,
+        caller: &str,
+        key: &str,
+        prompt: String,
+        requested_tools: Option<BTreeSet<String>>,
+        read_only: bool,
+    ) -> Result<String> {
+        let key = format!("{caller}/{key}");
+        if let Some(existing) = self.creations.get(&key) {
+            return Ok(existing.clone());
+        }
+        bounded_text(&prompt)?;
+        if self.status != RunStatus::Running || !self.swarm {
+            return Err(Error::new(
+                "swarm_disabled",
+                "delegation is disabled for this run",
+            ));
+        }
+        let parent = self
+            .agents
+            .get(caller)
+            .ok_or_else(|| Error::new("agent_missing", "unknown creator"))?;
+        let floor = self.tasks[&parent.task].level_floor.max(parent.level);
+        if floor >= MAX_LEVEL {
+            return Err(Error::new(
+                "delegation_depth",
+                "level four is the final agent level; perform this work locally",
+            ));
+        }
+        if self.agents.len() >= self.limits.max_agents || self.tasks.len() >= self.limits.max_tasks
+        {
+            return Err(Error::new(
+                "agent_limit",
+                "run-wide agent/task creation budget exhausted",
+            ));
+        }
+        let tools = requested_tools.unwrap_or_else(|| parent.tools.clone());
+        if !tools.is_subset(&parent.tools) || (parent.read_only && !read_only) {
+            return Err(Error::new(
+                "capability_denied",
+                "a child cannot enlarge its creator's capabilities",
+            ));
+        }
+        let id = format!("agent-{}", self.agents.len());
+        let task_id = format!("task-{}", self.tasks.len() + 1);
+        let agent = Agent {
+            id: id.clone(),
+            parent: Some(caller.into()),
+            level: parent.level + 1,
+            task: task_id.clone(),
+            status: AgentStatus::Ready,
+            tools,
+            read_only,
+            wait: None,
+            mailbox: Vec::new(),
+            result: None,
+            reported: false,
+        };
+        self.tasks.insert(
+            task_id.clone(),
+            Task {
+                id: task_id,
+                prompt,
+                owner: id.clone(),
+                generation: 1,
+                level_floor: floor + 1,
+                status: TaskStatus::Running,
+                dependencies: Vec::new(),
+            },
+        );
+        self.agents.insert(id.clone(), agent);
+        self.creations.insert(key, id.clone());
+        self.emit(
+            "agent.created",
+            caller,
+            json!({"agent_id":id,"level":self.agents[&id].level}),
+        )?;
+        Ok(id)
+    }
+
+    pub fn wait_for(&mut self, caller: &str, call_id: String, agents: Vec<String>) -> Result<()> {
+        if agents.is_empty()
+            || agents.len() > self.limits.max_agents
+            || agents.iter().any(|id| !self.is_descendant(id, caller))
+        {
+            return Err(Error::new(
+                "agent_wait",
+                "wait requires descendants owned by the caller",
+            ));
+        }
+        let agent = self
+            .agents
+            .get_mut(caller)
+            .ok_or_else(|| Error::new("agent_missing", "unknown caller"))?;
+        agent.status = AgentStatus::Waiting;
+        agent.wait = Some(Wait { call_id, agents });
+        self.emit("agent.waiting", caller, json!({}))
+    }
+
+    pub fn send(&mut self, caller: &str, target: &str, message: String) -> Result<()> {
+        bounded_text(&message)?;
+        if !self.owns(caller, target) {
+            return Err(Error::new(
+                "capability_denied",
+                "message target is outside the caller's subtree",
+            ));
+        }
+        let agent = self
+            .agents
+            .get_mut(target)
+            .ok_or_else(|| Error::new("agent_missing", "unknown target"))?;
+        if agent.mailbox.len() >= self.limits.max_mailbox {
+            return Err(Error::new("mailbox_full", "agent inbox is full"));
+        }
+        agent.mailbox.push(message);
+        self.emit("agent.message", caller, json!({"agent_id":target}))
+    }
+
+    /// The host first quiesces source effects. Generation fencing rejects late
+    /// results; a transferred task retains its delegation floor.
+    pub fn handoff(&mut self, caller: &str, task_id: &str, target: &str) -> Result<String> {
+        let task = self
+            .tasks
+            .get(task_id)
+            .ok_or_else(|| Error::new("task_missing", "unknown task"))?;
+        let source = task.owner.clone();
+        if source == target || !self.owns(caller, &source) || !self.owns(caller, target) {
+            return Err(Error::new(
+                "task_owner",
+                "handoff requires two owned agents",
+            ));
+        }
+        let from = self
+            .agents
+            .get(&source)
+            .ok_or_else(|| Error::new("agent_missing", "missing source"))?;
+        let to = self
+            .agents
+            .get(target)
+            .ok_or_else(|| Error::new("agent_missing", "missing recipient"))?;
+        if matches!(from.status, AgentStatus::Running | AgentStatus::Waiting)
+            || !to.status.terminal()
+            || self
+                .agents
+                .values()
+                .any(|a| self.is_descendant(&a.id, &source) && !a.status.terminal())
+        {
+            return Err(Error::new(
+                "task_busy",
+                "source must be quiescent and recipient idle",
+            ));
+        }
+        let tools = from.tools.intersection(&to.tools).cloned().collect();
+        let read_only = from.read_only || to.read_only;
+        let floor = task.level_floor.max(from.level).max(to.level);
+        let task = self.tasks.get_mut(task_id).expect("validated task");
+        task.generation += 1;
+        task.owner = target.into();
+        task.level_floor = floor;
+        task.status = TaskStatus::Running;
+        let from = self.agents.get_mut(&source).expect("validated source");
+        from.status = AgentStatus::Cancelled;
+        from.wait = None;
+        from.reported = true;
+        let to = self.agents.get_mut(target).expect("validated target");
+        to.task = task_id.into();
+        to.status = AgentStatus::Ready;
+        to.tools = tools;
+        to.read_only = read_only;
+        to.reported = false;
+        to.result = None;
+        self.emit(
+            "task.transferred",
+            caller,
+            json!({"task_id":task_id,"from":source,"to":target}),
+        )?;
+        Ok(source)
     }
 
     pub fn reserve_model(&mut self, effect: &str, tokens: u64) -> Result<()> {

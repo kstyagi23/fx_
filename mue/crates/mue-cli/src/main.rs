@@ -79,6 +79,30 @@ struct Host {
 }
 
 async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
+    if matches!(options.command, Command::Status) {
+        let run =
+            mue_runtime::RunStore::inspect(options.run_file.as_ref().expect("validated run path"))?
+                .ok_or_else(|| Error::new("run_missing", "no saved run exists"))?;
+        if options.json {
+            write_json(&serde_json::json!({"run":run.state,"revision":run.revision}))?;
+        } else {
+            println!(
+                "μe run {} · {:?} · {} model requests · {} charged tokens",
+                run.state.id, run.state.status, run.state.model_requests, run.state.charged_tokens
+            );
+            for agent in run.state.agents.values() {
+                println!(
+                    "{}{} · level {} · {:?} · {}",
+                    "  ".repeat(agent.level.saturating_sub(1) as usize),
+                    agent.id,
+                    agent.level,
+                    agent.status,
+                    agent.task
+                );
+            }
+        }
+        return Ok(0);
+    }
     let mut tools = ToolRegistry::new();
     tools.register_builtins()?;
     for manifest in &options.toolkits {
@@ -140,6 +164,10 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
             ..CompactionConfig::default()
         },
     };
+    if matches!(options.command, Command::Run { .. }) || options.run_file.is_some() || options.swarm
+    {
+        return managed_once(options, config, provider_config, tools, context, cancel).await;
+    }
     let store = if options.ephemeral {
         None
     } else {
@@ -223,6 +251,99 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
         }
         _ => Err(Error::new("command", "unsupported command")),
     }
+}
+
+async fn managed_once(
+    options: Options,
+    config: EngineConfig,
+    provider_config: ProviderConfig,
+    tools: ToolRegistry,
+    context: ToolContext,
+    cancel: CancellationToken,
+) -> Result<u8> {
+    let resume = matches!(options.command, Command::Resume);
+    let prompt = match &options.command {
+        Command::Run { prompt } | Command::Ask { prompt } if prompt == "-" => read_prompt_stdin()?,
+        Command::Run { prompt } | Command::Ask { prompt } => prompt.clone(),
+        Command::Resume => String::new(),
+        _ => {
+            return Err(Error::new(
+                "usage",
+                "supervised execution requires run, ask, or resume",
+            ));
+        }
+    };
+    let id = format!(
+        "run-{:x}-{:x}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| Error::new("clock", "invalid system clock"))?
+            .as_nanos(),
+        std::process::id()
+    );
+    let path = if options.ephemeral {
+        None
+    } else {
+        Some(options.run_file.clone().unwrap_or_else(|| {
+            options
+                .state_dir
+                .clone()
+                .unwrap_or_else(default_state_directory)
+                .join("runs")
+                .join(&id)
+                .join("run.sqlite")
+        }))
+    };
+    let mut run = mue_runtime::ManagedRun::open(
+        mue_runtime::ManagedConfig {
+            id,
+            prompt,
+            engine: config,
+            swarm: options.swarm,
+            limits: options.run_limits,
+        },
+        std::sync::Arc::new(OpenAiProvider::new(provider_config)?),
+        tools,
+        context,
+        path.as_deref(),
+        resume,
+    )
+    .await?;
+    if !options.json
+        && !options.events
+        && let Some(path) = &path
+    {
+        eprintln!("Run: {}", path.display());
+    }
+    let mut output_error = None;
+    let report = run
+        .run(
+            cancel.clone(),
+            Duration::from_secs(options.timeout_seconds),
+            &mut |event| {
+                if options.events
+                    && output_error.is_none()
+                    && let Err(error) = write_json(&event)
+                {
+                    output_error = Some(error);
+                    cancel.cancel();
+                }
+            },
+        )
+        .await?;
+    if let Some(error) = output_error {
+        return Err(error);
+    }
+    if options.json {
+        write_json(&report)?;
+    } else if !options.events {
+        println!("{}", report.text);
+    }
+    Ok(match report.status {
+        mue_control::RunStatus::Completed => 0,
+        mue_control::RunStatus::Paused | mue_control::RunStatus::Cancelled => 130,
+        _ => 3,
+    })
 }
 
 async fn run_once(host: &mut Host, mode: OutputMode) -> Result<u8> {

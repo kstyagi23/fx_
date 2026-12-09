@@ -80,7 +80,7 @@ pub trait Tool: Send + Sync {
     -> ToolFuture<'a>;
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct ToolRegistry {
     tools: BTreeMap<String, Arc<dyn Tool>>,
 }

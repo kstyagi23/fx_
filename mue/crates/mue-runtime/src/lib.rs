@@ -1,6 +1,8 @@
 //! Native effects for the shared μe state machine.
 
+mod agent_tools;
 mod config;
+mod managed;
 mod process;
 mod provider;
 mod responses;
@@ -11,7 +13,9 @@ mod store;
 mod toolkit;
 mod tools;
 
+pub use agent_tools::agent_definitions;
 pub use config::{Environment, ProviderConfig};
+pub use managed::{ManagedConfig, ManagedReport, ManagedRun};
 pub use provider::{ModelFuture, ModelProvider, OpenAiProvider, ProviderFailure};
 pub use run_store::{Commit as RunCommit, EffectRecord, EffectState, RunStore, StoredRun};
 pub use runner::{RunOptions, run_turn};

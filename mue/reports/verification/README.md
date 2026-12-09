@@ -22,6 +22,15 @@ version smoke check passed on Windows x64. New tests cover exclusive ownership,
 atomic rollback, revision conflicts, preservation of recorded effects, reopening
 pending work, and conservative model-budget accounting.
 
+## Milestone 3: four-level supervised execution
+
+Formatting, warning-free Clippy, 50 Rust tests, release build, and 24
+executable/C checks passed on Windows x64. The actual release executable
+completed a root/child/grandchild/great-grandchild task with one model slot,
+rejected level five, and recovered its accepted input after hard termination.
+Runtime checks also cover parked joins, task-transfer depth preservation, and
+conservative accounting across pause/resume.
+
 Release validation uses:
 
 ```sh

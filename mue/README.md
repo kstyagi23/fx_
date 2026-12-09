@@ -58,6 +58,17 @@ Use `--ephemeral` for memory-only work.
 
 ## Expansion and embedding
 
+Supervised runs add durable coordination and optional four-level delegation:
+
+```sh
+mue run --run-file task.sqlite "Complete this task."
+mue run --swarm --run-file swarm.sqlite "Delegate and complete this task."
+mue status --run-file swarm.sqlite --tree
+mue resume --run-file swarm.sqlite
+```
+
+See [swarm execution](docs/SWARM.md) and [durable storage](docs/RUNS.md).
+
 Command toolkits are installed through explicit versioned manifests:
 
 ```sh

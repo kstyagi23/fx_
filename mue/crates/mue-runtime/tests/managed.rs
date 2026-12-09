@@ -1,0 +1,250 @@
+use mue_control::{MAX_LEVEL, ROOT, RunLimits, RunStatus};
+use mue_core::{
+    Completion, EngineConfig, Event, Failure, FinishReason, ModelRequest, Role, ToolCall, Usage,
+};
+use mue_runtime::{
+    CancellationToken, ManagedConfig, ManagedRun, ModelFuture, ModelProvider, ProviderFailure,
+    RunStore, ToolContext, ToolRegistry,
+};
+use serde_json::{Value, json};
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+    time::Duration,
+};
+
+struct Nested {
+    calls: AtomicUsize,
+}
+
+fn complete(text: &str, calls: Vec<ToolCall>) -> Completion {
+    Completion {
+        text: text.into(),
+        reasoning: String::new(),
+        reasoning_field: None,
+        response_items: vec![],
+        finish_reason: if calls.is_empty() {
+            FinishReason::Stop
+        } else {
+            FinishReason::ToolCalls
+        },
+        tool_calls: calls,
+        usage: Usage {
+            input_tokens: Some(10),
+            output_tokens: Some(10),
+            ..Usage::default()
+        },
+    }
+}
+
+fn call(name: &str, arguments: Value) -> Completion {
+    complete(
+        "",
+        vec![ToolCall {
+            id: format!("{name}-call"),
+            name: name.into(),
+            arguments: arguments.to_string(),
+        }],
+    )
+}
+
+impl ModelProvider for Nested {
+    fn complete<'a>(
+        &'a self,
+        request: &'a ModelRequest,
+        _bound: usize,
+        _cancel: &'a CancellationToken,
+        _emit: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            let last = request.messages.iter().rev().find(|m| m.role == Role::Tool);
+            let response = match last {
+                None => call(
+                    "agent_spawn",
+                    json!({"prompt":"Delegate until the depth boundary is reached."}),
+                ),
+                Some(message) if message.content.contains("delegation_depth") => {
+                    complete("Depth boundary verified.", vec![])
+                }
+                Some(message) => {
+                    let value: Value =
+                        serde_json::from_str(&message.content).expect("structured control result");
+                    if let Some(id) = value["agent_id"].as_str() {
+                        call("agent_wait", json!({"agents":[id]}))
+                    } else {
+                        assert!(value["results"].is_array());
+                        complete("Nested task completed.", vec![])
+                    }
+                }
+            };
+            Ok(response)
+        })
+    }
+}
+
+fn config(swarm: bool) -> ManagedConfig {
+    ManagedConfig {
+        id: "fixture".into(),
+        prompt: "Complete the nested fixture.".into(),
+        engine: EngineConfig {
+            model: "fixture".into(),
+            ..EngineConfig::default()
+        },
+        swarm,
+        limits: RunLimits {
+            max_models: 1,
+            ..RunLimits::default()
+        },
+    }
+}
+
+#[tokio::test]
+async fn nested_agents_join_with_one_model_slot_and_reopen_exact_results() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("run.sqlite");
+    let provider = Arc::new(Nested {
+        calls: AtomicUsize::new(0),
+    });
+    let cancel = CancellationToken::new();
+    let context = ToolContext::new(dir.path(), cancel.clone()).unwrap();
+    let mut run = ManagedRun::open(
+        config(true),
+        provider.clone(),
+        ToolRegistry::new(),
+        context,
+        Some(&path),
+        false,
+    )
+    .await
+    .unwrap();
+    let result = run
+        .run(cancel, Duration::from_secs(10), &mut |_| {})
+        .await
+        .unwrap();
+    assert_eq!(result.status, RunStatus::Completed);
+    assert_eq!(result.agents, MAX_LEVEL as usize);
+    assert_eq!(provider.calls.load(Ordering::SeqCst), 11);
+    assert!(run.state().agents.values().all(|a| a.level <= MAX_LEVEL));
+    assert_eq!(
+        run.state().agents[ROOT].result.as_ref().unwrap()["text"],
+        "Nested task completed."
+    );
+    drop(run);
+    let saved = RunStore::inspect(&path).unwrap().unwrap();
+    assert!(
+        saved
+            .effects
+            .iter()
+            .all(|e| e.state != mue_runtime::EffectState::Pending)
+    );
+    let cancel = CancellationToken::new();
+    let mut run = ManagedRun::open(
+        config(true),
+        provider.clone(),
+        ToolRegistry::new(),
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        run.run(cancel, Duration::from_secs(1), &mut |_| {})
+            .await
+            .unwrap()
+            .status,
+        RunStatus::Completed
+    );
+    assert_eq!(provider.calls.load(Ordering::SeqCst), 11);
+}
+
+struct Held;
+impl ModelProvider for Held {
+    fn complete<'a>(
+        &'a self,
+        _: &'a ModelRequest,
+        _: usize,
+        cancel: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            cancel.cancelled().await;
+            Err(ProviderFailure {
+                error: mue_core::Error::new("cancelled", "fixture cancellation"),
+                kind: Failure::Cancelled,
+                retry_after_ms: None,
+            })
+        })
+    }
+}
+
+struct Answer;
+impl ModelProvider for Answer {
+    fn complete<'a>(
+        &'a self,
+        request: &'a ModelRequest,
+        _: usize,
+        _: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            assert_eq!(
+                request
+                    .messages
+                    .iter()
+                    .filter(|m| m.content == "Complete the nested fixture.")
+                    .count(),
+                1
+            );
+            Ok(complete("Recovered.", vec![]))
+        })
+    }
+}
+
+#[tokio::test]
+async fn paused_model_resumes_accepted_input_and_retains_global_usage() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("run.sqlite");
+    let cancel = CancellationToken::new();
+    let mut run = ManagedRun::open(
+        config(false),
+        Arc::new(Held),
+        ToolRegistry::new(),
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        false,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        run.run(cancel, Duration::from_millis(30), &mut |_| {})
+            .await
+            .unwrap()
+            .status,
+        RunStatus::Paused
+    );
+    let charged = run.state().charged_tokens;
+    assert!(charged > 0);
+    drop(run);
+    let cancel = CancellationToken::new();
+    let mut run = ManagedRun::open(
+        config(false),
+        Arc::new(Answer),
+        ToolRegistry::new(),
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        true,
+    )
+    .await
+    .unwrap();
+    let result = run
+        .run(cancel, Duration::from_secs(5), &mut |_| {})
+        .await
+        .unwrap();
+    assert_eq!(result.status, RunStatus::Completed);
+    assert_eq!(result.model_requests, 2);
+    assert!(result.charged_tokens > charged);
+}

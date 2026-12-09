@@ -107,6 +107,54 @@ class DesktopTests(unittest.TestCase):
             encoding="utf-8", timeout=30,
         )
 
+    def test_supervised_nested_agents_use_four_levels_and_one_model_slot(self):
+        checkpoint = self.root / "swarm.sqlite"
+        with provider("swarm") as (scenario, base):
+            result = subprocess.run(
+                self.args("run", base, "--swarm", "--concurrency", "1", "--run-file", str(checkpoint),
+                          "--tools", "none", "--json", "Run the recursive fixture."),
+                cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["status"], "completed")
+            self.assertEqual(report["agents"], 4)
+            self.assertEqual(report["text"], "SWARM_OK")
+            self.assertEqual(len(scenario.requests), 11)
+            self.assertEqual(scenario.errors, [])
+        status = subprocess.run(
+            [str(BINARY), "status", "--run-file", str(checkpoint), "--json"],
+            cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=10,
+        )
+        self.assertEqual(status.returncode, 0, status.stderr)
+        self.assertEqual(max(a["level"] for a in json.loads(status.stdout)["run"]["agents"].values()), 4)
+
+    def test_supervised_kill_restores_original_input(self):
+        checkpoint = self.root / "recover.sqlite"
+        with provider("recover") as (scenario, base):
+            process = subprocess.Popen(
+                self.args("run", base, "--run-file", str(checkpoint), "--tools", "none", "--json",
+                          "Keep this supervised input."),
+                cwd=self.root, env=child_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, encoding="utf-8",
+            )
+            try:
+                self.assertTrue(scenario.started.wait(timeout=10))
+                process.kill()
+                process.communicate(timeout=10)
+                resumed = subprocess.run(
+                    self.args("resume", base, "--run-file", str(checkpoint), "--tools", "none", "--json"),
+                    cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=30,
+                )
+                self.assertEqual(resumed.returncode, 0, resumed.stderr)
+                self.assertEqual(json.loads(resumed.stdout)["status"], "completed")
+                self.assertEqual(sum(m.get("content") == "Keep this supervised input."
+                                     for m in scenario.requests[-1]["messages"]), 1)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.communicate(timeout=10)
+
     def test_full_tool_loop_persists_and_reopens_history(self):
         checkpoint = self.root / "session.json"
         with provider("tools") as (scenario, base):

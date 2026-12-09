@@ -630,6 +630,7 @@ dependencies = [
 name = "mue-cli"
 version = "0.1.0"
 dependencies = [
+ "mue-control",
  "mue-core",
  "mue-runtime",
  "serde",

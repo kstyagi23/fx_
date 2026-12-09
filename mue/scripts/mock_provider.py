@@ -80,6 +80,20 @@ def handler_for(scenario):
                     raise AssertionError("wrong fixture authorization")
                 if handle_model_fixture(self, scenario, request, number):
                     return
+                if scenario.mode == "swarm":
+                    results = [m for m in request["messages"] if m["role"] == "tool"]
+                    if not results:
+                        self.sse([response(calls=[call("agent_spawn", {"prompt": "Delegate down to the depth boundary."})])])
+                    elif "delegation_depth" in results[-1]["content"]:
+                        self.sse([response("DEPTH_OK")])
+                    else:
+                        value = json.loads(results[-1]["content"])
+                        if "agent_id" in value:
+                            self.sse([response(calls=[call("agent_wait", {"agents": [value["agent_id"]]}, "join")])])
+                        else:
+                            assert "results" in value
+                            self.sse([response("SWARM_OK")])
+                    return
                 if scenario.mode == "auth":
                     self.fixed_error(401)
                     return

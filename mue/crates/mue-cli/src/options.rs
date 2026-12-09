@@ -7,6 +7,8 @@ pub const HELP: &str = "\
 Usage:
   mue                        Start a persistent conversation
   mue ask [options] <prompt>  Run one task; use - to read the prompt from stdin
+  mue run [options] <prompt>  Run a durable supervised task (solo or --swarm)
+  mue status --run-file <db> Inspect a supervised run
   mue resume [options]       Continue an interrupted saved session
   mue worker [options]       Run the NDJSON host protocol over stdin/stdout
   mue tools [options]        Print the installed tool contracts as JSON
@@ -46,6 +48,13 @@ Options:
   --tool-timeout-seconds <n> Tool deadline (default 30)
   --json                    Print one JSON result
   --events                  Stream NDJSON events
+  --swarm                   Enable autonomous delegation, at most four levels
+  --run-file <path>          Supervised run database (also used by resume/status)
+  --concurrency <n>          Concurrent model requests (default 4)
+  --max-agents <n>           Total run agent creation limit (default 32)
+  --max-requests <n>         Run-wide model request budget (default 256)
+  --max-tokens <n>           Run-wide token admission budget (default 1000000)
+  --tree                    Show the agent tree in status output
 
 Provider variables: MUE_BASE_URL, MUE_API_KEY, MUE_MODEL, MUE_CONTEXT_WINDOW.
 Legacy CE_*, LLM_* and OPENAI_* aliases remain supported.
@@ -57,6 +66,8 @@ pub enum Command {
     Version,
     Chat,
     Ask { prompt: String },
+    Run { prompt: String },
+    Status,
     Resume,
     Worker,
     Tools,
@@ -97,6 +108,10 @@ pub struct Options {
     pub tool_timeout_seconds: u64,
     pub json: bool,
     pub events: bool,
+    pub swarm: bool,
+    pub run_file: Option<PathBuf>,
+    pub run_limits: mue_control::RunLimits,
+    pub tree: bool,
 }
 
 impl Options {
@@ -135,6 +150,10 @@ impl Options {
             tool_timeout_seconds: 30,
             json: false,
             events: false,
+            swarm: false,
+            run_file: None,
+            run_limits: mue_control::RunLimits::default(),
+            tree: false,
         };
         let mut args = args.peekable();
         let name = if args.peek().is_some_and(|arg| !arg.starts_with('-')) {
@@ -198,6 +217,15 @@ impl Options {
                 "--tool-timeout-seconds" => options.tool_timeout_seconds = number(&mut args, &arg)?,
                 "--json" => options.json = true,
                 "--events" => options.events = true,
+                "--swarm" => options.swarm = true,
+                "--run-file" => options.run_file = Some(next(&mut args, &arg)?.into()),
+                "--concurrency" => options.run_limits.max_models = number(&mut args, &arg)?,
+                "--max-agents" => options.run_limits.max_agents = number(&mut args, &arg)?,
+                "--max-requests" => {
+                    options.run_limits.max_model_requests = number(&mut args, &arg)?
+                }
+                "--max-tokens" => options.run_limits.max_tokens = number(&mut args, &arg)?,
+                "--tree" => options.tree = true,
                 "-" => positional.push(arg),
                 value if value.starts_with('-') => {
                     return Err(Error::new("usage", format!("unknown option: {value}")));
@@ -213,6 +241,11 @@ impl Options {
                 prompt: positional.join(" "),
             },
             "ask" => return Err(Error::new("usage", "mue ask needs a prompt")),
+            "run" if !positional.is_empty() => Command::Run {
+                prompt: positional.join(" "),
+            },
+            "run" => return Err(Error::new("usage", "mue run needs a prompt")),
+            "status" => Command::Status,
             "resume" => Command::Resume,
             "worker" => Command::Worker,
             "tools" => Command::Tools,
@@ -234,6 +267,7 @@ impl Options {
         if matches!(options.command, Command::Resume)
             && options.session.is_none()
             && options.session_file.is_none()
+            && options.run_file.is_none()
         {
             return Err(Error::new(
                 "usage",
@@ -248,6 +282,13 @@ impl Options {
         }
         if options.json && options.events {
             return Err(Error::new("usage", "choose --json or --events"));
+        }
+        options.run_limits.validate()?;
+        if matches!(options.command, Command::Status) && options.run_file.is_none() {
+            return Err(Error::new("usage", "status requires --run-file"));
+        }
+        if options.ephemeral && options.run_file.is_some() {
+            return Err(Error::new("usage", "--ephemeral cannot select a saved run"));
         }
         Ok(options)
     }
