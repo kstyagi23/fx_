@@ -15,6 +15,13 @@ Executed on Windows x64 on December 9, 2026:
 - Release executable SHA-256:
   `2a92b06bf50722370abcbb0a0f5582e3382ac7232dd18ac3af7b6c059905c91d`.
 
+## Milestone 2: durable coordination substrate
+
+Formatting, warning-free Clippy, 46 Rust tests, release build, and executable
+version smoke check passed on Windows x64. New tests cover exclusive ownership,
+atomic rollback, revision conflicts, preservation of recorded effects, reopening
+pending work, and conservative model-budget accounting.
+
 Release validation uses:
 
 ```sh

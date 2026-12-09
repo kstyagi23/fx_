@@ -4,6 +4,7 @@ mod config;
 mod process;
 mod provider;
 mod responses;
+mod run_store;
 mod runner;
 mod sse;
 mod store;
@@ -12,6 +13,7 @@ mod tools;
 
 pub use config::{Environment, ProviderConfig};
 pub use provider::{ModelFuture, ModelProvider, OpenAiProvider, ProviderFailure};
+pub use run_store::{Commit as RunCommit, EffectRecord, EffectState, RunStore, StoredRun};
 pub use runner::{RunOptions, run_turn};
 pub use store::SessionStore;
 pub use tokio_util::sync::CancellationToken;
