@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const CONTROL_VERSION: u32 = 2;
+pub const CONTROL_VERSION: u32 = 3;
 pub const MAX_LEVEL: u8 = 4;
 pub const ROOT: &str = "root";
 pub const MAX_TEXT: usize = 64 * 1024;
@@ -21,6 +21,11 @@ pub struct RunLimits {
     pub max_activations: u32,
     pub max_events: u64,
     pub max_mailbox: usize,
+    pub finalization_requests: u32,
+    pub finalization_tokens: u64,
+    pub child_max_requests: u32,
+    pub max_children_per_agent: usize,
+    pub no_progress_limit: u32,
 }
 
 impl Default for RunLimits {
@@ -36,6 +41,11 @@ impl Default for RunLimits {
             max_activations: 1024,
             max_events: 65_536,
             max_mailbox: 32,
+            finalization_requests: 8,
+            finalization_tokens: 32_768,
+            child_max_requests: 12,
+            max_children_per_agent: 2,
+            no_progress_limit: 3,
         }
     }
 }
@@ -52,6 +62,10 @@ impl RunLimits {
             || !(1..=100_000).contains(&self.max_activations)
             || !(1..=1_000_000).contains(&self.max_events)
             || !(1..=128).contains(&self.max_mailbox)
+            || self.finalization_requests > 1000
+            || self.child_max_requests > 100_000
+            || self.max_children_per_agent > 256
+            || self.no_progress_limit > 100
         {
             return Err(Error::new("run_limits", "invalid run resource bounds"));
         }
@@ -77,6 +91,7 @@ pub enum AgentStatus {
     Ready,
     Running,
     Waiting,
+    Verifying,
     Completed,
     Failed,
     Cancelled,
@@ -168,7 +183,7 @@ pub struct Supervisor {
 
 impl Supervisor {
     pub fn upgrade(&mut self) -> Result<()> {
-        if self.version == 1 {
+        if matches!(self.version, 1 | 2) {
             self.version = CONTROL_VERSION;
         }
         self.validate()
@@ -362,6 +377,19 @@ impl Supervisor {
                 "run-wide agent/task creation budget exhausted",
             ));
         }
+        let siblings: Vec<_> = self
+            .agents
+            .values()
+            .filter(|a| a.parent.as_deref() == Some(caller) && !a.status.terminal())
+            .collect();
+        if self.limits.max_children_per_agent > 0
+            && siblings.len() >= self.limits.max_children_per_agent
+        {
+            return Err(Error::new(
+                "agent_slots",
+                "active child limit reached; join existing work before delegating again",
+            ));
+        }
         let tools = requested_tools.unwrap_or_else(|| parent.tools.clone());
         if !tools.is_subset(&parent.tools) || (parent.read_only && !read_only) {
             return Err(Error::new(
@@ -507,6 +535,10 @@ impl Supervisor {
     }
 
     pub fn reserve_model(&mut self, effect: &str, tokens: u64) -> Result<()> {
+        self.reserve_model_for(ROOT, effect, tokens)
+    }
+
+    pub fn reserve_model_for(&mut self, actor: &str, effect: &str, tokens: u64) -> Result<()> {
         if self.reservations.contains_key(effect) {
             return Ok(());
         }
@@ -514,22 +546,60 @@ impl Supervisor {
             .reservations
             .values()
             .fold(0u64, |sum, value| sum.saturating_add(*value));
-        if self.model_requests >= self.limits.max_model_requests
-            || self.reservations.len() >= self.limits.max_models
-            || self
-                .charged_tokens
-                .saturating_add(reserved)
-                .saturating_add(tokens)
-                > self.limits.max_tokens
+        if self.reservations.len() >= self.limits.max_models {
+            return Err(Error::new(
+                "model_concurrency",
+                "model capacity is occupied; wait for completion",
+            ));
+        }
+        if self.model_requests >= self.limits.max_model_requests {
+            return Err(Error::new(
+                "request_limit",
+                "run model request ceiling reached",
+            ));
+        }
+        let requested = self
+            .charged_tokens
+            .saturating_add(reserved)
+            .saturating_add(tokens);
+        if requested > self.limits.max_tokens {
+            return Err(Error::new(
+                "token_limit",
+                "run token ceiling cannot admit this request",
+            ));
+        }
+        if actor != ROOT
+            && (self.model_requests
+                >= self
+                    .limits
+                    .max_model_requests
+                    .saturating_sub(self.finalization_requests())
+                || requested
+                    > self
+                        .limits
+                        .max_tokens
+                        .saturating_sub(self.finalization_tokens()))
         {
             return Err(Error::new(
-                "model_budget",
-                "run model budget or concurrency exhausted",
+                "finalization_reserve",
+                "remaining capacity is reserved for root integration and delivery",
             ));
         }
         self.model_requests += 1;
         self.reservations.insert(effect.into(), tokens);
         Ok(())
+    }
+
+    pub fn finalization_requests(&self) -> u32 {
+        self.limits
+            .finalization_requests
+            .min(self.limits.max_model_requests / 4)
+    }
+
+    pub fn finalization_tokens(&self) -> u64 {
+        self.limits
+            .finalization_tokens
+            .min(self.limits.max_tokens / 4)
     }
 
     /// Unknown billing remains conservatively charged, including after a crash.
@@ -625,5 +695,48 @@ mod tests {
         state.validate().unwrap();
         state.agents.get_mut(ROOT).unwrap().level = 0;
         assert!(state.validate().is_err());
+    }
+
+    #[test]
+    fn child_admission_protects_root_closeout_and_never_resets_consumption() {
+        let mut state = Supervisor::new(
+            "budget".into(),
+            "Finish.".into(),
+            BTreeSet::new(),
+            true,
+            RunLimits {
+                max_models: 1,
+                max_model_requests: 8,
+                finalization_requests: 2,
+                finalization_tokens: 0,
+                ..RunLimits::default()
+            },
+        )
+        .unwrap();
+        let child = state
+            .spawn(ROOT, "child", "Inspect.".into(), None, true)
+            .unwrap();
+        for index in 0..6 {
+            let effect = format!("e-{index}");
+            state.reserve_model_for(&child, &effect, 1).unwrap();
+            state.settle_model(&effect, Some(1));
+        }
+        assert_eq!(
+            state
+                .reserve_model_for(&child, "extra", 1)
+                .unwrap_err()
+                .code,
+            "finalization_reserve"
+        );
+        state.reserve_model("root-closeout", 1).unwrap();
+        state.settle_model("root-closeout", Some(1));
+        state.reserve_model("root-final", 1).unwrap();
+        state.settle_model("root-final", Some(1));
+        assert_eq!(
+            state.reserve_model("over-limit", 1).unwrap_err().code,
+            "request_limit"
+        );
+        assert_eq!(state.model_requests, 8);
+        assert_eq!(state.charged_tokens, 8);
     }
 }

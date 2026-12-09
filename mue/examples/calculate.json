@@ -1,0 +1,7 @@
+{
+  "data": {"gross": "988.01", "refunds": "176.78"},
+  "expressions": {
+    "net": {"op":"sub","args":[{"ref":"/gross"},{"ref":"/refunds"}]},
+    "half_up_interest": {"op":"round","args":[{"op":"mul","args":["987750","0.01"]},0]}
+  }
+}

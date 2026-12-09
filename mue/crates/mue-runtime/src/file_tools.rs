@@ -46,14 +46,14 @@ impl Tool for FileTool {
             ),
             Kind::Search => (
                 "search_files",
-                "Search UTF-8 files with a bounded Rust regex or literal text. Returns paths, line numbers and previews.",
+                "Search a workspace file or directory with a bounded Rust regex or literal text. Returns paths, line numbers and previews.",
                 json!({"pattern":{"type":"string"},"path":{"type":"string"},"include":{"type":"string"},"literal":{"type":"boolean"},"case_sensitive":{"type":"boolean"},"max_results":{"type":"integer","minimum":1,"maximum":200},"hidden":{"type":"boolean"}}),
                 vec!["pattern"],
                 false,
             ),
             Kind::Patch => (
                 "apply_patch",
-                "Atomically apply unified @@ line hunks to one existing UTF-8 file. Every context/deletion line and hunk count must match before any write.",
+                "Atomically apply standard unified line hunks to one existing UTF-8 file. Example patch: '@@ -1,1 +1,1 @@\\n-old\\n+new\\n'. Numeric old/new ranges are required; bare @@ and Begin/End Patch wrappers are not this format. Every context/deletion line and count is checked before writing.",
                 json!({"path":{"type":"string"},"patch":{"type":"string"}}),
                 vec!["path", "patch"],
                 true,
@@ -161,6 +161,11 @@ fn find(input: Value, context: &ToolContext, search: bool) -> Result<ToolOutput>
         None
     };
     let (files, mut truncated, mut skipped) = walk(&root, args.hidden, &context.cancel)?;
+    let base = if root.is_file() {
+        root.parent().unwrap_or(&root)
+    } else {
+        &root
+    };
     let mut results = Vec::new();
     let mut scanned = 0usize;
     'files: for file in files {
@@ -168,7 +173,7 @@ fn find(input: Value, context: &ToolContext, search: bool) -> Result<ToolOutput>
             return Err(Error::new("cancelled", "file search cancelled"));
         }
         let relative = file
-            .strip_prefix(&root)
+            .strip_prefix(base)
             .unwrap_or(&file)
             .to_string_lossy()
             .replace('\\', "/");
@@ -239,8 +244,14 @@ fn walk(
     hidden: bool,
     cancel: &crate::CancellationToken,
 ) -> Result<(Vec<PathBuf>, bool, usize)> {
+    if root.is_file() {
+        return Ok((vec![root.to_owned()], false, 0));
+    }
     if !root.is_dir() {
-        return Err(Error::new("search_path", "search path must be a directory"));
+        return Err(Error::new(
+            "search_path",
+            "search path must be a file or directory",
+        ));
     }
     let mut pending = vec![(root.to_owned(), 0usize)];
     let mut visited = BTreeSet::new();

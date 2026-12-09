@@ -12,7 +12,7 @@ use std::{
 };
 use tokio::sync::{mpsc, oneshot};
 
-const SCHEMA: u32 = 2;
+const SCHEMA: u32 = 3;
 const MAX_CHECKPOINT: usize = 16 * 1024 * 1024;
 const MAX_RESIDENT_HISTORY: i64 = 64 * 1024 * 1024;
 
@@ -262,11 +262,11 @@ fn open_writer(path: &Path) -> Result<(Connection, File)> {
             CREATE TABLE agents (id TEXT PRIMARY KEY, snapshot BLOB NOT NULL);
             CREATE TABLE effects (id TEXT PRIMARY KEY, record BLOB NOT NULL);
             CREATE TABLE events (sequence INTEGER PRIMARY KEY, record BLOB NOT NULL);
-            PRAGMA user_version=2;
+            PRAGMA user_version=3;
             COMMIT;").map_err(db_error)?;
     }
-    if version == 1 {
-        db.execute_batch("BEGIN IMMEDIATE; PRAGMA user_version=2; COMMIT;")
+    if matches!(version, 1 | 2) {
+        db.execute_batch("BEGIN IMMEDIATE; PRAGMA user_version=3; COMMIT;")
             .map_err(db_error)?;
     }
     Ok((db, lock))

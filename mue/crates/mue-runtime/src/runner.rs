@@ -1,7 +1,7 @@
 use crate::{ModelProvider, SessionStore, ToolContext, ToolRegistry};
 use mue_core::{
-    Action, Completion, Engine, Error, Event, Failure, ModelRequest, RequestPurpose, Result,
-    RetryPolicy, RunResult, ToolOutput,
+    Action, Engine, Error, Event, Failure, RequestPurpose, Result, RetryPolicy, RunResult,
+    StopReason, ToolOutput,
 };
 use std::time::Duration;
 
@@ -31,6 +31,7 @@ pub async fn run_turn(
     options: &RunOptions,
     emit: &mut (dyn FnMut(Event) + Send),
 ) -> Result<RunResult> {
+    options.retries.validate()?;
     let mut context = context.clone();
     context.cancel = context.cancel.child_token();
     let cancellation = context.cancel.clone();
@@ -63,6 +64,19 @@ async fn drive(
         if context.cancel.is_cancelled() {
             return cancel(engine, store, emit);
         }
+        let wait = engine
+            .retry_ready_at_ms()
+            .saturating_sub(crate::managed::now_ms());
+        if wait > 0 {
+            tokio::select! {
+                _ = context.cancel.cancelled() => return cancel(engine, store, emit),
+                _ = tokio::time::sleep(Duration::from_millis(wait.min(86_400_000))) => {}
+            }
+            if engine.retry_ready_at_ms() > crate::managed::now_ms() {
+                continue;
+            }
+        }
+        engine.clear_retry_wait();
         let action = engine.next_action()?;
         save(store, engine)?;
         match action {
@@ -96,18 +110,30 @@ async fn drive(
                         emit(event);
                     }
                 };
-                let result = request_model(
-                    provider,
-                    &request,
-                    engine.config().limits.max_output_bytes,
-                    context,
-                    options,
-                    &mut model_emit,
-                )
-                .await;
+                let result = provider
+                    .complete(
+                        &request,
+                        engine.config().limits.max_output_bytes,
+                        &context.cancel,
+                        &mut model_emit,
+                    )
+                    .await;
                 match result {
                     Ok(completion) => {
-                        engine.accept_model(completion)?;
+                        if let Err(error) = engine.accept_model(completion) {
+                            if let Some(delay_ms) =
+                                engine.retry_compaction(&error, crate::managed::now_ms())?
+                            {
+                                emit(Event::Notice {
+                                    message: format!(
+                                        "Repairing rejected checkpoint after {delay_ms} ms: {error}"
+                                    ),
+                                });
+                                save(store, engine)?;
+                                continue;
+                            }
+                            return Err(error);
+                        }
                         if compacting && let Some(checkpoint) = engine.checkpoint() {
                             emit(Event::CompactionEnd {
                                 through_message: checkpoint.through,
@@ -115,15 +141,34 @@ async fn drive(
                             });
                         }
                     }
-                    Err(error) if error.code == "cancelled" => return cancel(engine, store, emit),
-                    Err(error) if error.code == "model_context_overflow" => {
-                        engine.context_overflow()?;
+                    Err(failure) if failure.kind == Failure::Cancelled => {
+                        return cancel(engine, store, emit);
+                    }
+                    Err(failure) if failure.kind == Failure::ContextLength => {
+                        engine.context_overflow_at(crate::managed::now_ms())?;
                         emit(Event::Notice {
                             message: "Provider context limit reached; compacting before retry."
                                 .into(),
                         });
                     }
-                    Err(error) => return Err(error),
+                    Err(failure) => {
+                        if let Some(delay_ms) = engine.schedule_model_retry(
+                            &options.retries,
+                            failure.kind,
+                            failure.retry_after_ms,
+                            crate::managed::now_ms(),
+                        )? {
+                            emit(Event::TextReset {
+                                attempt: engine.retry_count() + 1,
+                            });
+                            emit(Event::ModelRetry {
+                                attempt: engine.retry_count() + 1,
+                                delay_ms,
+                            });
+                        } else {
+                            return Err(failure.error);
+                        }
+                    }
                 }
             }
             Action::Tool { call } => {
@@ -149,6 +194,18 @@ async fn drive(
                 });
             }
             Action::Done { result } => {
+                if result.stop_reason == StopReason::MaxSteps
+                    && let Some(delay_ms) = engine.extend_step_limit(crate::managed::now_ms())?
+                {
+                    emit(Event::Notice {
+                        message: format!(
+                            "Continuing preserved task after {delay_ms} ms; step allowance {}.",
+                            engine.step_limit()
+                        ),
+                    });
+                    save(store, engine)?;
+                    continue;
+                }
                 emit(Event::TurnEnd {
                     result: result.clone(),
                 });
@@ -156,48 +213,6 @@ async fn drive(
             }
         }
         save(store, engine)?;
-    }
-}
-
-async fn request_model(
-    provider: &dyn ModelProvider,
-    request: &ModelRequest,
-    max_output_bytes: usize,
-    context: &ToolContext,
-    options: &RunOptions,
-    emit: &mut (dyn FnMut(Event) + Send),
-) -> Result<Completion> {
-    let mut attempt = 1;
-    loop {
-        let failure = match provider
-            .complete(request, max_output_bytes, &context.cancel, emit)
-            .await
-        {
-            Ok(completion) => return Ok(completion),
-            Err(failure) => failure,
-        };
-        if failure.kind == Failure::Cancelled {
-            return Err(failure.error);
-        }
-        let Some(delay_ms) =
-            options
-                .retries
-                .delay_ms(attempt, failure.kind, failure.retry_after_ms)
-        else {
-            return Err(failure.error);
-        };
-        emit(Event::TextReset {
-            attempt: attempt + 1,
-        });
-        emit(Event::ModelRetry {
-            attempt: attempt + 1,
-            delay_ms,
-        });
-        tokio::select! {
-            _ = context.cancel.cancelled() => return Err(Error::new("cancelled", "cancelled during model retry")),
-            _ = tokio::time::sleep(Duration::from_millis(delay_ms)) => {}
-        }
-        attempt += 1;
     }
 }
 

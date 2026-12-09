@@ -1,0 +1,23 @@
+{
+  "recovery": {
+    "retry": {
+      "max_attempts": 6,
+      "initial_delay_ms": 10000,
+      "increment_ms": 5000,
+      "max_delay_ms": 30000
+    },
+    "step_increment": 5,
+    "max_step_extensions": 5,
+    "warning_steps": 5
+  },
+  "run_limits": {
+    "max_model_requests": 256,
+    "max_tokens": 1000000,
+    "finalization_requests": 8,
+    "finalization_tokens": 32768,
+    "child_max_requests": 12,
+    "max_children_per_agent": 2,
+    "no_progress_limit": 3
+  },
+  "parameters": {"top_p": 0.9}
+}

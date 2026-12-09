@@ -138,14 +138,33 @@ async fn run_configured(invocation: ProcessInvocation<'_>) -> Result<ProcessOutp
         ));
     }
     let mut command = CommandWrap::with_new(program, |command| {
-        command
-            .args(args.iter().map(|arg| {
+        // cmd.exe parses a command string, not a CRT argv array. Escaping its
+        // /C payload with Command::args changes embedded quotes into literals.
+        #[cfg(windows)]
+        let shell = args.len() == 4
+            && args[..3] == ["/D", "/S", "/C"]
+            && Path::new(program)
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| {
+                    n.eq_ignore_ascii_case("cmd.exe") || n.eq_ignore_ascii_case("cmd")
+                });
+        #[cfg(not(windows))]
+        let shell = false;
+        #[cfg(windows)]
+        if shell {
+            command.args(&args[..3]).raw_arg(format!("\"{}\"", args[3]));
+        }
+        if !shell {
+            command.args(args.iter().map(|arg| {
                 if program == "git" {
                     git_argument(arg)
                 } else {
                     arg.clone()
                 }
-            }))
+            }));
+        }
+        command
             .current_dir(workspace)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -284,5 +303,36 @@ pub(crate) fn shell_command(command: &str) -> (String, Vec<String>) {
     #[cfg(not(windows))]
     {
         ("/bin/sh".into(), vec!["-c".into(), command.into()])
+    }
+}
+
+#[cfg(all(test, windows))]
+mod shell_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn cmd_preserves_quoted_paths_metacharacters_and_exit_status() {
+        let root = tempfile::tempdir().unwrap();
+        let directory = root.path().join("path with spaces");
+        std::fs::create_dir(&directory).unwrap();
+        let text = format!(
+            "cd /D \"{}\" && echo \"alpha & beta\" && exit /B 7",
+            directory.display()
+        );
+        let (program, args) = shell_command(&text);
+        let result = run_process(
+            &program,
+            &args,
+            root.path(),
+            None,
+            4096,
+            Duration::from_secs(5),
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(result.exit_code, Some(7));
+        assert_eq!(result.stdout.trim(), "\"alpha & beta\"");
+        assert!(result.stderr.is_empty());
     }
 }

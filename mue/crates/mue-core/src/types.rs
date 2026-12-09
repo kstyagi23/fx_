@@ -1,4 +1,6 @@
-use crate::{Api, ChatReasoningField, CompactionConfig, Limits, ModelOptions, RequestPurpose};
+use crate::{
+    Api, ChatReasoningField, CompactionConfig, Limits, ModelOptions, RecoveryPolicy, RequestPurpose,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -14,6 +16,8 @@ pub struct EngineConfig {
     pub limits: Limits,
     #[serde(default)]
     pub compaction: CompactionConfig,
+    #[serde(default)]
+    pub recovery: RecoveryPolicy,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

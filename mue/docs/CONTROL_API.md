@@ -50,7 +50,12 @@ the host, not from model-authored arguments. Persist pending engine/control
 state before performing effects, and completed results afterward. The native
 Rust host supplies that persistence; custom C hosts own it.
 
-The single-agent engine C ABI remains 1. Control state format is 2, Flow
-program format is 1, and the run database format is 2. Version-1 control/database
+The single-agent engine C ABI remains 1. Control state format is 3, Flow
+program format is 1, and the run database format is 3. Version-1/2 control/database
 state migrates on reopen. Legacy effects without a dispatch marker are treated
 as potentially dispatched.
+
+`ManagedRun::update_limits` and `update_recovery` apply explicit host changes
+without resetting consumed counters. `set_contract` pins artifact acceptance
+checks. Root candidates use the `verifying` agent state before task acceptance.
+See [RECOVERY.md](RECOVERY.md) and [ACCEPTANCE.md](ACCEPTANCE.md).

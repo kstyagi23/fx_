@@ -1,5 +1,7 @@
 use crate::{Error, Result};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::BTreeMap;
 
 /// Wire protocols, not provider brands. No model-name capability guessing.
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -76,6 +78,8 @@ pub struct ModelOptions {
     pub context_window: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reasoning: Option<ReasoningConfig>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub parameters: BTreeMap<String, Value>,
 }
 
 impl Default for ModelOptions {
@@ -86,12 +90,61 @@ impl Default for ModelOptions {
             api: Api::ChatCompletions,
             context_window: 32_768,
             reasoning: None,
+            parameters: BTreeMap::new(),
         }
     }
 }
 
 impl ModelOptions {
     pub fn validate(&self, max_output_tokens: u32) -> Result<()> {
+        if self.parameters.len() > 64
+            || serde_json::to_vec(&self.parameters).map_or(true, |v| v.len() > 16384)
+        {
+            return Err(Error::new(
+                "model_parameters",
+                "custom parameters exceed their size bound",
+            ));
+        }
+        for key in self.parameters.keys() {
+            let lower = key.to_ascii_lowercase();
+            if key.is_empty()
+                || key.len() > 128
+                || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                || [
+                    "model",
+                    "messages",
+                    "input",
+                    "instructions",
+                    "tools",
+                    "tool_choice",
+                    "stream",
+                    "stream_options",
+                    "store",
+                    "include",
+                    "truncation",
+                    "max_tokens",
+                    "max_completion_tokens",
+                    "max_output_tokens",
+                    "reasoning",
+                    "reasoning_effort",
+                    "thinking",
+                    "api_key",
+                    "authorization",
+                    "headers",
+                    "previous_response_id",
+                    "n",
+                ]
+                .contains(&lower.as_str())
+                || lower.contains("secret")
+                || lower.contains("password")
+                || lower.ends_with("_api_key")
+            {
+                return Err(Error::new(
+                    "model_parameters",
+                    format!("reserved or invalid custom parameter: {key}"),
+                ));
+            }
+        }
         if self.context_window < 1024
             || self.context_window > 16_777_216
             || max_output_tokens == 0

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "artifacts": [
+    {"id": "figures", "path": "figures.json", "json": true,
+     "required_pointers": ["/gross_cents", "/refund_cents", "/net_cents"]},
+    {"id": "brief", "path": "BRIEF.md", "max_words": 900}
+  ],
+  "calculations": [
+    {
+      "id": "net_reconciles",
+      "expression": {"op": "sub", "args": [
+        {"ref": "/artifacts/figures/gross_cents"},
+        {"ref": "/artifacts/figures/refund_cents"}
+      ]},
+      "equals": {"ref": "/artifacts/figures/net_cents"}
+    }
+  ],
+  "max_repairs": 2,
+  "require_children_success": false
+}

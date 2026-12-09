@@ -60,6 +60,8 @@ pub struct ProviderConfig {
     pub idle_timeout: Duration,
     pub output_limit_field: String,
     pub temperature: Option<f64>,
+    pub recovery: mue_core::RecoveryPolicy,
+    pub run_limits: mue_control::RunLimits,
     api_key: String,
 }
 
@@ -148,7 +150,87 @@ impl ProviderConfig {
             api,
             context_window,
             reasoning,
+            parameters: file.parameters,
         };
+        if let Some(parameters) = env.get(&["MUE_MODEL_PARAMETERS"]) {
+            let additional: BTreeMap<String, serde_json::Value> = serde_json::from_str(&parameters)
+                .map_err(|_| {
+                    Error::new(
+                        "model_parameters",
+                        "MUE_MODEL_PARAMETERS must be a JSON object",
+                    )
+                })?;
+            config.model_options.parameters.extend(additional);
+        }
+        config.recovery = file.recovery.unwrap_or_default();
+        config.run_limits = file.run_limits.unwrap_or_default();
+        macro_rules! number {
+            ($name:literal, $target:expr) => {
+                if let Some(value) = env.get(&[$name]) {
+                    $target = value.parse().map_err(|_| {
+                        Error::new(
+                            "invalid_config",
+                            concat!($name, " must be a nonnegative integer"),
+                        )
+                    })?;
+                }
+            };
+        }
+        if let Some(value) = env.get(&["MUE_RETRIES"]) {
+            let retries: u32 = value
+                .parse()
+                .map_err(|_| Error::new("retry_config", "MUE_RETRIES must be 0..100"))?;
+            config.recovery.retry.max_attempts = retries
+                .checked_add(1)
+                .ok_or_else(|| Error::new("retry_config", "retry count overflow"))?;
+        }
+        number!("MUE_RETRY_DELAY_MS", config.recovery.retry.initial_delay_ms);
+        number!("MUE_RETRY_INCREMENT_MS", config.recovery.retry.increment_ms);
+        number!("MUE_RETRY_MAX_DELAY_MS", config.recovery.retry.max_delay_ms);
+        number!("MUE_LIMIT_RETRIES", config.recovery.max_step_extensions);
+        number!("MUE_STEP_INCREMENT", config.recovery.step_increment);
+        number!(
+            "MUE_FINALIZATION_REQUESTS",
+            config.run_limits.finalization_requests
+        );
+        number!(
+            "MUE_FINALIZATION_TOKENS",
+            config.run_limits.finalization_tokens
+        );
+        number!(
+            "MUE_CHILD_MAX_REQUESTS",
+            config.run_limits.child_max_requests
+        );
+        number!("MUE_MAX_CHILDREN", config.run_limits.max_children_per_agent);
+        number!("MUE_NO_PROGRESS_LIMIT", config.run_limits.no_progress_limit);
+        config.recovery.validate(1)?;
+        config.run_limits.validate()?;
+        let request_timeout = env
+            .get(&["MUE_REQUEST_TIMEOUT_SECONDS"])
+            .map(|v| {
+                v.parse::<u64>()
+                    .map_err(|_| Error::new("invalid_config", "invalid request timeout"))
+            })
+            .transpose()?
+            .or(file.request_timeout_seconds)
+            .unwrap_or(120);
+        let idle_timeout = env
+            .get(&["MUE_IDLE_TIMEOUT_SECONDS"])
+            .map(|v| {
+                v.parse::<u64>()
+                    .map_err(|_| Error::new("invalid_config", "invalid idle timeout"))
+            })
+            .transpose()?
+            .or(file.idle_timeout_seconds)
+            .unwrap_or(45);
+        if !(1..=86400).contains(&request_timeout) || !(1..=86400).contains(&idle_timeout) {
+            return Err(Error::new(
+                "invalid_config",
+                "provider timeouts must be in 1..86400 seconds",
+            ));
+        }
+        config.request_timeout = Duration::from_secs(request_timeout);
+        config.idle_timeout = Duration::from_secs(idle_timeout);
         config.model_options.validate(1)?;
         let output_field = env
             .get(&["CE_OUTPUT_LIMIT_FIELD"])
@@ -207,6 +289,8 @@ impl ProviderConfig {
             idle_timeout: Duration::from_secs(45),
             output_limit_field: "max_completion_tokens".into(),
             temperature: None,
+            recovery: mue_core::RecoveryPolicy::default(),
+            run_limits: mue_control::RunLimits::default(),
             api_key,
         })
     }
@@ -252,6 +336,12 @@ struct ModelFile {
     reasoning: Option<ReasoningConfig>,
     output_limit_field: Option<String>,
     temperature: Option<f64>,
+    #[serde(default)]
+    parameters: BTreeMap<String, serde_json::Value>,
+    recovery: Option<mue_core::RecoveryPolicy>,
+    run_limits: Option<mue_control::RunLimits>,
+    request_timeout_seconds: Option<u64>,
+    idle_timeout_seconds: Option<u64>,
 }
 
 impl ModelFile {
@@ -479,6 +569,42 @@ mod tests {
         assert_eq!(
             ProviderConfig::from_environment(&env).unwrap_err().code,
             "invalid_reasoning"
+        );
+    }
+
+    #[test]
+    fn custom_parameters_and_recovery_profile_are_validated_and_overridable() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("model.json");
+        std::fs::write(&file, r#"{
+            "model":"fixture","context_window":32768,
+            "parameters":{"top_p":0.5,"seed":42},
+            "recovery":{"retry":{"max_attempts":4,"initial_delay_ms":100,"increment_ms":50,"max_delay_ms":1000}},
+            "run_limits":{"finalization_requests":4}
+        }"#).unwrap();
+        let mut env = Environment {
+            values: BTreeMap::from([
+                ("MUE_RETRIES".into(), "5".into()),
+                ("MUE_RETRY_DELAY_MS".into(), "10000".into()),
+                ("MUE_RETRY_MAX_DELAY_MS".into(), "30000".into()),
+                ("MUE_MODEL_PARAMETERS".into(), r#"{"top_p":0.8}"#.into()),
+            ]),
+        };
+        let cfg = ProviderConfig::from_sources(&env, Some(&file)).unwrap();
+        assert_eq!(cfg.recovery.retry.max_attempts, 6);
+        assert_eq!(cfg.recovery.retry.initial_delay_ms, 10000);
+        assert_eq!(
+            cfg.model_options.parameters["top_p"],
+            serde_json::json!(0.8)
+        );
+        assert_eq!(cfg.model_options.parameters["seed"], 42);
+        assert_eq!(cfg.run_limits.finalization_requests, 4);
+        env.override_value("MUE_MODEL_PARAMETERS", Some(r#"{"stream":false}"#.into()));
+        assert_eq!(
+            ProviderConfig::from_sources(&env, Some(&file))
+                .unwrap_err()
+                .code,
+            "model_parameters"
         );
     }
 }

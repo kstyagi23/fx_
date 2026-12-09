@@ -72,6 +72,8 @@ mue resume --run-file swarm.sqlite
 ```
 
 See [swarm execution](docs/SWARM.md) and [durable storage](docs/RUNS.md).
+Version 0.3 adds [configurable durable retries and budget-aware completion](docs/RECOVERY.md),
+plus [native exact calculations and acceptance contracts](docs/ACCEPTANCE.md).
 Agents can install native event-driven programs using μe Flow:
 
 ```sh

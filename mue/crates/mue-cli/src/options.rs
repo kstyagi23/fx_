@@ -20,7 +20,7 @@ Usage:
   mue resume [options]       Continue an interrupted saved session
   mue worker [options]       Run the NDJSON host protocol over stdin/stdout
   mue tools [options]        Print the installed tool contracts as JSON
-  mue tool <name> <json>     Invoke a native or installed toolkit tool directly
+  mue tool <name> <json|->  Invoke a tool; - reads its JSON arguments from stdin
   mue --version
 
 Options:
@@ -67,6 +67,21 @@ Options:
   --git-policy <path>       Pinned checks and publication target; isolated Git run
   --watch                   Live event-driven workbench for status
   --detach                  Run in the background; prints its run path
+  --retries <n>             Model retries after the first attempt (default 5)
+  --retry-delay-ms <n>      Initial retry delay (default 10000)
+  --retry-increment-ms <n>  Added delay per retry (default 5000)
+  --retry-max-delay-ms <n>  Local delay cap; Retry-After is still respected
+  --limit-retries <n>       Soft turn-limit extensions (default 5)
+  --step-increment <n>      Steps per extension (default 5)
+  --reserve-requests <n>    Requests protected for root finalization (default 8)
+  --reserve-tokens <n>      Tokens protected for root finalization (default 32768)
+  --child-max-requests <n>  Per-child request allowance (default 12; 0 disables)
+  --max-children <n>        Concurrent children per agent (default 2; 0 disables)
+  --no-progress-limit <n>   Identical-effect threshold for closing guidance
+  --model-param <key=json>  Provider-specific request parameter; repeatable
+  --contract <path>         Pinned native artifact/JSON acceptance contract
+  --request-timeout-seconds <n> Provider request deadline (default 120)
+  --idle-timeout-seconds <n>    Provider stream idle deadline (default 45)
 
 Provider variables: MUE_BASE_URL, MUE_API_KEY, MUE_MODEL, MUE_CONTEXT_WINDOW.
 Legacy CE_*, LLM_* and OPENAI_* aliases remain supported.
@@ -153,6 +168,10 @@ pub struct Options {
     pub watch: bool,
     pub detach: bool,
     pub background_log: Option<PathBuf>,
+    pub policy_overrides: Vec<(String, String)>,
+    pub limit_overrides: Vec<String>,
+    pub model_parameters: std::collections::BTreeMap<String, serde_json::Value>,
+    pub contract: Option<PathBuf>,
 }
 
 impl Options {
@@ -200,6 +219,10 @@ impl Options {
             watch: false,
             detach: false,
             background_log: None,
+            policy_overrides: Vec::new(),
+            limit_overrides: Vec::new(),
+            model_parameters: std::collections::BTreeMap::new(),
+            contract: None,
         };
         let mut args = args.peekable();
         let name = if args.peek().is_some_and(|arg| !arg.starts_with('-')) {
@@ -209,7 +232,59 @@ impl Options {
         };
         let mut positional = Vec::new();
         while let Some(arg) = args.next() {
+            if matches!(
+                arg.as_str(),
+                "--concurrency"
+                    | "--max-agents"
+                    | "--max-requests"
+                    | "--max-tokens"
+                    | "--max-steps"
+            ) {
+                options.limit_overrides.push(arg.clone());
+            }
             match arg.as_str() {
+                "--contract" => options.contract = Some(next(&mut args, &arg)?.into()),
+                "--model-param" => {
+                    let value = next(&mut args, &arg)?;
+                    let (key, json) = value
+                        .split_once('=')
+                        .ok_or_else(|| Error::new("usage", "--model-param requires key=JSON"))?;
+                    let parsed = serde_json::from_str(json)
+                        .map_err(|_| Error::new("usage", "model parameter value must be JSON"))?;
+                    options.model_parameters.insert(key.into(), parsed);
+                }
+                "--retries"
+                | "--retry-delay-ms"
+                | "--retry-increment-ms"
+                | "--retry-max-delay-ms"
+                | "--limit-retries"
+                | "--step-increment"
+                | "--reserve-requests"
+                | "--reserve-tokens"
+                | "--child-max-requests"
+                | "--max-children"
+                | "--no-progress-limit"
+                | "--request-timeout-seconds"
+                | "--idle-timeout-seconds" => {
+                    let name = match arg.as_str() {
+                        "--retries" => "MUE_RETRIES",
+                        "--retry-delay-ms" => "MUE_RETRY_DELAY_MS",
+                        "--retry-increment-ms" => "MUE_RETRY_INCREMENT_MS",
+                        "--retry-max-delay-ms" => "MUE_RETRY_MAX_DELAY_MS",
+                        "--limit-retries" => "MUE_LIMIT_RETRIES",
+                        "--step-increment" => "MUE_STEP_INCREMENT",
+                        "--reserve-requests" => "MUE_FINALIZATION_REQUESTS",
+                        "--reserve-tokens" => "MUE_FINALIZATION_TOKENS",
+                        "--child-max-requests" => "MUE_CHILD_MAX_REQUESTS",
+                        "--max-children" => "MUE_MAX_CHILDREN",
+                        "--request-timeout-seconds" => "MUE_REQUEST_TIMEOUT_SECONDS",
+                        "--idle-timeout-seconds" => "MUE_IDLE_TIMEOUT_SECONDS",
+                        _ => "MUE_NO_PROGRESS_LIMIT",
+                    };
+                    options
+                        .policy_overrides
+                        .push((name.into(), next(&mut args, &arg)?));
+                }
                 "--help" | "-h" => {
                     options.command = Command::Help;
                     return Ok(options);

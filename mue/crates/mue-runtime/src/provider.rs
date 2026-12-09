@@ -108,12 +108,7 @@ impl OpenAiProvider {
             .map_err(|_| ProviderFailure::transport("model request failed or timed out"))?;
         let status = response.status().as_u16();
         if !response.status().is_success() {
-            let retry_after_ms = response
-                .headers()
-                .get("retry-after")
-                .and_then(|value| value.to_str().ok())
-                .and_then(|value| value.parse::<u64>().ok())
-                .map(|seconds| seconds.saturating_mul(1000));
+            let retry_after_ms = retry_after(response.headers(), std::time::SystemTime::now());
             let mut stream = response.bytes_stream();
             let mut bytes = Vec::new();
             while let Ok(Some(Ok(chunk))) = timeout(self.config.idle_timeout, stream.next()).await {
@@ -204,6 +199,28 @@ impl OpenAiProvider {
     }
 }
 
+fn retry_after(headers: &reqwest::header::HeaderMap, now: std::time::SystemTime) -> Option<u64> {
+    for key in ["retry-after-ms", "x-ms-retry-after-ms"] {
+        if let Some(value) = headers
+            .get(key)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.parse::<u64>().ok())
+        {
+            return Some(value);
+        }
+    }
+    let value = headers.get("retry-after")?.to_str().ok()?;
+    if let Ok(seconds) = value.parse::<u64>() {
+        return Some(seconds.saturating_mul(1000));
+    }
+    httpdate::parse_http_date(value).ok().map(|date| {
+        date.duration_since(now)
+            .unwrap_or_default()
+            .as_millis()
+            .min(u64::MAX as u128) as u64
+    })
+}
+
 impl ModelProvider for OpenAiProvider {
     fn complete<'a>(
         &'a self,
@@ -286,6 +303,16 @@ fn request_body(request: &ModelRequest, config: &ProviderConfig) -> Value {
             "function":{"name":tool.name,"description":tool.description,"parameters":tool.input_schema}
         })).collect::<Vec<_>>());
         body["tool_choice"] = json!("auto");
+    }
+    for (key, value) in &request.model_options.parameters {
+        // Structured-output formats for final answers must not constrain a
+        // plain-text checkpoint request.
+        if request.purpose == mue_core::RequestPurpose::Compaction
+            && matches!(key.as_str(), "response_format" | "text" | "stop")
+        {
+            continue;
+        }
+        body[key] = value.clone();
     }
     body
 }
@@ -505,6 +532,65 @@ impl Accumulator {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retry_after_parses_seconds_dates_and_azure_milliseconds() {
+        use reqwest::header::{HeaderMap, HeaderValue};
+        let now = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+        let mut headers = HeaderMap::new();
+        headers.insert("retry-after", HeaderValue::from_static("60"));
+        assert_eq!(retry_after(&headers, now), Some(60_000));
+        headers.insert(
+            "retry-after",
+            HeaderValue::from_str(&httpdate::fmt_http_date(
+                now + std::time::Duration::from_secs(90),
+            ))
+            .unwrap(),
+        );
+        assert_eq!(retry_after(&headers, now), Some(90_000));
+        headers.insert("x-ms-retry-after-ms", HeaderValue::from_static("1234"));
+        assert_eq!(retry_after(&headers, now), Some(1234));
+    }
+
+    #[test]
+    fn custom_parameters_reach_both_protocols_but_do_not_constrain_checkpoints() {
+        let mut config =
+            ProviderConfig::new("http://localhost/v1", String::new(), "fixture".into()).unwrap();
+        let mut engine_config = mue_core::EngineConfig {
+            model: "fixture".into(),
+            ..Default::default()
+        };
+        engine_config
+            .model_options
+            .parameters
+            .insert("top_p".into(), json!(0.75));
+        engine_config
+            .model_options
+            .parameters
+            .insert("response_format".into(), json!({"type":"json_object"}));
+        let mut engine = mue_core::Engine::new(engine_config, vec![]).unwrap();
+        engine.submit("Return the result.").unwrap();
+        let mue_core::Action::Model { mut request } = engine.next_action().unwrap() else {
+            panic!("model");
+        };
+        assert_eq!(request_body(&request, &config)["top_p"], json!(0.75));
+        request.model_options.api = Api::Responses;
+        config.model_options.api = Api::Responses;
+        assert_eq!(request_body(&request, &config)["top_p"], json!(0.75));
+        request.purpose = mue_core::RequestPurpose::Compaction;
+        assert!(
+            request_body(&request, &config)
+                .get("response_format")
+                .is_none()
+        );
+        request.model_options.api = Api::ChatCompletions;
+        config.model_options.api = Api::ChatCompletions;
+        assert!(
+            request_body(&request, &config)
+                .get("response_format")
+                .is_none()
+        );
+    }
     use mue_core::{Engine, EngineConfig, Message, ModelOptions, ReasoningConfig, ReasoningEffort};
 
     #[test]

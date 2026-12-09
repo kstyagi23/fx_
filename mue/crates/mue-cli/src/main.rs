@@ -123,7 +123,7 @@ struct Host {
     run_options: RunOptions,
 }
 
-async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
+async fn execute(mut options: Options, cancel: CancellationToken) -> Result<u8> {
     match &options.command {
         Command::Pause | Command::Cancel | Command::Swarm { .. } | Command::Message { .. } => {
             let command = match &options.command {
@@ -250,7 +250,12 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
     context.allow_system_paths = options.system_paths;
     context.timeout = Duration::from_secs(options.tool_timeout_seconds);
     if let Command::Tool { name, input } = &options.command {
-        let result = tools.execute(name, "direct", input, &context).await?;
+        let input = if input == "-" {
+            read_prompt_stdin()?
+        } else {
+            input.clone()
+        };
+        let result = tools.execute(name, "direct", &input, &context).await?;
         write_json(&result)?;
         return Ok(if result.is_error { 1 } else { 0 });
     }
@@ -267,7 +272,30 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
     env.override_value("CE_REASONING_CONTEXT", options.reasoning_context.clone());
     env.override_value("CE_THINKING", options.thinking.clone());
     env.override_value("CE_OUTPUT_LIMIT_FIELD", options.output_limit_field.clone());
-    let provider_config = ProviderConfig::from_sources(&env, options.config_file.as_deref())?;
+    for (key, value) in &options.policy_overrides {
+        env.override_value(key, Some(value.clone()));
+    }
+    let mut provider_config = ProviderConfig::from_sources(&env, options.config_file.as_deref())?;
+    provider_config
+        .model_options
+        .parameters
+        .extend(options.model_parameters.clone());
+    provider_config
+        .model_options
+        .validate(options.max_output_tokens)?;
+    let mut run_limits = provider_config.run_limits.clone();
+    for flag in &options.limit_overrides {
+        match flag.as_str() {
+            "--concurrency" => run_limits.max_models = options.run_limits.max_models,
+            "--max-agents" => run_limits.max_agents = options.run_limits.max_agents,
+            "--max-requests" => {
+                run_limits.max_model_requests = options.run_limits.max_model_requests
+            }
+            "--max-tokens" => run_limits.max_tokens = options.run_limits.max_tokens,
+            _ => {}
+        }
+    }
+    options.run_limits = run_limits;
     let mut instructions = if let Some(path) = &options.instructions_file {
         read_bounded(path, 64 * 1024)?
     } else {
@@ -276,6 +304,11 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
             .clone()
             .unwrap_or_else(|| DEFAULT_INSTRUCTIONS.into())
     };
+    instructions.push_str(if cfg!(windows) {
+        "\nHost: Windows. run_command uses cmd.exe, not Bash or PowerShell. Commands already run in the configured workspace; prefer relative paths, native file/search tools, and script files for long programs. Check actual exit status and output before claiming success."
+    } else {
+        "\nHost: Unix. run_command uses /bin/sh. Commands already run in the configured workspace. Use the installed native tools and verify actual exit status and output."
+    });
     let mut directories = vec![context.workspace.as_ref().clone()];
     let mut parent = if context.workspace.join(".git").exists() {
         None
@@ -324,6 +357,7 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
             target_percent: options.compact_percent.saturating_sub(10).min(50),
             ..CompactionConfig::default()
         },
+        recovery: provider_config.recovery.clone(),
     };
     if matches!(options.command, Command::Chat)
         && options.session.is_none()
@@ -336,6 +370,7 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
         || options.swarm
         || !options.flows.is_empty()
         || options.git_policy.is_some()
+        || options.contract.is_some()
     {
         return managed_once(options, config, provider_config, tools, context, cancel).await;
     }
@@ -350,7 +385,7 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
         .map(SessionStore::load)
         .transpose()?
         .flatten();
-    let engine = match saved {
+    let mut engine = match saved {
         Some(mut engine) => {
             if engine.config().model != config.model {
                 return Err(Error::new(
@@ -359,11 +394,12 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
                 ));
             }
             engine.set_model_options(config.model_options.clone())?;
-            let saved_tools = serde_json::to_vec(engine.tools())
-                .map_err(|_| Error::new("session_tools", "could not encode saved tools"))?;
-            let current_tools = serde_json::to_vec(&tools.definitions())
-                .map_err(|_| Error::new("session_tools", "could not encode registered tools"))?;
-            if saved_tools != current_tools {
+            let current_tools = tools.definitions();
+            if engine.tools().iter().any(|saved| {
+                !current_tools
+                    .iter()
+                    .any(|now| mue_runtime::compatible_tool(saved, now))
+            }) {
                 return Err(Error::new(
                     "session_tools",
                     "saved session tools differ from the installed tool contracts",
@@ -379,6 +415,29 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
         }
         None => Engine::new(config, tools.definitions())?,
     };
+    if !options.policy_overrides.is_empty() {
+        let selected = &provider_config.recovery;
+        let mut recovery = engine.config().recovery.clone();
+        for (key, _) in &options.policy_overrides {
+            match key.as_str() {
+                "MUE_RETRIES" => recovery.retry.max_attempts = selected.retry.max_attempts,
+                "MUE_RETRY_DELAY_MS" => {
+                    recovery.retry.initial_delay_ms = selected.retry.initial_delay_ms
+                }
+                "MUE_RETRY_INCREMENT_MS" => {
+                    recovery.retry.increment_ms = selected.retry.increment_ms
+                }
+                "MUE_RETRY_MAX_DELAY_MS" => {
+                    recovery.retry.max_delay_ms = selected.retry.max_delay_ms
+                }
+                "MUE_LIMIT_RETRIES" => recovery.max_step_extensions = selected.max_step_extensions,
+                "MUE_STEP_INCREMENT" => recovery.step_increment = selected.step_increment,
+                _ => {}
+            }
+        }
+        engine.set_recovery(recovery)?;
+    }
+    let retry_policy = engine.config().recovery.retry.clone();
     let mut host = Host {
         engine,
         provider: OpenAiProvider::new(provider_config)?,
@@ -386,6 +445,7 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
         context,
         store,
         run_options: RunOptions {
+            retries: retry_policy,
             timeout: Duration::from_secs(options.timeout_seconds),
             ..RunOptions::default()
         },
@@ -467,6 +527,7 @@ async fn managed_with_history(
         }
     };
     let id = fresh_run_id();
+    let selected_recovery = provider_config.recovery.clone();
     let path = if options.ephemeral {
         None
     } else {
@@ -517,7 +578,7 @@ async fn managed_with_history(
             prompt: prompt.clone(),
             engine: config,
             swarm: options.swarm,
-            limits: options.run_limits,
+            limits: options.run_limits.clone(),
             git,
         },
         std::sync::Arc::new(OpenAiProvider::new(provider_config)?),
@@ -527,6 +588,68 @@ async fn managed_with_history(
         resume,
     )
     .await?;
+    if resume && !options.limit_overrides.is_empty() {
+        let mut limits = run.state().limits.clone();
+        for flag in &options.limit_overrides {
+            match flag.as_str() {
+                "--concurrency" => limits.max_models = options.run_limits.max_models,
+                "--max-agents" => limits.max_agents = options.run_limits.max_agents,
+                "--max-requests" => {
+                    limits.max_model_requests = options.run_limits.max_model_requests
+                }
+                "--max-tokens" => limits.max_tokens = options.run_limits.max_tokens,
+                "--max-steps" => run.raise_root_steps(options.max_steps).await?,
+                _ => {}
+            }
+        }
+        run.update_limits(limits).await?;
+    }
+    if resume && !options.policy_overrides.is_empty() {
+        let mut recovery = run.root_engine().config().recovery.clone();
+        let mut limits = run.state().limits.clone();
+        for (key, _) in &options.policy_overrides {
+            match key.as_str() {
+                "MUE_RETRIES" => recovery.retry.max_attempts = selected_recovery.retry.max_attempts,
+                "MUE_RETRY_DELAY_MS" => {
+                    recovery.retry.initial_delay_ms = selected_recovery.retry.initial_delay_ms
+                }
+                "MUE_RETRY_INCREMENT_MS" => {
+                    recovery.retry.increment_ms = selected_recovery.retry.increment_ms
+                }
+                "MUE_RETRY_MAX_DELAY_MS" => {
+                    recovery.retry.max_delay_ms = selected_recovery.retry.max_delay_ms
+                }
+                "MUE_LIMIT_RETRIES" => {
+                    recovery.max_step_extensions = selected_recovery.max_step_extensions
+                }
+                "MUE_STEP_INCREMENT" => recovery.step_increment = selected_recovery.step_increment,
+                "MUE_FINALIZATION_REQUESTS" => {
+                    limits.finalization_requests = options.run_limits.finalization_requests
+                }
+                "MUE_FINALIZATION_TOKENS" => {
+                    limits.finalization_tokens = options.run_limits.finalization_tokens
+                }
+                "MUE_CHILD_MAX_REQUESTS" => {
+                    limits.child_max_requests = options.run_limits.child_max_requests
+                }
+                "MUE_MAX_CHILDREN" => {
+                    limits.max_children_per_agent = options.run_limits.max_children_per_agent
+                }
+                "MUE_NO_PROGRESS_LIMIT" => {
+                    limits.no_progress_limit = options.run_limits.no_progress_limit
+                }
+                _ => {}
+            }
+        }
+        run.update_recovery(recovery).await?;
+        run.update_limits(limits).await?;
+    }
+    if let Some(contract) = &options.contract {
+        let source = read_bounded(contract, 65536)?;
+        let contract = serde_json::from_str(&source)
+            .map_err(|e| Error::new("task_contract", format!("{e}")))?;
+        run.set_contract(contract).await?;
+    }
     if let Some(history) = history {
         run.adopt_conversation(history, &prompt).await?;
     }

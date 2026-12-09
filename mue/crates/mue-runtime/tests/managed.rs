@@ -361,3 +361,264 @@ async fn authenticated_controls_toggle_swarm_and_acknowledge_a_drained_pause() {
     assert_eq!(report.unwrap().status, RunStatus::Paused);
     server.close().await;
 }
+
+struct RepairDelivery(AtomicUsize);
+impl ModelProvider for RepairDelivery {
+    fn complete<'a>(
+        &'a self,
+        request: &'a ModelRequest,
+        _: usize,
+        _: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            let index = self.0.fetch_add(1, Ordering::SeqCst);
+            assert_eq!(
+                request
+                    .messages
+                    .iter()
+                    .filter(|m| m.content == "Complete the nested fixture.")
+                    .count(),
+                1
+            );
+            Ok(match index {
+                0 => call(
+                    "write_file",
+                    json!({"path":"result.json","content":"{\"total\":0}"}),
+                ),
+                1 => complete("Done.", vec![]),
+                2 => {
+                    assert!(
+                        request
+                            .messages
+                            .iter()
+                            .any(|m| m.content.contains("acceptance checks rejected"))
+                    );
+                    call(
+                        "write_file",
+                        json!({"path":"result.json","content":"{\"total\":3}"}),
+                    )
+                }
+                _ => complete("The corrected artifact was checked.", vec![]),
+            })
+        })
+    }
+}
+
+#[tokio::test]
+async fn acceptance_feedback_repairs_final_revision_across_a_soft_limit() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("contract.sqlite");
+    let cancel = CancellationToken::new();
+    let mut cfg = config(false);
+    cfg.engine.limits.max_steps = 2;
+    cfg.engine.recovery.retry.initial_delay_ms = 1;
+    cfg.engine.recovery.retry.increment_ms = 1;
+    let provider = Arc::new(RepairDelivery(AtomicUsize::new(0)));
+    let mut tools = ToolRegistry::new();
+    tools.register_builtins().unwrap();
+    let mut run = ManagedRun::open(
+        cfg,
+        provider.clone(),
+        tools,
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        false,
+    )
+    .await
+    .unwrap();
+    run.set_contract(serde_json::from_value(json!({
+        "version":1, "artifacts":[{"id":"result","path":"result.json","json":true,"required_pointers":["/total"]}],
+        "assertions":[{"op":"eq","left":{"ref":"artifacts.result.total"},"right":3}]
+    })).unwrap()).await.unwrap();
+    let result = run
+        .run(cancel, Duration::from_secs(5), &mut |_| {})
+        .await
+        .unwrap();
+    assert_eq!(result.status, RunStatus::Completed);
+    assert_eq!(result.verification["status"], "verified");
+    assert_eq!(result.model_requests, 4);
+    assert_eq!(run.root_engine().steps(), 4);
+    assert_eq!(
+        run.root_engine()
+            .messages()
+            .iter()
+            .filter(|m| m.role == Role::Tool)
+            .count(),
+        2
+    );
+    assert_eq!(
+        run.state().tasks["task-1"].status,
+        mue_control::TaskStatus::Accepted
+    );
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("result.json")).unwrap(),
+        "{\"total\":3}"
+    );
+    drop(run);
+    let saved = RunStore::inspect(&path).unwrap().unwrap();
+    assert_eq!(saved.extension["verification_repairs"], 1);
+    assert!(
+        saved
+            .effects
+            .iter()
+            .all(|e| e.state == mue_runtime::EffectState::Completed)
+    );
+}
+
+struct WriteThenFinish(AtomicUsize);
+impl ModelProvider for WriteThenFinish {
+    fn complete<'a>(
+        &'a self,
+        _: &'a ModelRequest,
+        _: usize,
+        _: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            Ok(if self.0.fetch_add(1, Ordering::SeqCst) == 0 {
+                call(
+                    "write_file",
+                    json!({"path":"once.txt","content":"recorded once"}),
+                )
+            } else {
+                complete("Finished after an explicit budget increase.", vec![])
+            })
+        })
+    }
+}
+
+#[tokio::test]
+async fn hard_request_limit_pauses_and_resumes_without_replaying_the_write() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("limit.sqlite");
+    let provider = Arc::new(WriteThenFinish(AtomicUsize::new(0)));
+    let mut cfg = config(false);
+    cfg.limits.max_model_requests = 1;
+    let cancel = CancellationToken::new();
+    let mut tools = ToolRegistry::new();
+    tools.register_builtins().unwrap();
+    let mut run = ManagedRun::open(
+        cfg,
+        provider.clone(),
+        tools.clone(),
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        false,
+    )
+    .await
+    .unwrap();
+    let result = run
+        .run(cancel, Duration::from_secs(5), &mut |_| {})
+        .await
+        .unwrap();
+    assert_eq!(result.status, RunStatus::Paused);
+    assert_eq!(result.model_requests, 1);
+    assert!(result.text.contains("preserved"));
+    drop(run);
+    let cancel = CancellationToken::new();
+    let mut run = ManagedRun::open(
+        config(false),
+        provider.clone(),
+        tools,
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(run.state().limits.max_model_requests, 1);
+    let mut limits = run.state().limits.clone();
+    limits.max_model_requests = 3;
+    run.update_limits(limits).await.unwrap();
+    let result = run
+        .run(cancel, Duration::from_secs(5), &mut |_| {})
+        .await
+        .unwrap();
+    assert_eq!(result.status, RunStatus::Completed);
+    assert_eq!(result.model_requests, 2);
+    assert_eq!(provider.0.load(Ordering::SeqCst), 2);
+    drop(run);
+    let saved = RunStore::inspect(&path).unwrap().unwrap();
+    assert_eq!(
+        saved
+            .effects
+            .iter()
+            .filter(|e| e.request["call"]["name"] == "write_file")
+            .count(),
+        1
+    );
+}
+
+struct RateLimited(AtomicUsize);
+impl ModelProvider for RateLimited {
+    fn complete<'a>(
+        &'a self,
+        _: &'a ModelRequest,
+        _: usize,
+        _: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            Err(ProviderFailure {
+                error: mue_core::Error::new("model_http", "HTTP 429"),
+                kind: Failure::Http(429),
+                retry_after_ms: Some(60_000),
+            })
+        })
+    }
+}
+
+#[tokio::test]
+async fn rate_limit_deadline_survives_pause_reopen_and_prevents_early_retry() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("retry.sqlite");
+    let provider = Arc::new(RateLimited(AtomicUsize::new(0)));
+    let cancel = CancellationToken::new();
+    let mut run = ManagedRun::open(
+        config(false),
+        provider.clone(),
+        ToolRegistry::new(),
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        false,
+    )
+    .await
+    .unwrap();
+    let signal = cancel.clone();
+    let result = run
+        .run(cancel, Duration::from_secs(5), &mut |event| {
+            if event["event"]["kind"] == "model.retry" {
+                signal.cancel();
+            }
+        })
+        .await
+        .unwrap();
+    assert_eq!(result.status, RunStatus::Paused);
+    assert_eq!(provider.0.load(Ordering::SeqCst), 1);
+    let deadline = run.root_engine().retry_ready_at_ms();
+    assert!(deadline > 0);
+    drop(run);
+    let cancel = CancellationToken::new();
+    let mut run = ManagedRun::open(
+        config(false),
+        provider.clone(),
+        ToolRegistry::new(),
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(run.root_engine().retry_count(), 1);
+    assert_eq!(run.root_engine().retry_ready_at_ms(), deadline);
+    assert_eq!(
+        run.run(cancel, Duration::from_millis(20), &mut |_| {})
+            .await
+            .unwrap()
+            .status,
+        RunStatus::Paused
+    );
+    assert_eq!(provider.0.load(Ordering::SeqCst), 1);
+}

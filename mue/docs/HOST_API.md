@@ -163,8 +163,8 @@ Save the `snapshot` response value without changing its fields. Restore it:
 
 The object above is a placeholder for the actual snapshot. Hosts should check
 that their registered tool implementations still match the saved contracts.
-The CLI performs that check when opening a session. Version-1 snapshots migrate
-to version 2 in memory; the next save writes the new format. See
+The CLI performs that check when opening a session. Version-1/2 snapshots migrate
+to version 3 in memory; the next save writes the new format. See
 [COMPACTION.md](COMPACTION.md) for migration and checkpoint semantics.
 
 For an interrupted active turn, apply:
@@ -197,5 +197,9 @@ It does not undo effects already performed by the host.
 
 The ABI accepts at most 16 MiB of JSON per operation. The engine also checks
 the configured prompt, output, tool-call, context, history, and step limits.
-Snapshot format version 2 and C ABI version 1 are separate version numbers;
+Snapshot format version 3 and C ABI version 1 are separate version numbers;
 `mue_abi_version()` returns the latter.
+
+The additive recovery/continuation operations and persisted deadline contract
+are documented in [RECOVERY.md](RECOVERY.md). The pure host still controls time,
+transport, tool execution, and persistence.

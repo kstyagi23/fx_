@@ -179,7 +179,63 @@ fn apply(handle: &mut CeHandle, input: Value) -> mue_core::Result<Value> {
             Ok(Value::Null)
         }
         Some("context_overflow") => {
-            engine.context_overflow()?;
+            engine.context_overflow_at(input["now_ms"].as_u64().unwrap_or(0))?;
+            Ok(Value::Null)
+        }
+        Some("retry_ready_at") => serialize(engine.retry_ready_at_ms()),
+        Some("set_recovery") => {
+            let policy = serde_json::from_value(input["policy"].clone())
+                .map_err(|_| Error::new("ffi_input", "invalid recovery policy"))?;
+            engine.set_recovery(policy)?;
+            Ok(Value::Null)
+        }
+        Some("retry_model") => {
+            let failure = match input["failure"].as_str() {
+                Some("http") => mue_core::Failure::Http(
+                    input["status"]
+                        .as_u64()
+                        .and_then(|n| u16::try_from(n).ok())
+                        .ok_or_else(|| Error::new("ffi_input", "HTTP retry requires a status"))?,
+                ),
+                Some("invalid_response") => mue_core::Failure::InvalidResponse,
+                Some("transport") => mue_core::Failure::Transport,
+                _ => return Err(Error::new("ffi_input", "unknown retry failure category")),
+            };
+            let policy = engine.config().recovery.retry.clone();
+            serialize(engine.schedule_model_retry(
+                &policy,
+                failure,
+                input["retry_after_ms"].as_u64(),
+                input["now_ms"].as_u64().unwrap_or(0),
+            )?)
+        }
+        Some("extend_steps") => {
+            serialize(engine.extend_step_limit(input["now_ms"].as_u64().unwrap_or(0))?)
+        }
+        Some("raise_step_limit") => {
+            let steps = input["steps"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .ok_or_else(|| Error::new("ffi_input", "steps must be a u32"))?;
+            engine.raise_step_limit(steps)?;
+            Ok(Value::Null)
+        }
+        Some("retry_compaction") => {
+            let code = match input["code"].as_str() {
+                Some("compaction_no_progress") => "compaction_no_progress",
+                Some("model_output_limit") => "model_output_limit",
+                _ => "compaction_failed",
+            };
+            serialize(engine.retry_compaction(
+                &Error::new(code, "host rejected checkpoint"),
+                input["now_ms"].as_u64().unwrap_or(0),
+            )?)
+        }
+        Some("continue_task") => {
+            let text = input["text"]
+                .as_str()
+                .ok_or_else(|| Error::new("ffi_input", "verification feedback needs text"))?;
+            engine.continue_task(text)?;
             Ok(Value::Null)
         }
         Some("cancel") => serialize(engine.cancel()?),

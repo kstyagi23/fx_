@@ -387,6 +387,15 @@ impl ManagedRun {
                 self.cancellations
                     .insert(child.clone(), self.context.cancel.child_token());
                 self.engines.insert(child.clone(), engine);
+                if single
+                    && scope.creator == ROOT
+                    && self.metadata.flows.programs[&self.metadata.flows.instances[id].program]
+                        .program
+                        .report
+                {
+                    self.metadata.finalizers.insert(child.clone());
+                    self.metadata.closing.insert(child.clone());
+                }
                 if single {
                     self.metadata
                         .flows

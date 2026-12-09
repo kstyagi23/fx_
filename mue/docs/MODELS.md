@@ -163,3 +163,23 @@ discard conversation items on μe's behalf.
 
 Parameter support remains the server/model's contract, not a universal capability
 implied by an OpenAI-compatible URL.
+
+## Custom provider parameters (0.3)
+
+Use a `parameters` JSON object in the model profile, `MUE_MODEL_PARAMETERS`
+(JSON), or repeat `--model-param key=JSON`:
+
+```text
+mue ask --model-param top_p=0.9 --model-param seed=42 "Complete the task."
+```
+
+CLI parameter entries override environment entries, which override profile
+entries. Values retain their JSON types and are forwarded to the selected API.
+Transport, message/tool wiring, output ceilings, authentication, and reasoning
+protocol fields are reserved; use their dedicated options. Parameter maps are
+bounded to 64 keys/16 KiB and are saved in credential-free engine configuration.
+Choose parameter names/values supported by the actual endpoint.
+
+Structured-answer format and stop parameters are omitted for plain-text
+compaction requests. Retry/run policy configuration is documented in
+[RECOVERY.md](RECOVERY.md).

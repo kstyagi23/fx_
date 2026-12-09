@@ -94,7 +94,7 @@ Custom transport hosts call `Engine::context_overflow()` (C operation
 `{"op":"context_overflow"}`) only for an explicit provider context-length
 rejection, then persist and drive `next` again.
 
-## Saved format version 2
+## Saved format
 
 Version 2 adds:
 
@@ -105,9 +105,10 @@ Version 2 adds:
 - Assistant `reasoning_field` and ordered `response_items`.
 - Token-estimate calibration and inclusive output reservations.
 
-Version-1 snapshots are migrated in memory on load. Their history, tool IDs,
+Version-1/2 snapshots are migrated in memory on load. Their history, tool IDs,
 pending effects and results remain intact; the next atomic save writes version
-2. Missing legacy settings use Chat Completions, no explicit reasoning, and a
+3. Version 3 adds persistent retry deadlines/counters and step-extension policy.
+Missing legacy settings use Chat Completions, no explicit reasoning, and a
 32768-token compatibility window. The CLI requires the actual configured
 window and applies it on reopen. Unknown future versions remain rejected
 without overwriting the file.
@@ -115,7 +116,9 @@ without overwriting the file.
 The saved model, API, reasoning settings and tool contracts must match when
 reopening. The context window can be corrected without changing those
 contracts. Other engine limits and compaction policy remain session settings;
-CLI limit/policy flags select them when creating a new session.
+CLI limit/policy flags select them when creating a new session. Supervised
+resumes accept explicit budget/recovery updates as described in
+[RECOVERY.md](RECOVERY.md).
 
 The C function signatures, ownership rules and ABI version remain **1**.
 The model action and completion JSON have additive fields; hosts using the

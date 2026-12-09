@@ -4,7 +4,7 @@ use crate::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, VecDeque};
 
-pub const SNAPSHOT_VERSION: u32 = 2;
+pub const SNAPSHOT_VERSION: u32 = 3;
 const MAX_CONTINUATION_NOTICES: u32 = 2;
 const MAX_IDENTIFIER_BYTES: usize = 128;
 const RESUME_NOTICE: &str = "Resuming from unexpected session interruption.";
@@ -64,6 +64,14 @@ pub struct Engine {
     last_input_bytes: usize,
     #[serde(default)]
     force_compaction: bool,
+    #[serde(default)]
+    step_extensions: u32,
+    #[serde(default)]
+    compaction_repairs: u32,
+    #[serde(default)]
+    retry_count: u32,
+    #[serde(default)]
+    retry_ready_at_ms: u64,
 }
 
 fn default_context_scale() -> u32 {
@@ -100,6 +108,10 @@ impl Engine {
             token_ratio_milli: default_token_ratio(),
             last_input_bytes: 0,
             force_compaction: false,
+            step_extensions: 0,
+            compaction_repairs: 0,
+            retry_count: 0,
+            retry_ready_at_ms: 0,
         })
     }
 
@@ -184,6 +196,191 @@ impl Engine {
         self.steps
     }
 
+    pub fn step_limit(&self) -> u32 {
+        self.config.limits.max_steps.saturating_add(
+            self.step_extensions
+                .saturating_mul(self.config.recovery.step_increment),
+        )
+    }
+
+    pub fn retry_ready_at_ms(&self) -> u64 {
+        self.retry_ready_at_ms
+    }
+    pub fn retry_count(&self) -> u32 {
+        self.retry_count
+    }
+
+    /// Migrate retry bookkeeping from older supervisor-owned checkpoints.
+    pub fn adopt_recorded_retry(&mut self, failed_attempts: u32, ready_at_ms: u64) -> Result<()> {
+        if failed_attempts > 100 {
+            return Err(Error::new(
+                "retry_state",
+                "recorded retries exceed their bound",
+            ));
+        }
+        if self.is_active() && self.retry_count == 0 && failed_attempts > 0 {
+            self.retry_count = failed_attempts;
+            self.retry_ready_at_ms = ready_at_ms;
+            self.changed();
+        }
+        Ok(())
+    }
+
+    pub fn raise_step_limit(&mut self, steps: u32) -> Result<()> {
+        if steps < self.config.limits.max_steps {
+            return Err(Error::new(
+                "step_limit",
+                "a resumed task cannot reduce its consumed allowance",
+            ));
+        }
+        self.config.recovery.validate(steps)?;
+        if steps == self.config.limits.max_steps {
+            return Ok(());
+        }
+        self.config.limits.max_steps = steps;
+        if matches!(&self.phase, Phase::Finished { result } if result.stop_reason == StopReason::MaxSteps)
+        {
+            self.phase = Phase::Ready;
+            self.append_notice("The user increased the task's step allowance. Continue from preserved results and finish outstanding work.")?;
+        }
+        self.changed();
+        Ok(())
+    }
+
+    pub fn validate_recovery_update(&self, policy: &RecoveryPolicy) -> Result<()> {
+        policy.validate(self.config.limits.max_steps)?;
+        if self.step_extensions > policy.max_step_extensions
+            || self.compaction_repairs >= policy.retry.max_attempts
+            || self.retry_count >= policy.retry.max_attempts
+            || self.steps
+                > self
+                    .config
+                    .limits
+                    .max_steps
+                    .saturating_add(self.step_extensions.saturating_mul(policy.step_increment))
+        {
+            return Err(Error::new(
+                "recovery_config",
+                "new policy cannot erase consumed recovery allowances",
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn set_recovery(&mut self, policy: RecoveryPolicy) -> Result<()> {
+        self.validate_recovery_update(&policy)?;
+        self.config.recovery = policy;
+        self.changed();
+        Ok(())
+    }
+
+    pub fn clear_retry_wait(&mut self) {
+        if self.retry_ready_at_ms != 0 {
+            self.retry_ready_at_ms = 0;
+            self.changed();
+        }
+    }
+
+    /// Persist the next deadline before a host sleeps. No tool effect is replayed.
+    pub fn schedule_model_retry(
+        &mut self,
+        policy: &RetryPolicy,
+        failure: Failure,
+        retry_after_ms: Option<u64>,
+        now_ms: u64,
+    ) -> Result<Option<u64>> {
+        if !matches!(self.phase, Phase::Model | Phase::Compact { .. }) {
+            return Err(Error::new(
+                "retry_state",
+                "a model retry requires a pending model request",
+            ));
+        }
+        let attempt = self.retry_count.saturating_add(1);
+        let Some(delay) = policy.delay_ms(attempt, failure, retry_after_ms) else {
+            return Ok(None);
+        };
+        self.retry_count = attempt;
+        self.retry_ready_at_ms = now_ms.saturating_add(delay);
+        if matches!(self.phase, Phase::Compact { .. }) {
+            self.force_compaction = true;
+        }
+        self.phase = Phase::Ready;
+        self.changed();
+        Ok(Some(delay))
+    }
+
+    pub fn retry_compaction(&mut self, error: &Error, now_ms: u64) -> Result<Option<u64>> {
+        if !matches!(self.phase, Phase::Compact { .. })
+            || !matches!(
+                error.code,
+                "compaction_failed" | "compaction_no_progress" | "model_output_limit"
+            )
+        {
+            return Ok(None);
+        }
+        let attempt = self.compaction_repairs.saturating_add(1);
+        let Some(delay) = self.config.recovery.retry.retry_delay(attempt) else {
+            return Ok(None);
+        };
+        if self.compaction_attempts >= self.config.compaction.max_per_turn {
+            return Ok(None);
+        }
+        self.compaction_repairs = attempt;
+        self.retry_ready_at_ms = now_ms.saturating_add(delay);
+        self.force_compaction = true;
+        self.phase = Phase::Ready;
+        self.changed();
+        Ok(Some(delay))
+    }
+
+    /// Extend a soft turn limit without resetting usage, history or tool receipts.
+    pub fn extend_step_limit(&mut self, now_ms: u64) -> Result<Option<u64>> {
+        if !matches!(&self.phase, Phase::Finished { result } if result.stop_reason == StopReason::MaxSteps)
+            || self.step_extensions >= self.config.recovery.max_step_extensions
+            || self.config.recovery.step_increment == 0
+        {
+            return Ok(None);
+        }
+        let attempt = self.step_extensions + 1;
+        let delay = self.config.recovery.retry.backoff_delay(attempt);
+        self.append_notice("The soft step limit was extended. Preserve completed work. Finish missing deliverables and verification, then return a concise final answer. Avoid further review expansion.")?;
+        self.step_extensions = attempt;
+        self.retry_ready_at_ms = now_ms.saturating_add(delay);
+        self.phase = Phase::Ready;
+        self.changed();
+        Ok(Some(delay))
+    }
+
+    /// Host verification feedback continues the same task and accounting epoch.
+    pub fn continue_task(&mut self, feedback: &str) -> Result<()> {
+        if !matches!(&self.phase, Phase::Finished { result } if result.stop_reason == StopReason::EndTurn)
+        {
+            return Err(Error::new(
+                "continue_state",
+                "verification continuation requires an ended turn",
+            ));
+        }
+        self.append_notice(feedback)?;
+        self.phase = Phase::Ready;
+        self.changed();
+        Ok(())
+    }
+
+    pub fn add_host_note(&mut self, text: &str) -> Result<()> {
+        if !matches!(self.phase, Phase::Ready) || !self.pending.is_empty() {
+            return Err(Error::new(
+                "host_note",
+                "host context requires a complete exchange boundary",
+            ));
+        }
+        if text.len() > MAX_INSTRUCTIONS_BYTES {
+            return Err(Error::new("host_note", "host context exceeds 64 KiB"));
+        }
+        self.append_notice(text)?;
+        self.changed();
+        Ok(())
+    }
+
     pub fn checkpoint(&self) -> Option<&CompactionCheckpoint> {
         self.checkpoint.as_ref()
     }
@@ -238,6 +435,10 @@ impl Engine {
         self.compaction_attempts = 0;
         self.context_retries = 0;
         self.force_compaction = false;
+        self.step_extensions = 0;
+        self.compaction_repairs = 0;
+        self.retry_count = 0;
+        self.retry_ready_at_ms = 0;
         self.phase = Phase::Ready;
         Ok(())
     }
@@ -269,9 +470,9 @@ impl Engine {
             self.resume_notice_pending = false;
             self.resume_notice_sent = true;
         }
-        if self.steps >= self.config.limits.max_steps {
+        if self.steps >= self.step_limit() {
             return Ok(Action::Done {
-                result: self.finish(StopReason::MaxSteps, String::new()),
+                result: self.finish(StopReason::MaxSteps, "Step allowance exhausted. Completed tool results and partial work are preserved in the checkpoint.".into()),
             });
         }
         let bytes = self.context_bytes();
@@ -307,6 +508,8 @@ impl Engine {
             ));
         }
         self.validate_completion(&completion)?;
+        self.retry_count = 0;
+        self.retry_ready_at_ms = 0;
         let mut message = Message::text(Role::Assistant, &completion.text);
         message.reasoning = completion.reasoning;
         message.reasoning_field = completion.reasoning_field;
@@ -378,6 +581,11 @@ impl Engine {
         if !self.is_active() {
             return Ok(());
         }
+        // Ready includes a durably scheduled backoff; no interrupted effect
+        // exists there and resuming must not consume the crash-recovery budget.
+        if matches!(self.phase, Phase::Ready) {
+            return Ok(());
+        }
         self.recoveries = self.recoveries.saturating_add(1);
         if self.recoveries > self.config.limits.max_recovery_attempts {
             self.cancel()?;
@@ -433,18 +641,28 @@ impl Engine {
         }
         let mut engine: Self = serde_json::from_slice(bytes)
             .map_err(|_| Error::new("invalid_snapshot", "session is not a valid μe snapshot"))?;
-        if !matches!(engine.version, 1 | SNAPSHOT_VERSION) {
+        if !matches!(engine.version, 1 | 2 | SNAPSHOT_VERSION) {
             return Err(Error::new(
                 "snapshot_version",
                 "unsupported session version; file left intact",
             ));
+        }
+        if engine.version < 3 && engine.config.recovery.step_increment > 0 {
+            engine.config.recovery.max_step_extensions =
+                engine.config.recovery.max_step_extensions.min(
+                    10_000u32.saturating_sub(engine.config.limits.max_steps)
+                        / engine.config.recovery.step_increment,
+                );
         }
         engine.version = SNAPSHOT_VERSION;
         validate_config(&engine.config, &engine.tools)?;
         engine.ensure_capacity(&[])?;
         if engine.turn_start > engine.messages.len()
             || engine.pending.len() > engine.config.limits.max_tool_calls
-            || engine.steps > engine.config.limits.max_steps
+            || engine.steps > engine.step_limit()
+            || engine.step_extensions > engine.config.recovery.max_step_extensions
+            || engine.compaction_repairs >= engine.config.recovery.retry.max_attempts
+            || engine.retry_count > 100
             || !(20..=100).contains(&engine.context_scale)
             || !(334..=8000).contains(&engine.token_ratio_milli)
             || engine.compaction_attempts > engine.config.compaction.max_per_turn
@@ -530,7 +748,10 @@ impl Engine {
             .iter()
             .map(|tool| tool.description.len() + tool.input_schema.to_string().len() + 128)
             .sum::<usize>();
-        self.config.instructions.len() + schema_bytes + 256
+        self.config.instructions.len()
+            + schema_bytes
+            + serde_json::to_vec(&self.config.model_options.parameters).map_or(0, |v| v.len())
+            + 256
     }
 
     fn context_start(&self) -> usize {
@@ -609,16 +830,21 @@ impl Engine {
     }
 
     fn model_request(&self) -> ModelRequest {
+        let remaining = self.step_limit().saturating_sub(self.steps);
+        let mut instructions = self.config.instructions.clone();
+        if remaining <= self.config.recovery.warning_steps {
+            instructions.push_str(&format!("\nBudget notice: {remaining} model steps remain in this allowance. Finish deliverables and actual verification now; then summarize. Do not spend the remaining steps on cosmetic edits or repeated reviews."));
+        }
         ModelRequest {
             model: self.config.model.clone(),
             model_options: self.config.model_options.clone(),
             purpose: RequestPurpose::Turn,
-            instructions: self.config.instructions.clone(),
+            instructions,
             messages: self.context_messages(),
             tools: self.tools.clone(),
             max_output_tokens: self.config.limits.max_output_tokens,
             omitted_messages: self.context_start(),
-            estimated_input_tokens: self.estimate_tokens(self.context_bytes()),
+            estimated_input_tokens: self.estimate_tokens(self.context_bytes().saturating_add(256)),
         }
     }
 
@@ -674,8 +900,11 @@ impl Engine {
             ));
         }
         let previous_summary = self.checkpoint.as_ref().map_or("", |c| c.summary.as_str());
+        let target_bytes =
+            (summary_limit / (2usize.saturating_add(self.compaction_repairs as usize))).max(128);
         let instructions = format!(
-            "{SUMMARY_INSTRUCTIONS}\nKeep the checkpoint under {summary_limit} UTF-8 bytes."
+            "{SUMMARY_INSTRUCTIONS}\nTarget at most {target_bytes} UTF-8 bytes; the hard ceiling is {summary_limit} bytes. Omit copied code, lengthy tables and repeated history. Repair attempt {}.",
+            self.compaction_repairs
         );
         let lead = format!("Previous checkpoint:\n{previous_summary}\n\nNew historical records:\n");
         let input_budget = budget.saturating_sub(instructions.len() + lead.len() + 256);
@@ -701,7 +930,11 @@ impl Engine {
             instructions,
             messages: vec![Message::text(Role::User, format!("{lead}{text}"))],
             tools: Vec::new(),
-            max_output_tokens: self.config.limits.max_output_tokens,
+            max_output_tokens: self
+                .config
+                .limits
+                .max_output_tokens
+                .min((summary_limit / 4).max(128) as u32),
             omitted_messages: through - from,
             estimated_input_tokens: self.estimate_tokens(input_bytes),
         };
@@ -754,6 +987,9 @@ impl Engine {
         self.observe_tokens(completion.usage.input_tokens);
         self.usage.add(&completion.usage);
         self.compactions += 1;
+        self.compaction_repairs = 0;
+        self.retry_count = 0;
+        self.retry_ready_at_ms = 0;
         self.force_compaction = false;
         self.phase = Phase::Ready;
         Ok(())
@@ -762,6 +998,10 @@ impl Engine {
     /// Only a provider's explicit context-length rejection may take this path.
     /// Normal HTTP 400 errors must not trigger compaction or resend a request.
     pub fn context_overflow(&mut self) -> Result<()> {
+        self.context_overflow_at(0).map(|_| ())
+    }
+
+    pub fn context_overflow_at(&mut self, now_ms: u64) -> Result<u64> {
         self.changed();
         if !matches!(self.phase, Phase::Model | Phase::Compact { .. }) {
             return Err(Error::new(
@@ -769,17 +1009,23 @@ impl Engine {
                 "no model request is pending",
             ));
         }
-        if !self.config.compaction.enabled || self.context_retries >= 3 {
+        let delay = self
+            .config
+            .recovery
+            .retry
+            .retry_delay(self.context_retries.saturating_add(1));
+        if !self.config.compaction.enabled || delay.is_none() {
             return Err(Error::new(
                 "context_limit",
                 "provider context recovery budget exhausted; original history is intact",
             ));
         }
         self.context_retries += 1;
+        self.retry_ready_at_ms = now_ms.saturating_add(delay.unwrap_or(0));
         self.context_scale = (self.context_scale * 3 / 4).max(20);
         self.force_compaction = true;
         self.phase = Phase::Ready;
-        Ok(())
+        Ok(delay.unwrap_or(0))
     }
 
     fn validate_checkpoint(&self) -> Result<()> {
@@ -987,6 +1233,7 @@ fn validate_config(config: &EngineConfig, tools: &[ToolDefinition]) -> Result<()
         .model_options
         .validate(config.limits.max_output_tokens)?;
     config.compaction.validate()?;
+    config.recovery.validate(config.limits.max_steps)?;
     if config.model.trim().is_empty()
         || config.model.len() > 1024
         || config.model.chars().any(char::is_control)
@@ -1355,6 +1602,111 @@ mod tests {
     }
 
     #[test]
+    fn overlong_checkpoint_can_be_repaired_after_restart_without_replaying_writes() {
+        let mut engine = big_tool_turn();
+        let original = serde_json::to_value(engine.messages()).unwrap();
+        engine.next_action().unwrap();
+        let mut bad = completion(vec![]);
+        bad.text = "x".repeat(20_000);
+        let error = engine.accept_model(bad).unwrap_err();
+        assert_eq!(engine.retry_compaction(&error, 1000).unwrap(), Some(10_000));
+        let mut engine = Engine::restore(&engine.snapshot().unwrap()).unwrap();
+        assert_eq!(engine.retry_ready_at_ms(), 11_000);
+        let Action::Model { request } = engine.next_action().unwrap() else {
+            panic!("compaction");
+        };
+        assert_eq!(request.purpose, RequestPurpose::Compaction);
+        assert!(request.instructions.contains("Repair attempt 1"));
+        let mut good = completion(vec![]);
+        good.text =
+            "M2/M3: the write completed; use its recorded result, do not run it again.".into();
+        engine.accept_model(good).unwrap();
+        let Action::Model { request } = engine.next_action().unwrap() else {
+            panic!("turn");
+        };
+        assert_eq!(request.purpose, RequestPurpose::Turn);
+        assert_eq!(serde_json::to_value(engine.messages()).unwrap(), original);
+        assert_eq!(engine.tool_count, 1);
+    }
+
+    #[test]
+    fn step_extension_preserves_usage_prompt_and_completed_tool_identity() {
+        let mut engine = engine(false);
+        engine.config.limits.max_steps = 1;
+        start_tools(&mut engine, vec![call("write-once")]);
+        engine.next_action().unwrap();
+        engine
+            .accept_tool("write-once", ToolOutput::success("saved"))
+            .unwrap();
+        assert!(
+            matches!(engine.next_action().unwrap(), Action::Done { result } if result.stop_reason == StopReason::MaxSteps)
+        );
+        assert_eq!(engine.extend_step_limit(500).unwrap(), Some(10_000));
+        let mut restored = Engine::restore(&engine.snapshot().unwrap()).unwrap();
+        assert_eq!(restored.steps(), 1);
+        assert_eq!(restored.step_limit(), 6);
+        assert_eq!(restored.retry_ready_at_ms(), 10_500);
+        let Action::Model { request } = restored.next_action().unwrap() else {
+            panic!("model");
+        };
+        assert!(
+            request
+                .messages
+                .iter()
+                .any(|m| m.content == "Create a file")
+        );
+        assert_eq!(
+            request
+                .messages
+                .iter()
+                .filter(|m| m.tool_call_id.as_deref() == Some("write-once"))
+                .count(),
+            1
+        );
+        restored.accept_model(completion(vec![])).unwrap();
+        restored
+            .continue_task("One required artifact is missing.")
+            .unwrap();
+        assert_eq!(restored.steps(), 2);
+        assert_eq!(restored.tool_count, 1);
+    }
+
+    #[test]
+    fn model_retry_count_and_deadline_survive_each_restart() {
+        let mut engine = engine(false);
+        engine.submit("Keep this exact task.").unwrap();
+        let policy = RetryPolicy::default();
+        for retry in 1..=5 {
+            engine.next_action().unwrap();
+            let delay = 10_000 + (retry - 1) * 5000;
+            assert_eq!(
+                engine
+                    .schedule_model_retry(&policy, Failure::Http(429), None, 100)
+                    .unwrap(),
+                Some(delay)
+            );
+            engine = Engine::restore(&engine.snapshot().unwrap()).unwrap();
+            assert_eq!(engine.retry_ready_at_ms(), 100 + delay);
+            assert_eq!(engine.retry_count(), retry as u32);
+        }
+        engine.next_action().unwrap();
+        assert_eq!(
+            engine
+                .schedule_model_retry(&policy, Failure::Http(429), None, 100)
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            engine
+                .messages()
+                .iter()
+                .filter(|m| m.content == "Keep this exact task.")
+                .count(),
+            1
+        );
+    }
+
+    #[test]
     fn active_turn_compacts_only_completed_tools_and_pins_the_exact_user_prompt() {
         let mut engine = big_tool_turn();
         let full = serde_json::to_value(engine.messages()).unwrap();
@@ -1475,12 +1827,13 @@ mod tests {
         };
         assert_eq!(request.purpose, RequestPurpose::Turn);
         engine.context_overflow().unwrap();
-        for _ in 0..3 {
+        let retries = engine.config.recovery.retry.max_attempts - 1;
+        for _ in 0..retries {
             let Action::Model { request } = engine.next_action().unwrap() else {
                 panic!("summary")
             };
             assert_eq!(request.purpose, RequestPurpose::Compaction);
-            if engine.context_retries < 3 {
+            if engine.context_retries < retries {
                 engine.context_overflow().unwrap();
             }
         }
@@ -1545,7 +1898,7 @@ mod tests {
             snapshot.as_object_mut().unwrap().remove(key);
         }
         let restored = Engine::restore(&serde_json::to_vec(&snapshot).unwrap()).unwrap();
-        assert_eq!(restored.version, 2);
+        assert_eq!(restored.version, SNAPSHOT_VERSION);
         assert_eq!(restored.messages[0].content, "legacy prompt");
         assert!(restored.is_active());
     }

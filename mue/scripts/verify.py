@@ -87,7 +87,7 @@ class DesktopTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         (self.root / "numbers.json").write_text(json.dumps(NUMBERS), encoding="utf-8")
         self.env_file = self.root / "settings.env"
-        self.env_file.write_text("LLM_API_KEY=fixture-key\nLLM_MODEL_ID=fixture-model\nCE_CONTEXT_WINDOW=32768\n", encoding="utf-8")
+        self.env_file.write_text("LLM_API_KEY=fixture-key\nLLM_MODEL_ID=fixture-model\nCE_CONTEXT_WINDOW=32768\nMUE_RETRY_DELAY_MS=10\nMUE_RETRY_INCREMENT_MS=5\n", encoding="utf-8")
 
     def tearDown(self):
         self.directory.cleanup()
@@ -106,6 +106,53 @@ class DesktopTests(unittest.TestCase):
             cwd=self.root, env=child_env(), capture_output=True, text=True,
             encoding="utf-8", timeout=30,
         )
+
+    def test_native_quoted_commands_execute_code_and_preserve_arguments(self):
+        for command in ('python -c "print(42)"', 'python -c "import sys; print(42)"'):
+            with self.subTest(command=command):
+                completed = subprocess.run(
+                    [str(BINARY), "tool", "--workspace", str(self.root), "run_command",
+                     json.dumps({"command": command})], cwd=self.root, env=child_env(),
+                    capture_output=True, text=True, encoding="utf-8", timeout=15,
+                )
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                result = json.loads(completed.stdout)
+                self.assertFalse(result["is_error"], result)
+                output = json.loads(result["content"])
+                self.assertEqual(output["stdout"].strip(), "42")
+                self.assertEqual(output["exit_code"], 0)
+
+    def test_custom_model_parameters_are_forwarded_and_protocol_keys_are_protected(self):
+        with provider("text") as (scenario, base):
+            result = self.ask(base, "--ephemeral", "--tools", "none",
+                              "--model-param", "top_p=0.75", "--model-param", "seed=42")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(scenario.requests[0]["top_p"], 0.75)
+            self.assertEqual(scenario.requests[0]["seed"], 42)
+        with provider("text") as (scenario, base):
+            result = self.ask(base, "--ephemeral", "--model-param", "stream=false")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(len(scenario.requests), 0)
+
+    def test_native_calculator_and_file_target_search_need_no_external_runtime(self):
+        data = self.root / "data.json"
+        data.write_text('{"rows":[{"amount":"0.1"},{"amount":"0.2"}]}', encoding="utf-8")
+        expression = {"path":"data.json", "expression":{"op":"sum","args":[{"ref":"/rows/*/amount"}]}}
+        result = subprocess.run(
+            [str(BINARY), "tool", "--workspace", str(self.root), "calculate", json.dumps(expression)],
+            cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        value = json.loads(json.loads(result.stdout)["content"])
+        self.assertEqual(value["results"]["result"]["numerator"], "3")
+        self.assertEqual(value["results"]["result"]["denominator"], "10")
+        self.assertEqual(len(value["source"]["sha256"]), 64)
+        searched = subprocess.run(
+            [str(BINARY), "tool", "--workspace", str(self.root), "search_files",
+             json.dumps({"path":"data.json","pattern":"amount","literal":True})],
+            cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=10)
+        self.assertEqual(searched.returncode, 0, searched.stderr)
+        matches = json.loads(json.loads(searched.stdout)["content"])["results"]
+        self.assertEqual(matches[0]["path"], "data.json")
 
     def test_supervised_nested_agents_use_four_levels_and_one_model_slot(self):
         checkpoint = self.root / "swarm.sqlite"
@@ -658,7 +705,7 @@ class DesktopTests(unittest.TestCase):
                 self.assertEqual(task["tool_calls"], count)
                 self.assertEqual(task["model_steps"], count + 1)
                 saved = json.loads(checkpoint.read_text())
-                self.assertEqual(saved["version"], 2)
+                self.assertEqual(saved["version"], 3)
                 self.assertEqual(saved["checkpoint"]["sequence"], count)
                 results = [m["content"] for m in saved["messages"] if m["role"] == "tool"]
                 self.assertEqual(results, [evidence] * count)

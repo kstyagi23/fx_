@@ -33,6 +33,8 @@ pub struct ToolContext {
     pub publish_ready: bool,
     pub run_directory: Option<PathBuf>,
     pub run_id: Option<String>,
+    pub contract: Option<Arc<crate::TaskContract>>,
+    pub child_tasks_complete: Option<bool>,
 }
 
 impl ToolContext {
@@ -57,6 +59,8 @@ impl ToolContext {
             publish_ready: false,
             run_directory: None,
             run_id: None,
+            contract: None,
+            child_tasks_complete: None,
         })
     }
 
@@ -119,6 +123,8 @@ impl ToolRegistry {
             self.register(Builtin { kind })?;
         }
         crate::file_tools::install(self)?;
+        self.register(crate::calculate::Calculate)?;
+        self.register(crate::contract::TaskCheck)?;
         Ok(())
     }
 
@@ -148,6 +154,20 @@ impl ToolRegistry {
     ) -> Result<ToolOutput> {
         if context.cancel.is_cancelled() {
             return Err(Error::new("cancelled", "tool cancelled before dispatch"));
+        }
+        if name == "git_publish"
+            && let Some(contract) = &context.contract
+        {
+            let receipt = contract.verify(context);
+            if receipt["status"] != "verified" {
+                return Err(Error::new(
+                    "task_verification",
+                    format!(
+                        "Publication acceptance checks failed: {}",
+                        receipt["errors"]
+                    ),
+                ));
+            }
         }
         let tool = self.tools.get(name).ok_or_else(|| {
             Error::new(
@@ -203,7 +223,29 @@ pub fn builtin_definitions() -> Vec<ToolDefinition> {
         .iter()
         .map(|&kind| Builtin { kind }.definition())
         .chain(crate::file_tools::definitions())
+        .chain([crate::calculate::Calculate.definition()])
+        .chain([crate::contract::TaskCheck.definition()])
         .collect()
+}
+
+/// Optional additions and documentation updates preserve old tool contracts.
+/// Required arguments, write authority and replay semantics may not change.
+pub fn compatible_tool(saved: &ToolDefinition, current: &ToolDefinition) -> bool {
+    saved.name == current.name
+        && saved.writes == current.writes
+        && saved.idempotent == current.idempotent
+        && saved.input_schema["required"] == current.input_schema["required"]
+        && saved.input_schema["type"] == current.input_schema["type"]
+        && saved.input_schema["additionalProperties"]
+            == current.input_schema["additionalProperties"]
+        && (saved.input_schema == current.input_schema
+            || saved.input_schema["properties"]
+                .as_object()
+                .is_some_and(|properties| {
+                    properties.iter().all(|(name, schema)| {
+                        current.input_schema["properties"].get(name) == Some(schema)
+                    })
+                }))
 }
 
 impl Tool for Builtin {

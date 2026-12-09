@@ -42,11 +42,13 @@ def main():
     files["docs/MODELS.md"] = ROOT / "docs" / "MODELS.md"
     files["docs/COMPACTION.md"] = ROOT / "docs" / "COMPACTION.md"
     files["docs/MIGRATION.md"] = ROOT / "docs" / "MIGRATION.md"
-    for name in ("RUNS", "SWARM", "FLOWS", "GIT_WORKFLOWS", "WORKBENCH", "CONTROL_API"):
+    for name in ("RUNS", "SWARM", "FLOWS", "GIT_WORKFLOWS", "WORKBENCH", "CONTROL_API", "RECOVERY", "ACCEPTANCE"):
         files[f"docs/{name}.md"] = ROOT / "docs" / f"{name}.md"
     for path in (ROOT / "examples" / "flows").glob("*.json"):
         files[f"examples/flows/{path.name}"] = path
     files["examples/git-policy.json"] = ROOT / "examples/git-policy.json"
+    for name in ("recovery-profile", "calculate", "acceptance"):
+        files[f"examples/{name}.json"] = ROOT / "examples" / f"{name}.json"
     files["reports/verification/README.md"] = ROOT / "reports" / "verification" / "README.md"
     files["reports/verification/model-check.json"] = ROOT / "reports" / "verification" / "model-check.json"
     files["reports/verification/compaction-model-check.json"] = ROOT / "reports" / "verification" / "compaction-model-check.json"

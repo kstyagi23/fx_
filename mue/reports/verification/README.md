@@ -96,3 +96,25 @@ checker. These checks establish recovery-policy behavior, not model quality.
 
 Native platform execution is distinguished from target compilation. The CI
 matrix is at `../../../.github/workflows/mue-desktop.yml`.
+
+## Version 0.3: recovery, completion and native verification
+
+Executed on Windows x64:
+
+- Formatting and warning-free Clippy passed.
+- **77 Rust tests passed**, including persisted retry deadlines, overlong
+  checkpoint repair, turn continuation without replaying writes, explicit
+  budget increases on resume, finalization reservations, exact arithmetic,
+  artifact repair, and quoted Windows commands.
+- **32 release executable/C checks passed**, including the formerly broken
+  `python -c` commands, custom parameter forwarding, reserved-field rejection,
+  native calculation, and searching a single file.
+- Both correct TLA+ models passed and all six planted defects were detected.
+- Linux x64 and macOS ARM64/x64 workspace/all-target compilation checks passed.
+  Native execution in this session was Windows.
+- Executable SHA-256:
+  `a2552329cab4ec336021a025836668423493a6fdf312df3d883c586c876de67f`.
+
+The new engine/control/database formats are version 3, with version-1/2
+migration. Engine/control C ABIs remain 1. See [recovery](../../docs/RECOVERY.md)
+and [acceptance contracts](../../docs/ACCEPTANCE.md).

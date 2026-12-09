@@ -51,6 +51,14 @@ pub(crate) fn request_body(request: &ModelRequest, temperature: Option<f64>) -> 
         );
         body["tool_choice"] = json!("auto");
     }
+    for (key, value) in &request.model_options.parameters {
+        if request.purpose == mue_core::RequestPurpose::Compaction
+            && matches!(key.as_str(), "response_format" | "text" | "stop")
+        {
+            continue;
+        }
+        body[key] = value.clone();
+    }
     body
 }
 

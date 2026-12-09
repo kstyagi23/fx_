@@ -440,6 +440,14 @@ def run_task(task, mode, suite, args, work_root):
     ]
     if mode == "swarm":
         arguments.append("--swarm")
+    contract = None
+    if args.acceptance:
+        from domain_contracts import contract_for
+        contract = contract_for(task, input_hashes)
+        contract_path = run_directory / "acceptance.json"
+        save_json(contract_path, contract)
+        shutil.copyfile(contract_path, destination / "acceptance.json")
+        arguments += ["--contract", str(contract_path)]
     arguments.append(task["prompt"])
     safe_arguments = [value.replace(str(args.env_file), "<external.env>").replace(str(args.binary), "<mue>")
                       .replace(str(run_directory), "<run>") for value in arguments]
@@ -447,6 +455,7 @@ def run_task(task, mode, suite, args, work_root):
         "id": name, "domain": task["domain"], "mode": mode, "prompt": task["prompt"],
         "instructions": instructions, "instructions_sha256": sha256(instruction_file),
         "input_sha256": input_hashes, "command": safe_arguments,
+        "acceptance_contract": contract,
     }
     save_json(destination / "configuration.json", config)
     print(json.dumps({"starting": name, "utc": datetime.now(timezone.utc).isoformat()}), flush=True)
@@ -552,6 +561,8 @@ def main():
     parser.add_argument("--domain", choices=["software", "analytics", "finance", "logistics", "research"])
     parser.add_argument("--mode", choices=["standalone", "swarm"])
     parser.add_argument("--summarize", action="store_true")
+    parser.add_argument("--acceptance", action="store_true",
+                        help="Enable native calculation/task checks and pin artifact/invariant contracts (0.3+)")
     args = parser.parse_args()
     args.output = args.output.resolve()
     if args.summarize:
@@ -563,12 +574,17 @@ def main():
     if not 16384 <= args.context_window <= 1_000_000:
         parser.error("context cap must be in 16384..1000000")
     suite = json.loads((SUITE / "suite.json").read_text(encoding="utf-8"))
+    if args.acceptance:
+        suite["tools"] = [*suite["tools"], "calculate", "task_check"]
     meta = metadata(args.binary, args.env_file, args.context_window, suite)
+    meta["acceptance_contracts"] = args.acceptance
     args.output.mkdir(parents=True, exist_ok=True)
     metadata_path = args.output / "metadata.json"
     if metadata_path.exists():
         previous = json.loads(metadata_path.read_text(encoding="utf-8"))
-        for key in ("suite_files_sha256", "binary_sha256", "provider", "effective_context_cap", "limits", "native_tools"):
+        for key in ("suite_files_sha256", "binary_sha256", "provider", "effective_context_cap", "limits", "native_tools", "acceptance_contracts"):
+            if key == "acceptance_contracts" and previous.get(key, False) == meta[key]:
+                continue
             if previous[key] != meta[key]:
                 parser.error(f"Existing benchmark configuration differs: {key}")
     else:

@@ -16,5 +16,5 @@ pub use engine::{Engine, SNAPSHOT_VERSION};
 pub use error::{Error, Result};
 pub use limits::Limits;
 pub use model::*;
-pub use recovery::{Failure, RetryPolicy};
+pub use recovery::{Failure, RecoveryPolicy, RetryPolicy};
 pub use types::*;

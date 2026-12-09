@@ -15,7 +15,7 @@ external effects remain distinct from completed effects.
 
 `RunStore::inspect` takes a consistent read-only transaction while a supervisor
 is active. Snapshots retain the existing engine format and remain
-credential-free. The database format is version 2; version-1 state migrates and unknown future versions
+credential-free. The database format is version 3; version-1/2 state migrates and unknown future versions
 are rejected.
 
 Dispatch markers distinguish queued work from potentially dispatched work.
