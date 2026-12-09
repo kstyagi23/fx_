@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "finish",
+  "report": true,
+  "on": { "type": "event", "kind": "agent.completed", "source": "root" },
+  "steps": [
+    {
+      "op": "invoke",
+      "prompt": "Inspect the project and summarize the completed work. Use read-only tools.",
+      "save": "summary"
+    },
+    { "op": "return", "value": { "ref": "vars.summary.text" } }
+  ]
+}

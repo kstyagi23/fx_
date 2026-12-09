@@ -129,6 +129,30 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(status.returncode, 0, status.stderr)
         self.assertEqual(max(a["level"] for a in json.loads(status.stdout)["run"]["agents"].values()), 4)
 
+    def test_native_flow_triggers_finisher_without_a_model_watcher(self):
+        flow = self.root / "finish.json"
+        flow.write_text(json.dumps({
+            "version": 1, "id": "finish", "report": True,
+            "on": {"type": "event", "kind": "agent.completed", "source": "root"},
+            "steps": [
+                {"op": "tool", "name": "write_file", "arguments": {"path": "flow.txt", "content": "FLOW_OK"}, "save": "write"},
+                {"op": "assert", "condition": {"op": "eq", "left": {"ref": "vars.write.ok"}, "right": True}},
+                {"op": "invoke", "prompt": "Summarize the completed work.", "save": "final"},
+                {"op": "return", "value": {"ref": "vars.final.text"}},
+            ],
+        }), encoding="utf-8")
+        with provider("text") as (scenario, base):
+            result = subprocess.run(
+                self.args("run", base, "--swarm", "--flow", str(flow), "--tools", "write_file",
+                          "--run-file", str(self.root / "flow.sqlite"), "--json", "Complete this fixture."),
+                cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["status"], "completed")
+            self.assertEqual((self.root / "flow.txt").read_text(), "FLOW_OK")
+            self.assertEqual(len(scenario.requests), 2)
+            self.assertEqual(scenario.errors, [])
+
     def test_supervised_kill_restores_original_input(self):
         checkpoint = self.root / "recover.sqlite"
         with provider("recover") as (scenario, base):

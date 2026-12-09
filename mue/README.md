@@ -68,6 +68,14 @@ mue resume --run-file swarm.sqlite
 ```
 
 See [swarm execution](docs/SWARM.md) and [durable storage](docs/RUNS.md).
+Agents can install native event-driven programs using μe Flow:
+
+```sh
+mue flow validate examples/flows/finish.json
+mue run --swarm --flow examples/flows/finish.json "Complete this task."
+```
+
+See [Flow syntax, triggers, and recovery](docs/FLOWS.md).
 
 Command toolkits are installed through explicit versioned manifests:
 

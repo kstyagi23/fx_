@@ -9,6 +9,8 @@ Usage:
   mue ask [options] <prompt>  Run one task; use - to read the prompt from stdin
   mue run [options] <prompt>  Run a durable supervised task (solo or --swarm)
   mue status --run-file <db> Inspect a supervised run
+  mue flow validate <file>   Validate a native Flow program
+  mue flow schema            Print the Flow program schema
   mue resume [options]       Continue an interrupted saved session
   mue worker [options]       Run the NDJSON host protocol over stdin/stdout
   mue tools [options]        Print the installed tool contracts as JSON
@@ -55,6 +57,7 @@ Options:
   --max-requests <n>         Run-wide model request budget (default 256)
   --max-tokens <n>           Run-wide token admission budget (default 1000000)
   --tree                    Show the agent tree in status output
+  --flow <path>             Install a Flow program in this run; repeatable
 
 Provider variables: MUE_BASE_URL, MUE_API_KEY, MUE_MODEL, MUE_CONTEXT_WINDOW.
 Legacy CE_*, LLM_* and OPENAI_* aliases remain supported.
@@ -65,13 +68,24 @@ pub enum Command {
     Help,
     Version,
     Chat,
-    Ask { prompt: String },
-    Run { prompt: String },
+    Ask {
+        prompt: String,
+    },
+    Run {
+        prompt: String,
+    },
     Status,
+    Flow {
+        action: String,
+        path: Option<PathBuf>,
+    },
     Resume,
     Worker,
     Tools,
-    Tool { name: String, input: String },
+    Tool {
+        name: String,
+        input: String,
+    },
 }
 
 pub struct Options {
@@ -112,6 +126,7 @@ pub struct Options {
     pub run_file: Option<PathBuf>,
     pub run_limits: mue_control::RunLimits,
     pub tree: bool,
+    pub flows: Vec<PathBuf>,
 }
 
 impl Options {
@@ -154,6 +169,7 @@ impl Options {
             run_file: None,
             run_limits: mue_control::RunLimits::default(),
             tree: false,
+            flows: Vec::new(),
         };
         let mut args = args.peekable();
         let name = if args.peek().is_some_and(|arg| !arg.starts_with('-')) {
@@ -226,6 +242,7 @@ impl Options {
                 }
                 "--max-tokens" => options.run_limits.max_tokens = number(&mut args, &arg)?,
                 "--tree" => options.tree = true,
+                "--flow" => options.flows.push(next(&mut args, &arg)?.into()),
                 "-" => positional.push(arg),
                 value if value.starts_with('-') => {
                     return Err(Error::new("usage", format!("unknown option: {value}")));
@@ -246,6 +263,28 @@ impl Options {
             },
             "run" => return Err(Error::new("usage", "mue run needs a prompt")),
             "status" => Command::Status,
+            "flow"
+                if positional.first().is_some_and(|p| p == "schema") && positional.len() == 1 =>
+            {
+                Command::Flow {
+                    action: "schema".into(),
+                    path: None,
+                }
+            }
+            "flow"
+                if positional.first().is_some_and(|p| p == "validate") && positional.len() == 2 =>
+            {
+                Command::Flow {
+                    action: "validate".into(),
+                    path: Some(positional[1].clone().into()),
+                }
+            }
+            "flow" => {
+                return Err(Error::new(
+                    "usage",
+                    "use flow schema or flow validate <file>",
+                ));
+            }
             "resume" => Command::Resume,
             "worker" => Command::Worker,
             "tools" => Command::Tools,

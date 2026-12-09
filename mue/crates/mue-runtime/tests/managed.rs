@@ -204,6 +204,80 @@ impl ModelProvider for Answer {
     }
 }
 
+struct FlowAnswer(AtomicUsize);
+impl ModelProvider for FlowAnswer {
+    fn complete<'a>(
+        &'a self,
+        request: &'a ModelRequest,
+        _: usize,
+        _: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            Ok(complete(
+                if request.instructions.contains("Your agent ID is root,") {
+                    "Primary work finished."
+                } else {
+                    "Event-driven final summary."
+                },
+                vec![],
+            ))
+        })
+    }
+}
+
+#[tokio::test]
+async fn native_workflow_runs_checks_then_invokes_a_dormant_finisher_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("flow.sqlite");
+    let cancel = CancellationToken::new();
+    let provider = Arc::new(FlowAnswer(AtomicUsize::new(0)));
+    let mut tools = ToolRegistry::new();
+    tools.register_builtins().unwrap();
+    let mut run = ManagedRun::open(
+        config(true),
+        provider.clone(),
+        tools,
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        false,
+    )
+    .await
+    .unwrap();
+    let program = serde_json::from_value(json!({
+        "version":1,"id":"finish","report":true,
+        "on":{"type":"event","kind":"agent.completed","source":"root"},
+        "steps":[
+            {"op":"tool","name":"write_file","arguments":{"path":"evidence.txt","content":"verified"},"save":"check"},
+            {"op":"assert","condition":{"op":"eq","left":{"ref":"vars.check.ok"},"right":true}},
+            {"op":"invoke","prompt":"Write the final summary.","save":"summary"},
+            {"op":"return","value":{"ref":"vars.summary.text"}}
+        ]
+    })).unwrap();
+    run.install_flow(ROOT, program).unwrap();
+    let report = run
+        .run(cancel, Duration::from_secs(10), &mut |_| {})
+        .await
+        .unwrap();
+    assert_eq!(report.status, RunStatus::Completed);
+    assert_eq!(report.text, "Event-driven final summary.");
+    assert_eq!(provider.0.load(Ordering::SeqCst), 2);
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("evidence.txt")).unwrap(),
+        "verified"
+    );
+    drop(run);
+    let saved = RunStore::inspect(&path).unwrap().unwrap();
+    assert_eq!(saved.extension["flows"]["activations"], 1);
+    assert!(
+        saved
+            .effects
+            .iter()
+            .all(|e| e.state == mue_runtime::EffectState::Completed)
+    );
+}
+
 #[tokio::test]
 async fn paused_model_resumes_accepted_input_and_retains_global_usage() {
     let dir = tempfile::tempdir().unwrap();

@@ -79,6 +79,17 @@ struct Host {
 }
 
 async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
+    if let Command::Flow { action, path } = &options.command {
+        if action == "schema" {
+            write_json(&mue_runtime::flow_schema())?;
+        } else {
+            let source = read_bounded(path.as_ref().expect("validated flow path"), 64 * 1024)?;
+            let program: mue_control::Program = serde_json::from_str(&source)
+                .map_err(|error| Error::new("flow_program", error.to_string()))?;
+            write_json(&serde_json::json!({"valid":true,"instructions":program.compile()?.len()}))?;
+        }
+        return Ok(0);
+    }
     if matches!(options.command, Command::Status) {
         let run =
             mue_runtime::RunStore::inspect(options.run_file.as_ref().expect("validated run path"))?
@@ -164,7 +175,10 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
             ..CompactionConfig::default()
         },
     };
-    if matches!(options.command, Command::Run { .. }) || options.run_file.is_some() || options.swarm
+    if matches!(options.command, Command::Run { .. })
+        || options.run_file.is_some()
+        || options.swarm
+        || !options.flows.is_empty()
     {
         return managed_once(options, config, provider_config, tools, context, cancel).await;
     }
@@ -309,6 +323,12 @@ async fn managed_once(
         resume,
     )
     .await?;
+    for path in &options.flows {
+        let source = read_bounded(path, 64 * 1024)?;
+        let program = serde_json::from_str(&source)
+            .map_err(|error| Error::new("flow_program", format!("{error}")))?;
+        run.install_flow(mue_control::ROOT, program)?;
+    }
     if !options.json
         && !options.events
         && let Some(path) = &path

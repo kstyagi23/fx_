@@ -536,6 +536,7 @@ impl Supervisor {
 
 pub fn identifier(value: &str) -> Result<()> {
     if value.is_empty()
+        || matches!(value, "." | "..")
         || value.len() > 128
         || !value
             .bytes()

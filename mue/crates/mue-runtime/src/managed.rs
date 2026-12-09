@@ -2,6 +2,7 @@ use crate::{
     EffectRecord, EffectState, ModelProvider, ProviderFailure, RunCommit, RunStore, ToolContext,
     ToolRegistry,
     agent_tools::{agent_definitions, argument_text, is_agent_tool},
+    flows::{flow_definitions, is_flow_tool},
     process::run_process,
 };
 use futures_util::{StreamExt, stream::FuturesUnordered};
@@ -47,19 +48,22 @@ pub(crate) struct ManagedMetadata {
     pub receipts: BTreeMap<String, Value>,
     #[serde(default)]
     pub swarm_authorized: bool,
+    #[serde(default)]
+    pub flows: mue_control::FlowBook,
 }
 
-enum EffectResult {
+pub(crate) enum EffectResult {
     Model(std::result::Result<Completion, ProviderFailure>),
     Tool(Result<ToolOutput>),
+    FlowTool(Result<ToolOutput>),
 }
 
-struct Finished {
-    effect: String,
-    result: EffectResult,
+pub(crate) struct Finished {
+    pub(crate) effect: String,
+    pub(crate) result: EffectResult,
 }
 
-type Work = Pin<Box<dyn Future<Output = Finished> + Send>>;
+pub(crate) type Work = Pin<Box<dyn Future<Output = Finished> + Send>>;
 
 #[derive(Serialize)]
 pub struct ManagedReport {
@@ -82,11 +86,11 @@ pub struct ManagedRun {
     pub(crate) context: ToolContext,
     store: Option<RunStore>,
     revision: u64,
-    pending: BTreeMap<String, EffectRecord>,
-    dirty_effects: Vec<EffectRecord>,
-    running: FuturesUnordered<Work>,
-    active: BTreeSet<String>,
-    cancellations: BTreeMap<String, CancellationToken>,
+    pub(crate) pending: BTreeMap<String, EffectRecord>,
+    pub(crate) dirty_effects: Vec<EffectRecord>,
+    pub(crate) running: FuturesUnordered<Work>,
+    pub(crate) active: BTreeSet<String>,
+    pub(crate) cancellations: BTreeMap<String, CancellationToken>,
     stream_sender: mpsc::Sender<Value>,
     stream_receiver: mpsc::Receiver<Value>,
     stream_lagged: Arc<AtomicBool>,
@@ -159,6 +163,7 @@ impl ManagedRun {
                 ready_at: BTreeMap::new(),
                 receipts: BTreeMap::new(),
                 swarm_authorized: config.swarm,
+                flows: mue_control::FlowBook::default(),
             };
             let mut engine = make_engine(&metadata.template, &state, ROOT, &tools)?;
             engine.submit(&config.prompt)?;
@@ -193,9 +198,12 @@ impl ManagedRun {
                 .engines
                 .get(id)
                 .ok_or_else(|| Error::new("run_snapshot", "missing agent engine"))?;
-            if serde_json::to_value(engine.tools()).ok()
-                != serde_json::to_value(definitions(&run.tools, agent)).ok()
-            {
+            let current = definitions(&run.tools, agent);
+            if engine.tools().iter().any(|saved| {
+                !current
+                    .iter()
+                    .any(|now| serde_json::to_value(saved).ok() == serde_json::to_value(now).ok())
+            }) {
                 return Err(Error::new(
                     "run_tools",
                     "installed tool contracts differ from the saved run",
@@ -207,6 +215,7 @@ impl ManagedRun {
             run.cancellations
                 .insert(id.clone(), run.context.cancel.child_token());
         }
+        run.metadata.flows.validate(&run.state.limits)?;
         if resume && !run.state.terminal() {
             run.state.status = RunStatus::Running;
             if config.swarm {
@@ -214,6 +223,26 @@ impl ManagedRun {
                 run.state.swarm = true;
             }
             for mut effect in effects {
+                if effect.request["type"] == "flow_tool"
+                    && matches!(effect.state, EffectState::Pending | EffectState::Uncertain)
+                {
+                    let instance = effect.request["instance"].as_str().unwrap_or("");
+                    if let Some(flow) = run.metadata.flows.instances.get_mut(instance)
+                        && !flow.status.terminal()
+                    {
+                        if effect.idempotent {
+                            flow.status = mue_control::FlowStatus::Ready;
+                            flow.wait = None;
+                        } else {
+                            run.metadata.flows.fail(instance, "interrupted non-idempotent workflow effect; inspect its outcome before retrying");
+                        }
+                    }
+                    if effect.state == EffectState::Pending {
+                        effect.state = EffectState::Uncertain;
+                        run.dirty_effects.push(effect);
+                    }
+                    continue;
+                }
                 if effect.state == EffectState::Pending
                     && run
                         .state
@@ -246,17 +275,35 @@ impl ManagedRun {
     }
 
     pub fn report(&self) -> ManagedReport {
+        let flow_output = self
+            .metadata
+            .flows
+            .instances
+            .values()
+            .filter(|i| {
+                i.status == mue_control::FlowStatus::Completed
+                    && self.metadata.flows.programs[&i.program].program.report
+            })
+            .max_by_key(|i| i.ordinal)
+            .map(|i| {
+                i.result
+                    .as_str()
+                    .map(str::to_owned)
+                    .or_else(|| i.result["text"].as_str().map(str::to_owned))
+                    .unwrap_or_else(|| i.result.to_string())
+            });
         ManagedReport {
             run_id: self.state.id.clone(),
             status: self.state.status,
-            text: self
-                .state
-                .agents
-                .get(ROOT)
-                .and_then(|a| a.result.as_ref())
-                .and_then(|v| v["text"].as_str())
-                .unwrap_or("")
-                .into(),
+            text: flow_output.unwrap_or_else(|| {
+                self.state
+                    .agents
+                    .get(ROOT)
+                    .and_then(|a| a.result.as_ref())
+                    .and_then(|v| v["text"].as_str())
+                    .unwrap_or("")
+                    .into()
+            }),
             agents: self.state.agents.len(),
             tasks: self.state.tasks.len(),
             model_requests: self.state.model_requests,
@@ -272,9 +319,16 @@ impl ManagedRun {
         emit: &mut (dyn FnMut(Value) + Send),
     ) -> Result<ManagedReport> {
         let deadline = tokio::time::Instant::now() + timeout;
+        self.persist().await?;
         while !self.state.terminal() {
+            if cancel.is_cancelled() || tokio::time::Instant::now() >= deadline {
+                self.pause().await?;
+                break;
+            }
+            self.advance_flows().await?;
             self.resolve_waits().await?;
             self.deliver_mail().await?;
+            self.advance_flows().await?;
             let ids: Vec<_> = self
                 .state
                 .agents
@@ -294,6 +348,9 @@ impl ManagedRun {
             self.dispatch().await?;
             self.resolve_waits().await?;
             self.deliver_mail().await?;
+            self.advance_flows().await?;
+            self.dispatch().await?;
+            self.deliver_mail().await?;
             while let Ok(event) = self.stream_receiver.try_recv() {
                 emit(event);
             }
@@ -302,8 +359,15 @@ impl ManagedRun {
                     json!({"type":"stream_gap","message":"Use the recorded final result to reconstruct output."}),
                 );
             }
-            if self.state.agents.values().all(|a| a.status.terminal()) {
-                self.state.status = if self.state.agents[ROOT].status == AgentStatus::Completed {
+            if self.state.agents.values().all(|a| a.status.terminal())
+                && self.running.is_empty()
+                && self.pending.is_empty()
+                && (!self.metadata.flows.pending_required()
+                    || self.metadata.flows.failed_required())
+            {
+                self.state.status = if self.state.agents[ROOT].status == AgentStatus::Completed
+                    && !self.metadata.flows.failed_required()
+                {
                     RunStatus::Completed
                 } else {
                     RunStatus::Failed
@@ -318,7 +382,7 @@ impl ManagedRun {
                 .ready_at
                 .values()
                 .copied()
-                .filter(|t| *t > now_ms())
+                .chain(self.metadata.flows.next_timer())
                 .min();
             if self.running.is_empty() && self.pending.is_empty() && wake.is_none() {
                 // A newly delivered mailbox or a just-completed immediate control
@@ -328,18 +392,20 @@ impl ManagedRun {
                     .agents
                     .values()
                     .any(|a| a.status == AgentStatus::Ready)
+                    || self.metadata.flows.ready()
                 {
                     continue;
                 }
-                return Err(Error::new(
-                    "run_deadlock",
-                    "no effect can satisfy the remaining waits",
-                ));
+                self.state.status = RunStatus::Paused;
+                self.state.emit("run.blocked", ROOT, json!({"reason":"No active effect can satisfy remaining waits; inspect workflow conditions."}))?;
+                self.persist().await?;
+                break;
             }
             if self.state.agents.iter().any(|(id, a)| {
                 a.status == AgentStatus::Ready
                     && self.metadata.ready_at.get(id).copied().unwrap_or(0) <= now_ms()
-            }) {
+            }) || self.metadata.flows.ready()
+            {
                 continue;
             }
             let timer = Duration::from_millis(
@@ -361,6 +427,9 @@ impl ManagedRun {
     }
 
     pub(crate) async fn persist(&mut self) -> Result<()> {
+        self.metadata
+            .flows
+            .observe(&self.state, &self.state.events, now_ms());
         if let Some(store) = &self.store {
             let snapshots = self
                 .engines
@@ -394,6 +463,12 @@ impl ManagedRun {
     }
 
     async fn prepare(&mut self, id: &str) -> Result<()> {
+        self.metadata.ready_at.remove(id);
+        let tools = definitions(&self.tools, &self.state.agents[id]);
+        self.engines
+            .get_mut(id)
+            .expect("owned engine")
+            .replace_tools_at_boundary(tools)?;
         let action = match self
             .engines
             .get_mut(id)
@@ -470,6 +545,14 @@ impl ManagedRun {
             .len()
             .saturating_sub(self.state.reservations.len());
         for effect in effects {
+            if effect.request["type"] == "flow_tool" {
+                if processes < self.state.limits.max_processes
+                    && self.dispatch_flow_effect(effect).await?
+                {
+                    processes += 1;
+                }
+                continue;
+            }
             let agent = &self.state.agents[&effect.owner];
             if agent.status == AgentStatus::Waiting || agent.status.terminal() {
                 continue;
@@ -477,7 +560,7 @@ impl ManagedRun {
             let action: Action = serde_json::from_value(effect.request.clone())
                 .map_err(|_| Error::new("effect_decode", "invalid pending action"))?;
             match action {
-                Action::Tool { call } if is_agent_tool(&call.name) => {
+                Action::Tool { call } if is_agent_tool(&call.name) || is_flow_tool(&call.name) => {
                     let before = self.state.clone();
                     let metadata = self.metadata.clone();
                     match self.control(&effect, &call).await {
@@ -601,6 +684,9 @@ impl ManagedRun {
         let Some(effect) = self.pending.get(&finished.effect).cloned() else {
             return Ok(());
         };
+        if let EffectResult::FlowTool(result) = finished.result {
+            return self.finish_flow_effect(&effect, result).await;
+        }
         let owner = effect.owner.clone();
         let task = &self.state.tasks[&self.state.agents[&owner].task];
         if task.owner != owner
@@ -714,6 +800,7 @@ impl ManagedRun {
                     .await?;
                 }
             }
+            EffectResult::FlowTool(_) => unreachable!("handled above"),
         }
         self.persist().await
     }
@@ -745,7 +832,12 @@ impl ManagedRun {
         self.persist().await
     }
 
-    fn close_effect(&mut self, effect: &EffectRecord, state: EffectState, result: Value) {
+    pub(crate) fn close_effect(
+        &mut self,
+        effect: &EffectRecord,
+        state: EffectState,
+        result: Value,
+    ) {
         let mut completed = effect.clone();
         completed.state = state;
         completed.result = Some(result);
@@ -787,6 +879,25 @@ impl ManagedRun {
         let input: Value = serde_json::from_str(&call.arguments)
             .map_err(|_| Error::new("tool_arguments", "invalid control arguments"))?;
         let owner = &effect.owner;
+        let definition = self.engines[owner]
+            .tools()
+            .iter()
+            .find(|d| d.name == call.name)
+            .ok_or_else(|| {
+                Error::new(
+                    "tool_denied",
+                    "control tool is not installed for this agent",
+                )
+            })?;
+        let object = input
+            .as_object()
+            .ok_or_else(|| Error::new("tool_arguments", "arguments must be an object"))?;
+        if object
+            .keys()
+            .any(|key| definition.input_schema["properties"].get(key).is_none())
+        {
+            return Err(Error::new("tool_arguments", "unknown control argument"));
+        }
         let key = format!(
             "{owner}/{}/{}/{}",
             effect.generation,
@@ -795,6 +906,14 @@ impl ManagedRun {
         );
         if let Some(receipt) = self.metadata.receipts.get(&key) {
             return Ok(Some(ToolOutput::success(receipt.to_string())));
+        }
+        if is_flow_tool(&call.name) {
+            let output = self.flow_control(owner, call).await?;
+            self.metadata.receipts.insert(
+                key,
+                serde_json::from_str(&output.content).unwrap_or(json!(output.content)),
+            );
+            return Ok(Some(output));
         }
         let value = match call.name.as_str() {
             "agent_spawn" => {
@@ -1081,7 +1200,12 @@ impl ManagedRun {
         self.persist().await
     }
 
-    async fn child_workspace(&self, parent: &str, child: &str, read_only: bool) -> Result<PathBuf> {
+    pub(crate) async fn child_workspace(
+        &self,
+        parent: &str,
+        child: &str,
+        read_only: bool,
+    ) -> Result<PathBuf> {
         let workspace = &self.metadata.workspaces[parent];
         if read_only {
             return Ok(workspace.clone());
@@ -1161,10 +1285,11 @@ fn definitions(tools: &ToolRegistry, agent: &mue_control::Agent) -> Vec<ToolDefi
         .filter(|d| agent.tools.contains(&d.name))
         .collect();
     definitions.extend(agent_definitions());
+    definitions.extend(flow_definitions());
     definitions
 }
 
-fn make_engine(
+pub(crate) fn make_engine(
     config: &EngineConfig,
     state: &Supervisor,
     id: &str,

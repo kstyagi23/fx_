@@ -31,6 +31,15 @@ rejected level five, and recovered its accepted input after hard termination.
 Runtime checks also cover parked joins, task-transfer depth preservation, and
 conservative accounting across pause/resume.
 
+## Milestone 4: native Flow interpreter
+
+Formatting, warning-free Clippy, 54 Rust tests, release build, and 25
+executable/C checks passed on Windows x64. Flow checks cover event deduplication,
+already-satisfied state conditions, persisted timers/instruction pointers,
+syntax/fuel bounds, reserved event namespaces, and frozen delegation scope.
+The release executable ran a native file check and invoked a deferred finisher
+with exactly two model requests total (root plus finisher).
+
 Release validation uses:
 
 ```sh
