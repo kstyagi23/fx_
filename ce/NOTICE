@@ -1,0 +1,10 @@
+c[e] Rust desktop baseline
+
+This implementation translates and adapts agent-runtime behavior from fx,
+https://github.com/vercel-labs/fx.
+
+Original fx copyright: Copyright 2025 Vercel, Inc.
+Original fx license: Apache License, Version 2.0.
+
+The Rust source files are new implementations. Behavioral origins, intentional
+differences, and port coverage are recorded in docs/BASELINE.md.

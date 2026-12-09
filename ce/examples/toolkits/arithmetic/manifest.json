@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "arithmetic",
+  "command": "python",
+  "args": ["{toolkit_dir}/toolkit.py"],
+  "tools": [
+    {
+      "name": "sum_numbers",
+      "description": "Sum a bounded array of finite numbers.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "numbers": {
+            "type": "array",
+            "items": {"type": "number"},
+            "maxItems": 1024
+          }
+        },
+        "required": ["numbers"],
+        "additionalProperties": false
+      },
+      "idempotent": true,
+      "writes": false
+    }
+  ]
+}

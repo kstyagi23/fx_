@@ -1,0 +1,191 @@
+//! Version 1 C interface. The host owns all effects and serializes access to a
+//! handle. Output bytes remain valid until its next operation or destruction.
+
+use ce_core::{Completion, Engine, EngineConfig, Error, ToolDefinition, ToolOutput};
+use serde_json::{Value, json};
+use std::{
+    panic::{AssertUnwindSafe, catch_unwind},
+    ptr, slice,
+};
+
+const MAX_INPUT_BYTES: usize = 16 * 1024 * 1024;
+
+pub struct CeHandle {
+    engine: Option<Engine>,
+    output: Vec<u8>,
+    status: i32,
+}
+
+#[repr(C)]
+pub struct CeBytes {
+    pub data: *const u8,
+    pub len: usize,
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ce_abi_version() -> u32 {
+    1
+}
+
+/// Creates a handle, including on a configuration error; inspect ce_status and
+/// ce_output. A null result means an internal panic was contained.
+///
+/// # Safety
+/// `data` must name `len` readable bytes for this call, or be null with len zero.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ce_create(data: *const u8, len: usize) -> *mut CeHandle {
+    catch_unwind(AssertUnwindSafe(|| {
+        let mut handle = CeHandle {
+            engine: None,
+            output: Vec::new(),
+            status: 0,
+        };
+        // SAFETY: the caller provides the readable byte range described above.
+        let result = unsafe { input_json(data, len) }.and_then(|value| {
+            let config: EngineConfig = serde_json::from_value(value["config"].clone())
+                .map_err(|_| Error::new("invalid_config", "invalid engine configuration"))?;
+            let tools: Vec<ToolDefinition> = serde_json::from_value(value["tools"].clone())
+                .map_err(|_| Error::new("invalid_tools", "invalid tool contracts"))?;
+            handle.engine = Some(Engine::new(config, tools)?);
+            Ok(Value::Null)
+        });
+        set_output(&mut handle, result);
+        Box::into_raw(Box::new(handle))
+    }))
+    .unwrap_or(ptr::null_mut())
+}
+
+/// Runs an operation: prompt, next, model_result, tool_result, snapshot,
+/// restore, recover, context_overflow, or cancel. Returns 0 for success, 1 for an operation error,
+/// 2 for a null handle, and 3 for a contained panic.
+///
+/// # Safety
+/// `handle` must be a live, exclusively borrowed handle from ce_create.
+/// `data` must name `len` readable bytes, or be null with len zero.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ce_apply(handle: *mut CeHandle, data: *const u8, len: usize) -> i32 {
+    if handle.is_null() {
+        return 2;
+    }
+    catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: handle validity and exclusive access are the caller's contract.
+        let handle = unsafe { &mut *handle };
+        // SAFETY: input range validity is the caller's contract.
+        let result = unsafe { input_json(data, len) }.and_then(|input| apply(handle, input));
+        set_output(handle, result);
+        handle.status
+    }))
+    .unwrap_or(3)
+}
+
+/// # Safety
+/// `handle` is a live handle, with no simultaneous mutation.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ce_status(handle: *const CeHandle) -> i32 {
+    if handle.is_null() {
+        return 2;
+    }
+    // SAFETY: caller keeps the handle live and immutable during this read.
+    unsafe { (*handle).status }
+}
+
+/// # Safety
+/// `handle` is live, with no simultaneous mutation. The returned memory is
+/// borrowed until the next ce_apply or ce_free, and must not be freed by C.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ce_output(handle: *const CeHandle) -> CeBytes {
+    if handle.is_null() {
+        return CeBytes {
+            data: ptr::null(),
+            len: 0,
+        };
+    }
+    // SAFETY: caller keeps the handle live and immutable during this read.
+    let handle = unsafe { &*handle };
+    CeBytes {
+        data: handle.output.as_ptr(),
+        len: handle.output.len(),
+    }
+}
+
+/// # Safety
+/// `handle` is null or a live handle from ce_create; call exactly once.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ce_free(handle: *mut CeHandle) {
+    if !handle.is_null() {
+        // SAFETY: ownership of this ce_create allocation is returned exactly once.
+        drop(unsafe { Box::from_raw(handle) });
+    }
+}
+
+unsafe fn input_json(data: *const u8, len: usize) -> ce_core::Result<Value> {
+    if len > MAX_INPUT_BYTES || data.is_null() {
+        return Err(Error::new("ffi_input", "null or oversized input"));
+    }
+    // SAFETY: the public caller contract guarantees this readable range.
+    let bytes = unsafe { slice::from_raw_parts(data, len) };
+    serde_json::from_slice(bytes).map_err(|_| Error::new("ffi_input", "invalid input JSON"))
+}
+
+fn set_output(handle: &mut CeHandle, result: ce_core::Result<Value>) {
+    handle.status = if result.is_ok() { 0 } else { 1 };
+    let value = match result {
+        Ok(value) => json!({"ok":true,"value":value}),
+        Err(error) => json!({"ok":false,"error":error}),
+    };
+    handle.output = serde_json::to_vec(&value).unwrap_or_else(|_| b"{\"ok\":false}".to_vec());
+}
+
+fn apply(handle: &mut CeHandle, input: Value) -> ce_core::Result<Value> {
+    if input["op"] == "restore" {
+        let bytes = serde_json::to_vec(&input["snapshot"])
+            .map_err(|_| Error::new("ffi_input", "invalid snapshot"))?;
+        handle.engine = Some(Engine::restore(&bytes)?);
+        return Ok(Value::Null);
+    }
+    let engine = handle
+        .engine
+        .as_mut()
+        .ok_or_else(|| Error::new("ffi_state", "handle has no valid engine"))?;
+    match input["op"].as_str() {
+        Some("prompt") => {
+            let text = input["text"]
+                .as_str()
+                .ok_or_else(|| Error::new("ffi_input", "prompt needs text"))?;
+            engine.submit(text)?;
+            Ok(Value::Null)
+        }
+        Some("next") => serialize(engine.next_action()?),
+        Some("model_result") => {
+            let completion: Completion = serde_json::from_value(input["completion"].clone())
+                .map_err(|_| Error::new("ffi_input", "invalid model completion"))?;
+            engine.accept_model(completion)?;
+            Ok(Value::Null)
+        }
+        Some("tool_result") => {
+            let id = input["id"]
+                .as_str()
+                .ok_or_else(|| Error::new("ffi_input", "tool result needs id"))?;
+            let output: ToolOutput = serde_json::from_value(input["output"].clone())
+                .map_err(|_| Error::new("ffi_input", "invalid tool result"))?;
+            engine.accept_tool(id, output)?;
+            Ok(Value::Null)
+        }
+        Some("snapshot") => serde_json::from_slice(&engine.snapshot()?)
+            .map_err(|_| Error::new("ffi_state", "invalid generated snapshot")),
+        Some("recover") => {
+            engine.recover()?;
+            Ok(Value::Null)
+        }
+        Some("context_overflow") => {
+            engine.context_overflow()?;
+            Ok(Value::Null)
+        }
+        Some("cancel") => serialize(engine.cancel()?),
+        _ => Err(Error::new("ffi_input", "unknown operation")),
+    }
+}
+
+fn serialize(value: impl serde::Serialize) -> ce_core::Result<Value> {
+    serde_json::to_value(value).map_err(|_| Error::new("ffi_output", "could not encode result"))
+}
