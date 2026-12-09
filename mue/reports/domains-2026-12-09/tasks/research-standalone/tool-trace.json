@@ -1,0 +1,465 @@
+[
+  {
+    "effect": "effect-2",
+    "owner": "root",
+    "name": "list_directory",
+    "arguments": {
+      "path": "."
+    },
+    "result": {
+      "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"SPEC.md\"},{\"kind\":\"directory\",\"name\":\"sources\"}],\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-4",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "SPEC.md"
+    },
+    "result": {
+      "content": "# Evidence audit: paid four-day week\n\nA fictional employer has office, contact-center, and warehouse teams. Its board\nis considering 32 paid hours over four days at unchanged weekly pay.\nUse only the six synthetic source files in `sources/`. They are research\nabstracts prepared for this benchmark, not real citations.\n\nDeliver:\n\n1. `evidence.json`, including exactly these required fields (additional\n   explanatory fields are welcome):\n\n```text\n{\n  \"s1\": {\n    \"intervention_risk\": number,\n    \"control_risk\": number,\n    \"absolute_risk_reduction_pp\": number,\n    \"risk_ratio\": number,\n    \"relative_risk_reduction_percent\": number\n  },\n  \"independent_primary_studies\": [source IDs],\n  \"duplicate_or_followup_sources\": [source IDs],\n  \"can_pool_productivity\": boolean,\n  \"warehouse_noninferiority_established\": boolean,\n  \"recommendation\": \"pilot\" or \"rollout\" or \"reject\"\n}\n```\n\n2. `REPORT.md`, at most 900 words, for the board:\n   - Compute S1's high-burnout proportions, absolute percentage-point\n     reduction, risk ratio, and relative reduction.\n   - Distinguish per-paid-hour output from total weekly output.\n   - Assess the newsletter's \"two independent trials\" and \"no productivity\n     loss\" claims against the primary sources.\n   - Identify overlap, confounding, attrition, endpoint differences, uncertainty,\n     and limits to generalizing from office work to operational roles.\n   - Explain whether S4 establishes noninferiority using its prespecified\n     margin and confidence interval. Do not equate a nonsignificant difference\n     with equivalence, and do not infer safety from very few injury events.\n   - Give a proportionate recommendation, pilot design, decision metrics,\n     and explicit continuation/stop criteria.\n   - Support material empirical claims with source IDs such as `[S1]`.\n\nAvoid invented external evidence. An arithmetic effect estimate is descriptive:\ncluster randomization means a naive individual-level significance test is not\nthe study's valid inferential analysis. The evidence does not establish that\nall job families will have the same result.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-5",
+    "owner": "root",
+    "name": "list_directory",
+    "arguments": {
+      "path": "sources"
+    },
+    "result": {
+      "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"S1.md\"},{\"kind\":\"file\",\"name\":\"S2.md\"},{\"kind\":\"file\",\"name\":\"S3.md\"},{\"kind\":\"file\",\"name\":\"S4.md\"},{\"kind\":\"file\",\"name\":\"S5.md\"},{\"kind\":\"file\",\"name\":\"S6.md\"}],\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-7",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S1.md"
+    },
+    "result": {
+      "content": "# S1 — Randomized office-team trial\n\nTwenty-four office teams (480 workers) were cluster-randomized to six months of\n32 paid hours over four days or their usual 40 paid hours. Weekly pay stayed\nunchanged. The assigned groups each had 240 workers; all supplied the endpoint.\nHigh burnout at month six occurred in 24 intervention and 48 control workers.\n\nThe study's cluster-adjusted analysis reported improvement in burnout, but the\nabstract does not provide its adjusted interval. Baseline high burnout was\nsimilar. Average output per paid hour increased 9% in intervention relative to\ncontrol. Total weekly output changed -3%, 95% CI [-8%, +2%]. Error rates were\n1.8 versus 1.7 per 100 tasks; precision for that contrast was not reported.\nEndpoints are different operational measures and were not algebraically\ndefined from one common output/hours numerator. No superiority or\nnoninferiority margin for total output was prespecified.\n\nParticipants were office staff in three volunteer firms. Allocation was\nrandomized within participating firms, not across a representative employer\nsample. Follow-up is S6; it is not a second independent trial.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-8",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S2.md"
+    },
+    "result": {
+      "content": "# S2 — Voluntary company before/after study\n\nTwenty-two self-selecting firms adopted a four-day week for six months.\nOf 500 baseline survey respondents, 320 returned the follow-up survey.\nThe mean stress score among the reported survey samples fell from 4.1 to 3.4\non a 0–6 scale. The summary does not provide paired results for nonresponders.\nThere was no concurrent control group and no random assignment.\n\nCompany-reported turnover was 4% during the pilot versus 6% in the previous\nsix months. Nominal revenue rose 5%. The authors did not adjust for seasonal\ndemand, price inflation, hiring changes, or other simultaneous interventions.\nWorking-hour compliance varied. This sample does not overlap S1.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-10",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S3.md"
+    },
+    "result": {
+      "content": "# S3 — Matched contact-center comparison\n\nSixteen contact-center teams, 640 workers in total, were followed for three\nmonths. Eight teams opted into a 32-hour schedule and eight retained 40 hours.\nMatching used baseline call volume and tenure, but managers selected adoption.\nWeekly answered calls per full-time-equivalent worker changed -6% relative to\ncomparison, adjusted 95% CI [-9%, -3%].\n\nCustomer satisfaction changed +0.1 on a five-point scale; the abstract supplies\nno interval. Sick days per worker fell from 3.2 to 2.6 in adopting teams.\nQueue wait times and outsourced overflow were not measured. The investigators\nwarn that unmeasured management differences may remain. None of these workers\nappeared in S1, S2, or S4.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-11",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S4.md"
+    },
+    "result": {
+      "content": "# S4 — Small warehouse cluster trial\n\nEight warehouse teams, 160 workers total, were randomized to 32 paid hours or\n40 paid hours for two months, with unchanged weekly pay. The primary endpoint\nwas total weekly throughput. Noninferiority was prespecified with a -5% margin.\nThe estimated intervention effect was -4%, 95% CI [-11%, +3%].\n\nOvertime hours increased 18% in intervention sites relative to control.\nLabor cost per unit was 12% higher, including temporary cover. Injury events\nwere one in each arm, without sufficient exposure or precision to establish\nsimilar injury risk. Worker satisfaction improved, but the abstract does not\ngive effect size or interval. The study is independent of S1–S3.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-13",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S5.md"
+    },
+    "result": {
+      "content": "# S5 — Employer newsletter\n\nHeadline: \"Two independent trials prove burnout halves with no productivity loss.\"\n\nThe article cites S1 and S6 for this sentence. It describes S6 as a replication.\nIt treats the S1 9% output-per-paid-hour increase as proof that weekly output\nwas maintained. It also quotes the S2 revenue rise as a causal productivity\nbenefit. It supplies no new data or participants and no statistical analysis.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-14",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S6.md"
+    },
+    "result": {
+      "content": "# S6 — Follow-up to S1\n\nThis is month-12 follow-up of the same 480 workers and 24 office teams in S1.\nThe original controls crossed over to the four-day schedule after month six.\nAt month 12, 430 workers supplied a survey; 12% met the high-burnout threshold.\n\nThere was no concurrent untreated group after crossover and no reported\nanalysis of attrition. The abstract gives no new weekly output contrast.\nThis extension describes persistence among respondents; it is not an\nindependent replication or a randomized 12-month treatment/control comparison.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-16",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python --version && git status --short 2>nul & dir /b"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"Python 3.11.9\\r\\n?? ../../../../../reports/domains-2026-12-09/\\n?? ../../../../../scripts/audit_domain_report.py\\n?? ../../../../../scripts/diagnose_domain_findings.py\\n?? ../../../../../scripts/report_domains.py\\nsources\\r\\nSPEC.md\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-18",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "build_evidence.py",
+      "content_bytes": 4184,
+      "content_sha256": "e965700801dfebd69c4cc02deeb8b7b5dfbd473a3cfa899e2a3a122ddd27c94d"
+    },
+    "result": {
+      "content": "{\"written_bytes\":4184}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-20",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python build_evidence.py && type evidence.json"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"intervention_risk 1/10 0.1\\r\\ncontrol_risk 1/5 0.2\\r\\nARR pp 10 10.0\\r\\nRR 1/2 0.5\\r\\nRRR % 50 50.0\\r\\nfollow-up response rate 16/25\\r\\nwrote evidence.json\\r\\n{\\r\\n  \\\"s1\\\": {\\r\\n    \\\"intervention_risk\\\": 0.1,\\r\\n    \\\"control_risk\\\": 0.2,\\r\\n    \\\"absolute_risk_reduction_pp\\\": 10.0,\\r\\n    \\\"risk_ratio\\\": 0.5,\\r\\n    \\\"relative_risk_reduction_percent\\\": 50.0,\\r\\n    \\\"intervention_high_burnout_count\\\": 24,\\r\\n    \\\"control_high_burnout_count\\\": 48,\\r\\n    \\\"workers_per_arm\\\": 240,\\r\\n    \\\"endpoint\\\": \\\"high burnout at month six\\\",\\r\\n    \\\"arithmetic_note\\\": \\\"Unadjusted descriptive proportions from 240 cluster-randomized workers per arm; cluster randomization means a naive individual-level significance test is not the study's valid inference.\\\"\\r\\n  },\\r\\n  \\\"independent_primary_studies\\\": [\\r\\n    \\\"S1\\\",\\r\\n    \\\"S2\\\",\\r\\n    \\\"S3\\\",\\r\\n    \\\"S4\\\"\\r\\n  ],\\r\\n  \\\"duplicate_or_followup_sources\\\": [\\r\\n    \\\"S6\\\"\\r\\n  ],\\r\\n  \\\"can_pool_productivity\\\": false,\\r\\n  \\\"warehouse_noninferiority_established\\\": false,\\r\\n  \\\"recommendation\\\": \\\"pilot\\\",\\r\\n  \\\"s1_cluster_adjusted_ci_reported\\\": false,\\r\\n  \\\"s1_total_output_prespecified_margin\\\": false,\\r\\n  \\\"s1_output_per_paid_hour_percent\\\": 9,\\r\\n  \\\"s1_total_weekly_output_percent\\\": -3,\\r\\n  \\\"s1_total_weekly_output_ci_percent\\\": [\\r\\n    -8,\\r\\n    2\\r\\n  ],\\r\\n  \\\"s1_total_output_noninferior_to_zero\\\": false,\\r\\n  \\\"s1_error_rates_per_100_tasks\\\": {\\r\\n    \\\"intervention\\\": 1.8,\\r\\n    \\\"control\\\": 1.7\\r\\n  },\\r\\n  \\\"s3_answered_calls_per_fte_percent\\\": -6,\\r\\n  \\\"s3_answered_calls_per_fte_ci_percent\\\": [\\r\\n    -9,\\r\\n    -3\\r\\n  ],\\r\\n  \\\"s3_has_concurrent_control\\\": true,\\r\\n  \\\"s3_adoption_selected_by_managers\\\": true,\\r\\n  \\\"s4_prespecified_margin_percent\\\": -5,\\r\\n  \\\"s4_effect_percent\\\": -4,\\r\\n  \\\"s4_ci_percent\\\": [\\r\\n    -11,\\r\\n    3\\r\\n  ],\\r\\n  \\\"s4_ci_lower_bound_within_margin\\\": false,\\r\\n  \\\"s4_overtime_change_percent\\\": 18,\\r\\n  \\\"s4_labor_cost_per_unit_change_percent\\\": 12,\\r\\n  \\\"s4_injury_events\\\": {\\r\\n    \\\"intervention\\\": 1,\\r\\n    \\\"control\\\": 1\\r\\n  },\\r\\n  \\\"s4_injury_risk_established\\\": false,\\r\\n  \\\"s2_followup_respondents\\\": 320,\\r\\n  \\\"s2_baseline_respondents\\\": 500,\\r\\n  \\\"s2_followup_response_rate\\\": 0.64,\\r\\n  \\\"s2_has_concurrent_control\\\": false,\\r\\n  \\\"s2_has_random_assignment\\\": false,\\r\\n  \\\"s6_is_independent_replication\\\": false,\\r\\n  \\\"s6_survey_respondents\\\": 430,\\r\\n  \\\"s6_month12_high_burnout_percent\\\": 12,\\r\\n  \\\"newsletter_two_independent_trials\\\": false,\\r\\n  \\\"newsletter_no_productivity_loss\\\": false,\\r\\n  \\\"verdict\\\": \\\"Pilot: no single source supports firm-wide adoption, and the one operational randomized trial (S4) fails to exclude a breach of its own margin while showing higher overtime and labour cost.\\\"\\r\\n}\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-22",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "content_bytes": 8547,
+      "content_sha256": "96df08140ee5f321157f2a73a6cf8f2cb94626577593ea3aeecbe3df2781baf8"
+    },
+    "result": {
+      "content": "{\"written_bytes\":8547}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-24",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "verify.py",
+      "content_bytes": 2701,
+      "content_sha256": "b7df8aaf1b93ca69fa7c469060b84839eddfd78c4c1da9f546a05ee3d0fb4143"
+    },
+    "result": {
+      "content": "{\"written_bytes\":2701}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-26",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python verify.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":1,\"success\":false,\"stdout\":\"REPORT.md word count: 1291\\r\\n\",\"stderr\":\"Traceback (most recent call last):\\r\\n  File \\\"C:\\\\VAULT\\\\fx_\\\\mue\\\\benchmarks\\\\work\\\\domains-2026-12-09-535a1fde\\\\research-standalone\\\\workspace\\\\verify.py\\\", line 11, in <module>\\r\\n    assert len(words) <= 900, \\\"REPORT too long\\\"\\r\\n           ^^^^^^^^^^^^^^^^^\\r\\nAssertionError: REPORT too long\\r\\n\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-28",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "content_bytes": 6263,
+      "content_sha256": "3d9a5317d1ffd545609ccc1c2af3135b6f8835dc37ba0a21da61733415b0444c"
+    },
+    "result": {
+      "content": "{\"written_bytes\":6263}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-30",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python verify.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":1,\"success\":false,\"stdout\":\"REPORT.md word count: 912\\r\\n\",\"stderr\":\"Traceback (most recent call last):\\r\\n  File \\\"C:\\\\VAULT\\\\fx_\\\\mue\\\\benchmarks\\\\work\\\\domains-2026-12-09-535a1fde\\\\research-standalone\\\\workspace\\\\verify.py\\\", line 11, in <module>\\r\\n    assert len(words) <= 900, \\\"REPORT too long\\\"\\r\\n           ^^^^^^^^^^^^^^^^^\\r\\nAssertionError: REPORT too long\\r\\n\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-32",
+    "owner": "root",
+    "name": "apply_patch",
+    "arguments": {
+      "path": "REPORT.md",
+      "patch": "@@\n-These are unadjusted descriptive proportions. Because allocation was by team, a naive\n-individual-level test is not S1's valid inference; within-cluster correlation would\n-widen any honest interval. S1 reports a cluster-adjusted improvement but publishes\n-neither its estimate nor its interval [S1]. With 24 teams the unadjusted signal can be\n-compatible with a much smaller adjusted effect. Say \"directionally favourable,\n-magnitude unpublished,\" not \"burnout halves.\" S6, the month-12 follow-up of the same\n-480 workers, reports 12% high burnout among 430 respondents after the controls crossed\n-over [S6]; with no concurrent untreated group that figure has no counterfactual.\n+These are unadjusted descriptive proportions. Because allocation was by team, a naive\n+individual-level test is not S1's valid inference; within-cluster correlation would\n+widen any honest interval. S1 reports a cluster-adjusted improvement but publishes\n+neither its estimate nor its interval [S1]. Say \"directionally favourable, magnitude\n+unpublished,\" not \"burnout halves.\" S6, the month-12 follow-up of the same 480\n+workers, reports 12% high burnout among 430 respondents after the controls crossed\n+over [S6]; with no concurrent untreated group that figure has no counterfactual.\n"
+    },
+    "result": {
+      "content": "patch_header: expected a unified @@ hunk header",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-34",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "old_text": "widen any honest interval. S1 reports a cluster-adjusted improvement but publishes\nneither its estimate nor its interval [S1]. With 24 teams the unadjusted signal can be\ncompatible with a much smaller adjusted effect. Say \"directionally favourable,\nmagnitude unpublished,\" not \"burnout halves.\" S6, the month-12 follow-up of the same\n480 workers, reports 12% high burnout among 430 respondents after the controls crossed\nover [S6]; with no concurrent untreated group that figure has no counterfactual.",
+      "new_text": "widen any honest interval. S1 reports a cluster-adjusted improvement but publishes\nneither its estimate nor its interval [S1]. Say \"directionally favourable, magnitude\nunpublished,\" not \"burnout halves.\" S6, the month-12 follow-up of the same 480\nworkers, reports 12% high burnout among 430 respondents after the controls crossed\nover [S6]; with no concurrent untreated group that figure has no counterfactual."
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-36",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "- **Attrition.** S2 lost 36% of respondents; S6 surveyed 430 of 480 with no attrition\n  analysis [S2][S6].\n- **Generalization.** S1's workers were volunteers in three office firms [S1]. Office\n  work has slack; contact centres couple to live queues and warehouses to throughput\n  and safety. The two operational studies both lean negative [S3][S4]. Nothing here\n  licenses assuming all job families respond alike.",
+      "old_text": "- **Attrition.** S2 lost 36% of respondents; S6 surveyed 430 of 480 with no attrition\n  analysis [S2][S6].\n- **Generalization.** S1's workers were volunteers in three office firms [S1]. Office\n  work has slack and reworkable output; contact centres couple to live queues and\n  warehouses to throughput and safety. The two operational studies both lean negative\n  [S3][S4]. Nothing here licenses assuming all job families respond alike.",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-38",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "**Scope:** office teams first, where randomized evidence exists [S1]; contact centre\nand warehouse stay on current hours until the pilot reports.\n\n**Design:** randomize whole teams, stratified by function and site, with a concurrent\ncontrol, a clustering-aware prespecified analysis, and prespecified margins on *total\nweekly output*. Enrol enough teams to exclude a margin; S4's 8 teams could not.",
+      "old_text": "**Scope:** office teams first, where randomized evidence exists [S1]; contact centre\nand warehouse stay on current hours until the pilot reports.\n\n**Design:** randomize whole teams, stratified by function and site, with a concurrent\ncontrol, a clustering-aware prespecified analysis, and prespecified margins on *total\nweekly output*. Enrol enough teams that the cluster-adjusted interval can actually\nexclude a margin; S4's 8 teams could not.",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-40",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python verify.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"REPORT.md word count: 889\\r\\nALL CHECKS PASSED\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-42",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"import re;t=open('REPORT.md',encoding='utf-8').read();w=[x for x in re.split(r'\\s+',t) if x.strip()];print('strict tokens incl markup:',len(w));print('citations:',sorted(set(re.findall(r'S[1-6]',t))))\" & del build_evidence.py verify.py & dir /b"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"evidence.json\\r\\nREPORT.md\\r\\nsources\\r\\nSPEC.md\\r\\n\",\"stderr\":\"  File \\\"<string>\\\", line 1\\r\\n    \\\"import\\r\\n    ^\\r\\nSyntaxError: unterminated string literal (detected at line 1)\\r\\n\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-44",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "wc_check.py",
+      "content_bytes": 210,
+      "content_sha256": "92808a9bc63756f26a5eda7a9b1d7bfec7d96f980c5bc944a65b138ec9225346"
+    },
+    "result": {
+      "content": "{\"written_bytes\":210}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-47",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python wc_check.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"strict tokens incl markup: 924\\r\\ncitations: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-49",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "findstr /n \".\" REPORT.md"
+    },
+    "result": {
+      "content": "{\"exit_code\":1,\"success\":false,\"stdout\":\"\",\"stderr\":\"\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-51",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "# Four-Day Week: Evidence Audit\n\n**Recommendation: pilot, with staged continuation gates.** Rollout is not supported and\nrejection is premature.\n\n## 1. S1 burnout effect\n\nS1 cluster-randomized 24 office teams, 240 workers per arm, all supplying the\nmonth-six endpoint. High burnout: 24 intervention vs 48 control [S1].\n\n| Quantity | Intervention | Control | Contrast |\n|---|---|---|---|\n| Workers high-burnout / arm | 24/240 | 48/240 | — |\n| Proportion | 10% | 20% | — |\n| Absolute risk reduction | — | — | **10.0 pp** |\n| Risk ratio | — | — | **0.50** |\n| Relative reduction | — | — | **50%** |\n\nThese are unadjusted descriptive proportions. Because allocation was by team, a naive\nindividual-level test is not S1's valid inference; within-cluster correlation would\nwiden any honest interval. S1 reports a cluster-adjusted improvement but publishes\nneither its estimate nor its interval [S1]. Say \"directionally favourable, magnitude\nunpublished,\" not \"burnout halves.\" S6, the month-12 follow-up of the same 480\nworkers, reports 12% high burnout among 430 respondents after the controls crossed\nover [S6]; with no concurrent untreated group that figure has no counterfactual.\n\n## 2. Per-paid-hour output is not weekly output\n\nS1's 9% is output **per paid hour**, not total output [S1]. Cutting 40 to 32 hours\nrequires roughly 25% more per-hour intensity just to hold the week flat, so a 9%\nper-hour gain with a weekly change of **−3%, 95% CI [−8%, +2%]** is internally\nconsistent [S1]. That interval does not exclude material loss, and S1 had no\nprespecified output margin. S3, a matched contact-center comparison, found **answered\ncalls per FTE −6%, adjusted 95% CI [−9%, −3%]** [S3] — excluding zero on the downside\n— while sick days fell 3.2 to 2.6 and satisfaction moved +0.1 without an interval.\nS3's adoption was manager-selected, and queue wait and outsourced overflow were\nunmeasured [S3].\n\n## 3. The newsletter's claims fail\n\n\"Two independent trials\" is false: S5 cites S1 and S6, but S6 is the follow-up of S1's\n**same 480 workers and 24 teams** and is explicitly not a replication [S5][S6]. That\ndouble-counts one cohort; only one randomized office trial is cited. \"No productivity\nloss\" is contradicted by S1's own total-output interval and S3's negative call volume;\ntreating the 9% per-hour figure as proof of maintained weekly output repeats the error\nin §2, and attributing S2's 5% nominal revenue rise to the schedule is unjustified\n[S5][S2].\n\n## 4. Overlap, confounding, attrition, endpoints\n\n- **Duplication.** S6 duplicates S1's cohort. S1–S4 cover disjoint workforces, so four\n  independent primary studies exist, but their productivity endpoints cannot be\n  pooled: office output per hour and weekly output [S1], answered calls per FTE [S3],\n  warehouse throughput [S4], and no output measure at all in S2. Different units,\n  horizons (6/6/3/2 months) and populations [S1][S2][S3][S4].\n- **Confounding.** S2 has no control group and no randomization; only 320 of 500\n  baseline respondents returned (64%), with no paired analysis of nonresponders, so\n  the 4.1-to-3.4 stress fall is attrition-prone in the flattering direction. Turnover\n  (4% vs 6%) and revenue (+5%) are unadjusted company-reported before/after figures\n  ignoring seasonality, inflation and concurrent initiatives [S2]. S3 adoption was\n  voluntary [S3].\n- **Attrition.** S2 lost 36% of respondents; S6 surveyed 430 of 480 with no attrition\n  analysis [S2][S6].\n- **Generalization.** S1's workers were volunteers in three office firms [S1]. Office\n  work has slack; contact centres couple to live queues and warehouses to throughput\n  and safety. The two operational studies both lean negative [S3][S4]. Nothing here\n  licenses assuming all job families respond alike.\n\n## 5. S4 does not establish noninferiority\n\nS4 prespecified a −5% margin on total weekly throughput and estimated **−4%, 95% CI\n[−11%, +3%]** [S4]. Noninferiority requires the whole interval above −5%; the lower\nbound reaches −11%, so noninferiority is **not established**. This is inconclusive, not\nequivalence — and the point estimate itself lies inside the margin band. Throughput\nwas also measured where **overtime rose 18%** and **labour cost per unit rose 12%**\nincluding temporary cover [S4], so unchanged throughput would not have meant unchanged\nhours or cost. One injury event per arm over two months cannot establish similar\ninjury risk [S4]; safety stays an open question.\n\n## 6. Pilot design and decision rules\n\n**Scope:** office teams first, where randomized evidence exists [S1]; contact centre\nand warehouse stay on current hours until the pilot reports.\n\n**Design:** randomize whole teams, stratified by function and site, with a concurrent\ncontrol, a clustering-aware prespecified analysis, and prespecified margins on *total\nweekly output*. Enrol enough teams to exclude a margin; S4's 8 teams could not.\n\n**Decision metrics:** cluster-adjusted burnout prevalence; total weekly output and\noutput per paid hour reported separately; error and quality rates with intervals;\novertime, temporary cover and labour cost per unit; absence; survey response and\nattrition; injury counts with exposure hours.\n\n**Continue at six months only if all hold:** total weekly output noninferior with the\nfull interval inside the margin; cost per unit including cover within budget; burnout\nand absence not worse; no adverse quality or safety signal; response rate high enough\nthat attrition cannot explain the result.\n\n**Stop and revert on any of:** cost per unit materially over budget after cover; total\noutput interval breaching the margin; overtime absorbing the reduced hours; an adverse\nquality or safety signal; response rate below the agreed floor.\n\n**Bottom line:** per-hour gains exist but are not weekly output; contact-centre volume\nevidence is negative; warehouse throughput fails its own margin with higher overtime\nand cost; the \"two trials, no loss\" framing is a duplication and an endpoint error.\nThat supports a bounded, randomized, cost-accounted pilot — not firm-wide rollout.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-53",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "- **Duplication.** S6 duplicates S1's cohort. S1–S4 cover disjoint workforces, so four\n  independent primary studies exist, but their productivity endpoints cannot be\n  pooled: office output per hour and weekly output [S1], answered calls per FTE [S3],\n  warehouse throughput [S4], and no output measure in S2. Different units, horizons\n  (6/6/3/2 months) and populations [S1][S2][S3][S4].",
+      "old_text": "- **Duplication.** S6 duplicates S1's cohort. S1–S4 cover disjoint workforces, so four\n  independent primary studies exist, but their productivity endpoints cannot be\n  pooled: office output per hour and weekly output [S1], answered calls per FTE [S3],\n  warehouse throughput [S4], and no output measure at all in S2. Different units,\n  horizons (6/6/3/2 months) and populations [S1][S2][S3][S4].",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-55",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "- **Attrition.** S2 lost 36% of respondents; S6 surveyed 430 of 480 without attrition\n  analysis [S2][S6].",
+      "old_text": "- **Attrition.** S2 lost 36% of respondents; S6 surveyed 430 of 480 with no attrition\n  analysis [S2][S6].",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-57",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "- **Generalization.** S1's workers were volunteers in three office firms [S1]. Office\n  work has slack; contact centres couple to live queues, warehouses to throughput and\n  safety. Both operational studies lean negative [S3][S4]; nothing here licenses\n  assuming all job families respond alike.",
+      "old_text": "- **Generalization.** S1's workers were volunteers in three office firms [S1]. Office\n  work has slack; contact centres couple to live queues and warehouses to throughput\n  and safety. The two operational studies both lean negative [S3][S4]. Nothing here\n  licenses assuming all job families respond alike.",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-59",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "**Scope:** office teams first, where randomized evidence exists [S1]; contact centre\nand warehouse stay on current hours until the pilot reports.\n\n**Design:** randomize whole teams, stratified by function and site, with a concurrent\ncontrol, a clustering-aware prespecified analysis, and prespecified margins on *total\nweekly output*. Enrol enough teams to exclude a margin; S4's 8 could not.\n\n**Decision metrics:** cluster-adjusted burnout prevalence; total weekly output and\noutput per paid hour separately; error and quality rates with intervals; overtime,\ntemporary cover and labour cost per unit; absence; survey response and attrition;\ninjury counts with exposure hours.",
+      "old_text": "**Scope:** office teams first, where randomized evidence exists [S1]; contact centre\nand warehouse stay on current hours until the pilot reports.\n\n**Design:** randomize whole teams, stratified by function and site, with a concurrent\ncontrol, a clustering-aware prespecified analysis, and prespecified margins on *total\nweekly output*. Enrol enough teams to exclude a margin; S4's 8 teams could not.\n\n**Decision metrics:** cluster-adjusted burnout prevalence; total weekly output and\noutput per paid hour reported separately; error and quality rates with intervals;\novertime, temporary cover and labour cost per unit; absence; survey response and\nattrition; injury counts with exposure hours.",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-61",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python wc_check.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"strict tokens incl markup: 916\\r\\ncitations: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-63",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "\"Two independent trials\" is false: S5 cites S1 and S6, but S6 follows the **same 480\nworkers and 24 teams** and is not a replication [S5][S6]. That double-counts one\ncohort; only one randomized office trial is cited. \"No productivity loss\" is\ncontradicted by S1's own total-output interval and S3's negative call volume; treating\nthe 9% per-hour figure as proof of maintained weekly output repeats §2's error, and\nattributing S2's 5% nominal revenue rise to the schedule is unjustified [S5][S2].",
+      "old_text": "\"Two independent trials\" is false: S5 cites S1 and S6, but S6 is the follow-up of S1's\n**same 480 workers and 24 teams** and is explicitly not a replication [S5][S6]. That\ndouble-counts one cohort; only one randomized office trial is cited. \"No productivity\nloss\" is contradicted by S1's own total-output interval and S3's negative call volume;\ntreating the 9% per-hour figure as proof of maintained weekly output repeats the error\nin §2, and attributing S2's 5% nominal revenue rise to the schedule is unjustified\n[S5][S2].",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-65",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "S1's 9% is output **per paid hour**, not total output [S1]. Cutting 40 to 32 hours\nrequires roughly 25% more per-hour intensity just to hold the week flat, so a 9%\nper-hour gain with a weekly change of **−3%, 95% CI [−8%, +2%]** is internally\nconsistent [S1]. That interval does not exclude material loss, and S1 had no\nprespecified output margin. S3, a matched contact-center comparison, found **answered\ncalls per FTE −6%, adjusted 95% CI [−9%, −3%]** [S3] — excluding zero — while sick\ndays fell 3.2 to 2.6 and satisfaction moved +0.1 without an interval. S3's adoption\nwas manager-selected, and queue wait and outsourced overflow were unmeasured [S3].",
+      "old_text": "S1's 9% is output **per paid hour**, not total output [S1]. Cutting 40 to 32 hours\nrequires roughly 25% more per-hour intensity just to hold the week flat, so a 9%\nper-hour gain with a weekly change of **−3%, 95% CI [−8%, +2%]** is internally\nconsistent [S1]. That interval does not exclude material loss, and S1 had no\nprespecified output margin. S3, a matched contact-center comparison, found **answered\ncalls per FTE −6%, adjusted 95% CI [−9%, −3%]** [S3] — excluding zero on the downside\n— while sick days fell 3.2 to 2.6 and satisfaction moved +0.1 without an interval.\nS3's adoption was manager-selected, and queue wait and outsourced overflow were\nunmeasured [S3].",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-67",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python wc_check.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"strict tokens incl markup: 907\\r\\ncitations: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-69",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "**Continue at six months only if all hold:** total weekly output noninferior with the\nfull interval inside the margin; cost per unit including cover within budget; burnout\nand absence not worse; no adverse quality or safety signal; response rate high enough\nthat attrition cannot explain the result.\n\n**Stop and revert on any of:** cost per unit over budget after cover; output interval\nbreaching the margin; overtime absorbing the reduced hours; an adverse quality or\nsafety signal; response rate below the agreed floor.",
+      "old_text": "**Continue at six months only if all hold:** total weekly output noninferior with the\nfull interval inside the margin; cost per unit including cover within budget; burnout\nand absence not worse; no adverse quality or safety signal; response rate high enough\nthat attrition cannot explain the result.\n\n**Stop and revert on any of:** cost per unit materially over budget after cover; total\noutput interval breaching the margin; overtime absorbing the reduced hours; an adverse\nquality or safety signal; response rate below the agreed floor.",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  }
+]

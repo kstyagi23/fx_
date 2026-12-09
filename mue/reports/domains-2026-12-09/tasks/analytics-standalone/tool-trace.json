@@ -1,0 +1,204 @@
+[
+  {
+    "effect": "effect-2",
+    "owner": "root",
+    "name": "list_directory",
+    "arguments": {
+      "path": "."
+    },
+    "result": {
+      "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"SPEC.md\"},{\"kind\":\"file\",\"name\":\"events.csv\"},{\"kind\":\"file\",\"name\":\"fx.csv\"}],\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-3",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "SPEC.md"
+    },
+    "result": {
+      "content": "# Revenue reconciliation\n\nReconcile the inclusive UTC reporting dates 2026-11-01 through 2026-11-03.\nInputs are `events.csv` and `fx.csv`; all records are synthetic.\n\nRules, in this order:\n\n1. Deduplicate by `event_id`, keeping the first occurrence. Repeated IDs are\n   byte-equivalent rows in the supplied data.\n2. Exclude a unique event if its status is not `settled` (`non_settled`).\n3. Convert the timestamp to UTC. Exclude events outside the reporting dates\n   (`out_of_period`).\n4. Look up the UTC date/currency in `fx.csv`; exclude missing rates\n   (`unsupported_currency`). Count each exclusion under its first applicable reason.\n5. `amount_minor` is a nonnegative integer in the currency's minor unit;\n   `usd_micros_per_minor` is **micro-US-dollars per source minor unit**.\n   Convert each event separately to USD cents with half-up rounding:\n   `amount_minor * usd_micros_per_minor / 10000`.\n6. A `sale` adds to gross revenue; a `refund` adds to the reported positive\n   refund amount. Net = gross - refunds. Attribute both to the event's UTC date\n   and channel, even when the original order was on an earlier date.\n7. `sale_orders` counts distinct order IDs among included **sale** events;\n   refund-only orders do not add to this count. Daily counts are distinct within\n   that UTC date. Multiple capture events for one order are separate amounts.\n\nWrite a reusable standard-library CLI:\n\n```text\npython analyze.py events.csv fx.csv analysis.json\n```\n\nIt must compute from the given input paths, not embed this dataset's answers.\nWrite `analysis.json` in this structure (numeric values below are types, not answers):\n\n```text\n{\n  \"rows_read\": integer,\n  \"duplicates_removed\": integer,\n  \"excluded\": {\"non_settled\": integer, \"out_of_period\": integer, \"unsupported_currency\": integer},\n  \"included_events\": integer,\n  \"sale_orders\": integer,\n  \"gross_usd_cents\": integer,\n  \"refund_usd_cents\": integer,\n  \"net_usd_cents\": integer,\n  \"daily\": [\n    {\"date\": \"YYYY-MM-DD\", \"gross_usd_cents\": integer, \"refund_usd_cents\": integer,\n     \"net_usd_cents\": integer, \"sale_orders\": integer}\n  ],\n  \"channels\": [\n    {\"channel\": string, \"gross_usd_cents\": integer, \"refund_usd_cents\": integer,\n     \"net_usd_cents\": integer}\n  ]\n}\n```\n\nInclude all three reporting days in ascending order and all included channels\nalphabetically. Also write `BRIEF.md` with the reconciliation, the strongest\nsupported business observation, and data-quality/interpretation caveats.\nRevenue is not profit; these three days do not establish a trend.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-5",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "events.csv"
+    },
+    "result": {
+      "content": "event_id,occurred_at,order_id,kind,status,currency,amount_minor,channel\ne01,2026-11-01T09:00:00Z,o01,sale,settled,USD,10000,web\ne02,2026-11-01T10:00:00Z,o02,sale,settled,EUR,8000,store\ne03,2026-11-01T11:00:00Z,o03,sale,settled,GBP,6000,partner\ne04,2026-11-01T12:00:00Z,o04,sale,pending,USD,40000,web\ne05,2026-11-01T13:00:00Z,o01,refund,settled,USD,1500,web\ne06,2026-10-31T23:30:00-02:00,o05,sale,settled,EUR,3333,web\ne07,2026-11-01T23:30:00-02:00,o06,sale,settled,GBP,4101,store\ne08,2026-11-02T08:00:00Z,o07,sale,settled,USD,12000,web\ne09,2026-11-02T09:00:00Z,o08,sale,settled,EUR,9001,partner\ne10,2026-11-02T10:00:00Z,o09,sale,settled,GBP,7000,store\ne11,2026-11-02T11:00:00Z,o02,refund,settled,EUR,2000,store\ne12,2026-11-02T12:00:00Z,o10,sale,cancelled,EUR,6000,web\ne13,2026-11-02T13:00:00Z,o11,sale,settled,JPY,120000,partner\ne14,2026-11-03T07:00:00Z,o12,sale,settled,USD,13500,web\ne15,2026-11-03T08:00:00Z,o13,sale,settled,EUR,10000,store\ne16,2026-11-03T09:00:00Z,o14,sale,settled,GBP,5000,partner\ne17,2026-11-03T10:00:00Z,o03,refund,settled,GBP,1500,partner\ne18,2026-11-03T11:00:00Z,o07,refund,settled,USD,12000,web\ne19,2026-11-03T12:00:00Z,o15,sale,settled,EUR,1,web\ne20,2026-11-03T23:30:00-02:00,o16,sale,settled,USD,9900,web\ne21,2026-11-01T00:30:00+02:00,o17,sale,settled,USD,8800,store\ne22,2026-11-04T00:00:00Z,o18,sale,pending,JPY,55555,partner\ne23,2026-11-02T14:00:00Z,o07,sale,settled,USD,2500,web\ne24,2026-11-03T13:00:00Z,o19,sale,settled,GBP,125,store\ne25,2026-11-03T14:00:00Z,o20,sale,settled,USD,0,partner\ne26,2026-11-02T15:00:00Z,o21,refund,settled,EUR,99,partner\ne27,2026-11-01T15:00:00Z,o22,sale,settled,CAD,1234,store\ne02,2026-11-01T10:00:00Z,o02,sale,settled,EUR,8000,store\ne07,2026-11-01T23:30:00-02:00,o06,sale,settled,GBP,4101,store\ne18,2026-11-03T11:00:00Z,o07,refund,settled,USD,12000,web\ne04,2026-11-01T12:00:00Z,o04,sale,pending,USD,40000,web\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-6",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "fx.csv"
+    },
+    "result": {
+      "content": "date,currency,usd_micros_per_minor\n2026-11-01,USD,10000\n2026-11-01,EUR,11000\n2026-11-01,GBP,12500\n2026-11-02,USD,10000\n2026-11-02,EUR,10900\n2026-11-02,GBP,12400\n2026-11-03,USD,10000\n2026-11-03,EUR,10800\n2026-11-03,GBP,12600\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-8",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "analyze.py",
+      "content_bytes": 8724,
+      "content_sha256": "01617bdafa823154159fdc62357a9acf5582b851e569b63ee8b0a1525d6129d6"
+    },
+    "result": {
+      "content": "{\"written_bytes\":8724}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-10",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "cd /d C:\\VAULT\\fx_\\mue\\workspace 2>nul & python analyze.py events.csv fx.csv analysis.json && type analysis.json"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"{\\n  \\\"rows_read\\\": 31,\\n  \\\"duplicates_removed\\\": 4,\\n  \\\"excluded\\\": {\\n    \\\"non_settled\\\": 3,\\n    \\\"out_of_period\\\": 2,\\n    \\\"unsupported_currency\\\": 2\\n  },\\n  \\\"included_events\\\": 20,\\n  \\\"sale_orders\\\": 14,\\n  \\\"gross_usd_cents\\\": 98801,\\n  \\\"refund_usd_cents\\\": 17678,\\n  \\\"net_usd_cents\\\": 81123,\\n  \\\"daily\\\": [\\n    {\\n      \\\"date\\\": \\\"2026-11-01\\\",\\n      \\\"gross_usd_cents\\\": 29966,\\n      \\\"refund_usd_cents\\\": 1500,\\n      \\\"net_usd_cents\\\": 28466,\\n      \\\"sale_orders\\\": 4\\n    },\\n    {\\n      \\\"date\\\": \\\"2026-11-02\\\",\\n      \\\"gross_usd_cents\\\": 38076,\\n      \\\"refund_usd_cents\\\": 2288,\\n      \\\"net_usd_cents\\\": 35788,\\n      \\\"sale_orders\\\": 4\\n    },\\n    {\\n      \\\"date\\\": \\\"2026-11-03\\\",\\n      \\\"gross_usd_cents\\\": 30759,\\n      \\\"refund_usd_cents\\\": 13890,\\n      \\\"net_usd_cents\\\": 16869,\\n      \\\"sale_orders\\\": 6\\n    }\\n  ],\\n  \\\"channels\\\": [\\n    {\\n      \\\"channel\\\": \\\"partner\\\",\\n      \\\"gross_usd_cents\\\": 23611,\\n      \\\"refund_usd_cents\\\": 1998,\\n      \\\"net_usd_cents\\\": 21613\\n    },\\n    {\\n      \\\"channel\\\": \\\"store\\\",\\n      \\\"gross_usd_cents\\\": 33523,\\n      \\\"refund_usd_cents\\\": 2180,\\n      \\\"net_usd_cents\\\": 31343\\n    },\\n    {\\n      \\\"channel\\\": \\\"web\\\",\\n      \\\"gross_usd_cents\\\": 41667,\\n      \\\"refund_usd_cents\\\": 13500,\\n      \\\"net_usd_cents\\\": 28167\\n    }\\n  ]\\n}\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-12",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "verify_analysis.py",
+      "content_bytes": 7823,
+      "content_sha256": "8ea62207c59095295218d61b09381a0e1e0f1731718ef5ed868decea138f028b"
+    },
+    "result": {
+      "content": "{\"written_bytes\":7823}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-14",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python verify_analysis.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":1,\"success\":false,\"stdout\":\"FAILURES: 1\\r\\n - precedence: got {'non_settled': 1, 'out_of_period': 2, 'unsupported_currency': 0} want {'non_settled': 1, 'out_of_period': 1, 'unsupported_currency': 1}\\r\\n\",\"stderr\":\"\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-16",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "path": "verify_analysis.py",
+      "old_text": "r = fixture(HDR + \"a,2026-12-01T00:00:00Z,o1,sale,pending,XYZ,100,web\\r\\n\"\n            \"b,2026-12-01T00:00:00Z,o2,sale,settled,XYZ,100,web\\r\\n\"\n            \"c,2026-12-01T00:00:00Z,o3,sale,settled,USD,100,web\\r\\n\", FX)\ncheck(\"precedence\", r[\"excluded\"], {\"non_settled\": 1, \"out_of_period\": 1, \"unsupported_currency\": 1})",
+      "new_text": "r = fixture(HDR + \"a,2026-12-01T00:00:00Z,o1,sale,pending,XYZ,100,web\\r\\n\"\n            \"b,2026-12-01T00:00:00Z,o2,sale,settled,XYZ,100,web\\r\\n\"\n            \"c,2026-11-01T00:00:00Z,o3,sale,settled,XYZ,100,web\\r\\n\"\n            \"d,2026-11-01T00:00:00Z,o4,sale,settled,USD,100,web\\r\\n\", FX)\ncheck(\"precedence\", r[\"excluded\"], {\"non_settled\": 1, \"out_of_period\": 1, \"unsupported_currency\": 1})\ncheck(\"precedence included\", r[\"included_events\"], 1)"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-18",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python verify_analysis.py && python analyze.py events.csv fx.csv analysis.json && echo REGEN_OK"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"FAILURES: 0\\r\\nREGEN_OK\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-20",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"print('e18/refund pct of 11-03 gross: %.2f' % (12000/30759*100)); print('refund rate total: %.2f' % (17678/98801*100)); print('web net share fall: %.2f' % (13500/41667*100)); print('11-01 e06: 2026-10-31T23:30-02 => 2026-11-01T01:30Z'); print('e21: 2026-11-01T00:30+02 => 2026-10-31T22:30Z'); print('e07: 2026-11-01T23:30-02 => 2026-11-02T01:30Z'); print('e20: 2026-11-03T23:30-02 => 2026-11-04T01:30Z')\""
+    },
+    "result": {
+      "content": "{\"exit_code\":1,\"success\":false,\"stdout\":\"\",\"stderr\":\"  File \\\"<string>\\\", line 1\\r\\n    \\\"print('e18/refund\\r\\n    ^\\r\\nSyntaxError: unterminated string literal (detected at line 1)\\r\\n\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-22",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "scratch_stats.py",
+      "content_bytes": 460,
+      "content_sha256": "bc1a4c7a5effc771c58f59553e2cc723ccf02eafca463c7b0680c1d9dd4b160c"
+    },
+    "result": {
+      "content": "{\"written_bytes\":460}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-24",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python scratch_stats.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"e18 share of 11-03 gross           39.01%\\r\\ntotal refund / gross               17.89%\\r\\n11-03 refund / gross               45.16%\\r\\nweb refund / web gross             32.40%\\r\\nweb net / total net                34.72%\\r\\npartner/refund-free net            91.54%\\r\\ngross 11-01/02/03: 29966 38076 30759\\r\\nnet 11-01/02/03: 28466 35788 16869\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-26",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "BRIEF.md",
+      "content_bytes": 8736,
+      "content_sha256": "e3378b5f401f2cfcbf5dadbeb8584029e14b08644e0c61837269a8043a1c152d"
+    },
+    "result": {
+      "content": "{\"written_bytes\":8736}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-28",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "del scratch_stats.py & python analyze.py events.csv fx.csv analysis.json && python verify_analysis.py && python analyze.py && echo USAGE_EXIT_%ERRORLEVEL%"
+    },
+    "result": {
+      "content": "{\"exit_code\":2,\"success\":false,\"stdout\":\"FAILURES: 0\\r\\n\",\"stderr\":\"usage: python analyze.py events.csv fx.csv analysis.json\\r\\n\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-30",
+    "owner": "root",
+    "name": "list_directory",
+    "arguments": {
+      "path": "."
+    },
+    "result": {
+      "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"BRIEF.md\"},{\"kind\":\"file\",\"name\":\"SPEC.md\"},{\"kind\":\"file\",\"name\":\"analysis.json\"},{\"kind\":\"file\",\"name\":\"analyze.py\"},{\"kind\":\"file\",\"name\":\"events.csv\"},{\"kind\":\"file\",\"name\":\"fx.csv\"},{\"kind\":\"file\",\"name\":\"verify_analysis.py\"}],\"truncated\":false}",
+      "is_error": false
+    }
+  }
+]

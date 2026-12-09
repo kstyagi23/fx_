@@ -1,0 +1,3 @@
+# Preserve measured evidence byte-for-byte, including original line endings.
+# Generated task artifacts are observations, not source to reformat or repair.
+tasks/** -text -whitespace

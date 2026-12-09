@@ -1,0 +1,11 @@
+{
+  "run_id": "run-18ef9999c48b8404-752c",
+  "status": "completed",
+  "text": "Both deliverables verified. Final state:\n\n**`evidence.json`** (updated this turn) — parses cleanly; all five `s1.*` required fields present (0.1, 0.2, 10.0, 0.5, 50.0); `independent_primary_studies` = S1–S4; `duplicate_or_followup_sources` = S6, S5; `can_pool_productivity` = false; `warehouse_noninferiority_established` = false; `recommendation` = \"pilot\". I added a `descriptive_arithmetic_only` block that labels the −12.8% per-hour illustration, the 1.0752 cost/output index, and the assumed 80/80 S4 split as illustrative arithmetic rather than study results, and corrected `s1.inference_note` to record that S1 *did* run a cluster-adjusted analysis but published no interval — so no legitimate interval can be reconstructed. That replaces the softer earlier wording.\n\n**`REPORT.md`** — 811 words, all six source IDs cited, covering the required ground: S1's high-burnout proportions with ARR in pp, risk ratio, relative reduction; the per-paid-hour vs total-weekly-output distinction (with the note that the endpoints are not algebraically related, so the −12.8% figure is a compatibility check, not a correction of S1's −3%); the five validity threats; the S4 noninferiority verdict (CI [−11%,+3%] crosses the −5% margin, nonsignificance ≠ equivalence, and 1 injury/arm cannot evidence safety); and a proportionate pilot recommendation with design, decision metrics, and explicit continue/stop thresholds.\n\nTwo points worth flagging as limitations. First, the cluster-adjusted widening factor (~1.2–1.7×) depends on an assumed ICC of 0.02–0.10 and m = 20; I retained it as illustrative only and the report does not lean on it for any conclusion. Second, the S4 per-arm split of 80/80 is inferred, not attested — the injury-sufficiency argument in the report is framed qualitatively (one event per arm, no exposure denominator) precisely so it doesn't rest on that assumption.\n\nS5's claims were assessed against the packet alone: all five are false or unsupported, and the report names the two headline errors specifically rather than just calling the newsletter unreliable.",
+  "agents": 6,
+  "tasks": 6,
+  "model_requests": 59,
+  "charged_tokens": 419078,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null
+}

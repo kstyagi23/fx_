@@ -1,0 +1,15 @@
+{
+  "purpose": "Live provider connectivity check; excluded from scored tasks",
+  "model": "deepseek-v4.1-flash-1017",
+  "command": "mue ask --env-file <external.env> --context-window 32768 --tools none --ephemeral --json --max-steps 1 --max-output-tokens 1024 --timeout-seconds 60 \"Reply with exactly READY.\"",
+  "exit_code": 0,
+  "reported_elapsed_ms": 1155.3384,
+  "text": "READY",
+  "model_steps": 1,
+  "usage": {
+    "input_tokens": 516,
+    "output_tokens": 3,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 0
+  }
+}

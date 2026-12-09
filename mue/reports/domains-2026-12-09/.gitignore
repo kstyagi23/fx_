@@ -1,0 +1,3 @@
+# Evaluated deliverables are part of this report, unlike build artifacts.
+!tasks/**/artifacts/
+!tasks/**/artifacts/**

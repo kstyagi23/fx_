@@ -1,0 +1,21 @@
+{
+  "reason": "The initial checker imposed an unstated order on source-ID arrays and required the secondary newsletter S5 in a cohort-duplication field. The spec requires recognizing S6's overlap and auditing S5 in the prose; either explicit secondary-source classification is acceptable.",
+  "correction": "Primary-study IDs are order-insensitive. Duplicate/follow-up IDs must include S6, may include secondary newsletter S5, cannot contain a primary cohort, and cannot repeat IDs.",
+  "scope": "Only offline research grading changed. No live reruns; no prompts, limits, artifacts, CPU/RAM measurements, or native run statuses changed.",
+  "original_checks": "tasks/research-*/checks.initial.json",
+  "evaluator_sha256": "69b739befc69da3926bb7ca851c27d16ab7e8bd8731c2c8c42c6972c18c07abf",
+  "tasks": [
+    {
+      "task": "research-standalone",
+      "initial_passed": 13,
+      "corrected_passed": 14,
+      "total": 15
+    },
+    {
+      "task": "research-swarm",
+      "initial_passed": 14,
+      "corrected_passed": 15,
+      "total": 15
+    }
+  ]
+}

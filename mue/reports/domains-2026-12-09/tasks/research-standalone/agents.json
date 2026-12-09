@@ -1,0 +1,22 @@
+[
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "failed",
+    "prompt": "Read SPEC.md and all six source files. Deliver evidence.json and REPORT.md: independently audit the numeric and causal claims and recommend a defensible four-day-week policy using only this evidence packet.",
+    "result": {
+      "compactions": 1,
+      "model_steps": 32,
+      "stop_reason": "max_steps",
+      "text": "",
+      "tool_calls": 36,
+      "usage": {
+        "cache_read_tokens": 251392,
+        "input_tokens": 302287,
+        "output_tokens": 12098,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

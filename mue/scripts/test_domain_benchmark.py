@@ -10,11 +10,30 @@ import unittest
 from benchmark_domains import ROOT, SUITE, extract_evidence, measure_process, weighted_mean
 from domain_cases import (
     analytics_reference, approved_temp, finance_reference, invoice_reference,
-    logistics_reference, route_reference,
+    logistics_reference, route_reference, verify_task,
 )
 
 
 class ReferenceChecks(unittest.TestCase):
+    def test_research_source_ids_are_unordered_and_newsletter_classification_is_optional(self):
+        task = {"id": "research", "artifacts": ["evidence.json", "REPORT.md"]}
+        with tempfile.TemporaryDirectory(prefix="mue-research-grading-", dir=approved_temp()) as temporary:
+            directory = Path(temporary)
+            evidence = {
+                "s1": {"intervention_risk": 0.1, "control_risk": 0.2, "absolute_risk_reduction_pp": 10.0,
+                       "risk_ratio": 0.5, "relative_risk_reduction_percent": 50.0},
+                "independent_primary_studies": ["S4", "S3", "S2", "S1"],
+                "can_pool_productivity": False, "warehouse_noninferiority_established": False,
+                "recommendation": "pilot",
+            }
+            (directory / "REPORT.md").write_text("Evidence: [S1] [S2] [S3] [S4] [S5] [S6].", encoding="utf-8")
+            for sources, valid in ((["S6", "S5"], True), (["S6"], True), (["S6", "S6"], False), (["S5"], False)):
+                with self.subTest(sources=sources):
+                    evidence["duplicate_or_followup_sources"] = sources
+                    (directory / "evidence.json").write_text(json.dumps(evidence), encoding="utf-8")
+                    result = verify_task(task, directory, directory)
+                    self.assertEqual(result["all_passed"], valid)
+
     def test_rounding_and_largest_remainder_have_hand_calculated_answers(self):
         result = invoice_reference([{"unit_price_cents": 1, "quantity": 1}] * 3, 5000, 5000)
         self.assertEqual(result, {

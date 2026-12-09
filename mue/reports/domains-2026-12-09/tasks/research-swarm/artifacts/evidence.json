@@ -1,0 +1,126 @@
+{
+  "s1": {
+    "intervention_high_burnout": 24,
+    "control_high_burnout": 48,
+    "intervention_n": 240,
+    "control_n": 240,
+    "intervention_risk": 0.1,
+    "control_risk": 0.2,
+    "absolute_risk_reduction_pp": 10.0,
+    "risk_ratio": 0.5,
+    "relative_risk_reduction_percent": 50.0,
+    "arithmetic_note": "Exact: 24/240 = 0.10, 48/240 = 0.20. ARR = 20.0% - 10.0% = 10.0 pp. RR = 0.10/0.20 = 0.50. RRR = 10.0/20.0 = 50.0%. Descriptive only.",
+    "inference_note": "Cluster-randomized: 24 teams, 480/24 = 20 workers on average (equal sizes not attested). S1 did perform a cluster-adjusted analysis, but the abstract gives no adjusted interval and no intracluster correlation, so no legitimate interval or p-value for the burnout effect can be reconstructed here. The four proportions above are descriptive; an individual-level test would not be the study's valid inference.",
+    "uncertainty": "not reported in the abstract (no cluster-adjusted interval); point estimate treated as descriptive and uncertain"
+  },
+  "s1_secondary_endpoints": {
+    "output_per_paid_hour_change_percent": 9,
+    "total_weekly_output_change_percent": -3,
+    "total_weekly_output_ci_percent": [-8, 2],
+    "prespecified_total_output_margin": null,
+    "error_rate_intervention_per_100_tasks": 1.8,
+    "error_rate_control_per_100_tasks": 1.7,
+    "error_rate_precision": "not reported",
+    "endpoints_algebraically_related": false
+  },
+  "independent_primary_studies": ["S1", "S2", "S3", "S4"],
+  "duplicate_or_followup_sources": ["S6", "S5"],
+  "independence_notes": {
+    "S6": "Month-12 follow-up of the same 480 workers / 24 teams in S1; controls crossed over at month 6, no concurrent untreated group, no attrition analysis.",
+    "S5": "Employer newsletter; cites S1 and S6, supplies no new data, participants, or analysis. Not a study.",
+    "S1": "Follow-up is S6, not a second trial.",
+    "S2": "Does not overlap S1.",
+    "S3": "Workers appear in none of S1, S2, S4.",
+    "S4": "Independent of S1-S3."
+  },
+  "can_pool_productivity": false,
+  "cannot_pool_reasons": [
+    "Incommensurable endpoints and units: office output per paid hour (S1), office total weekly output (S1), answered calls per FTE (S3), warehouse total weekly throughput (S4).",
+    "Different follow-up horizons: 6 months (S1, S2), 3 months (S3), 2 months (S4).",
+    "Different designs and identification strategies: cluster RCT (S1, S4), uncontrolled volunteer before/after (S2), manager-selected matched comparison (S3).",
+    "No common effect measure (neither a common ratio nor a common difference is defined across endpoints).",
+    "S1 has no prespecified total-output margin; S2 has no concurrent control; S5 reports no data at all.",
+    "Direction of evidence is not even consistent: S3 calls per FTE -6% (CI [-9%, -3%]) and S4 throughput -4% versus S1 +9% per paid hour."
+  ],
+  "descriptive_arithmetic_only": {
+    "note": "Illustrative arithmetic under stated assumptions, NOT the studies' results.",
+    "s1_per_hour_on_paid_hours_implied_total_output_change_percent": -12.8,
+    "s1_per_hour_note": "1.09 x (32/40) = 0.872 under a hypothetical shared paid-hours numerator; S1 explicitly states its endpoints were NOT algebraically defined from one common numerator, so this is not a correction of S1's own -3% total estimate. It only shows that '+9% per hour' is compatible with a total decline and cannot evidence maintained weekly output.",
+    "s4_output_times_unit_labor_cost_index": 1.0752,
+    "s4_output_times_unit_labor_cost_note": "0.96 throughput x 1.12 unit labor cost = 1.075, i.e. about 7.5% more total labour cost for about 4% less output; illustrative.",
+    "s4_per_arm_split_assumed": 80,
+    "s4_per_arm_split_note": "160 workers split 80/80 is not attested by S4; used only to show that 1 event per arm over 2 months with no exposure-hour denominator cannot bound injury risk."
+  },
+  "warehouse_noninferiority_established": false,
+  "warehouse_noninferiority_detail": {
+    "prespecified_margin_percent": -5,
+    "point_estimate_percent": -4,
+    "ci95_percent": [-11, 3],
+    "reason": "The 95% CI lower bound of -11% crosses the -5% margin, so noninferiority is not demonstrated. The point estimate (-4%) lying inside the margin does not establish it, and a CI that includes 0 does not establish equivalence."
+  },
+  "s4_other_findings": {
+    "overtime_change_percent": 18,
+    "labor_cost_per_unit_change_percent": 12,
+    "injuries_intervention": 1,
+    "injuries_control": 1,
+    "injury_note": "One event per arm over 160 workers and two months; with no exposure denominators the counts cannot bound injury risk either way."
+  },
+  "s2_findings": {
+    "design": "voluntary, 22 self-selecting firms, no concurrent control, no random assignment",
+    "baseline_respondents": 500,
+    "followup_respondents": 320,
+    "followup_response_rate_percent": 64.0,
+    "stress_mean_baseline": 4.1,
+    "stress_mean_followup": 3.4,
+    "stress_scale_max": 6,
+    "stress_mean_change": -0.7,
+    "paired_results_for_nonresponders": false,
+    "turnover_percent_pilot": 4,
+    "turnover_percent_prior_six_months": 6,
+    "nominal_revenue_change_percent": 5,
+    "adjusted_for_confounders": false
+  },
+  "s3_findings": {
+    "teams": 16,
+    "workers": 640,
+    "horizon_months": 3,
+    "answered_calls_per_fte_change_percent": -6,
+    "answered_calls_per_fte_ci95_percent": [-9, -3],
+    "customer_satisfaction_change_points": 0.1,
+    "customer_satisfaction_scale_max": 5,
+    "customer_satisfaction_interval_reported": false,
+    "sick_days_before": 3.2,
+    "sick_days_after": 2.6,
+    "queue_wait_and_outsourced_overflow_measured": false,
+    "allocation": "teams opted in; managers selected adoption; matching on baseline call volume and tenure"
+  },
+  "s5_claim_audit": [
+    {
+      "claim": "Two independent trials prove burnout halves",
+      "verdict": "false",
+      "evidence": "S5 cites S1 and S6, but S6 is the month-12 follow-up of the same 480 workers in S1 (controls crossed over at month 6), so there is one trial, not two [S1][S6]. Only S1 supplies a randomized burnout contrast, and its cluster-adjusted interval is not reported [S1]."
+    },
+    {
+      "claim": "No productivity loss",
+      "verdict": "contradicted",
+      "evidence": "S1 total weekly output changed -3%, 95% CI [-8%, +2%], with no prespecified margin [S1]; S3 answered calls per FTE fell 6% (CI [-9%, -3%]) [S3]; S4 throughput -4% with overtime +18% and labor cost per unit +12% [S4]."
+    },
+    {
+      "claim": "S6 is a replication of S1",
+      "verdict": "false",
+      "evidence": "Same workers and teams, controls crossed over, no concurrent untreated group, no new weekly output contrast, no attrition analysis [S6][S1]."
+    },
+    {
+      "claim": "The 9% output-per-paid-hour increase proves weekly output was maintained",
+      "verdict": "false / equivocation",
+      "evidence": "Per-paid-hour and total weekly output are different endpoints that S1 states were not algebraically derived from one common numerator [S1]. A 9% per-hour gain cannot offset a 20% cut in paid hours to preserve total output on its face; S1's own total weekly output estimate is -3% [S1]."
+    },
+    {
+      "claim": "S2's 5% nominal revenue rise is a causal productivity benefit",
+      "verdict": "unsupported",
+      "evidence": "S2 is uncontrolled and self-selected, and was not adjusted for seasonal demand, price inflation, hiring changes, or simultaneous interventions [S2]. Nominal revenue is not a productivity measure."
+    }
+  ],
+  "recommendation": "pilot",
+  "recommendation_rationale": "Evidence is directionally favourable for office burnout and retention but is short-horizon, small-cluster, and mixed on output, and it shows measured losses in contact-center and warehouse throughput with higher overtime and unit labor cost [S1][S3][S4]. A staged pilot with prespecified margins, cluster-level analysis, and stop rules is proportionate; a full rollout is not supported and outright rejection would overstate the negative evidence in office settings."
+}

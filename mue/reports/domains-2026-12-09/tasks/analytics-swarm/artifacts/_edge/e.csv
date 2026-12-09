@@ -1,0 +1,2 @@
+event_id,occurred_at,order_id,kind,status,currency,amount_minor,channel
+a1,2026-11-02T01:00:00Z,o1,sale,settled,USD,100,web

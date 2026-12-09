@@ -1,0 +1,398 @@
+{
+  "windows_quoting": {
+    "cases": [
+      {
+        "command": "python -c \"print(42)\"",
+        "direct_cmd": {
+          "exit_code": 0,
+          "stdout": "42\n",
+          "stderr": ""
+        },
+        "mue_tool": {
+          "harness_exit_code": 0,
+          "result": {
+            "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"\",\"stderr\":\"\"}",
+            "is_error": false
+          },
+          "tool_execution": {
+            "exit_code": 0,
+            "success": true,
+            "stdout": "",
+            "stderr": ""
+          },
+          "stderr": ""
+        }
+      },
+      {
+        "command": "python -c \"import sys; print(42)\"",
+        "direct_cmd": {
+          "exit_code": 0,
+          "stdout": "42\n",
+          "stderr": ""
+        },
+        "mue_tool": {
+          "harness_exit_code": 1,
+          "result": {
+            "content": "{\"exit_code\":1,\"success\":false,\"stdout\":\"\",\"stderr\":\"  File \\\"<string>\\\", line 1\\r\\n    \\\"import\\r\\n    ^\\r\\nSyntaxError: unterminated string literal (detected at line 1)\\r\\n\"}",
+            "is_error": true
+          },
+          "tool_execution": {
+            "exit_code": 1,
+            "success": false,
+            "stdout": "",
+            "stderr": "  File \"<string>\", line 1\r\n    \"import\r\n    ^\r\nSyntaxError: unterminated string literal (detected at line 1)\r\n"
+          },
+          "stderr": ""
+        }
+      }
+    ],
+    "scope": "Diagnostic after scored runs; not a model call and not part of their CPU/RAM metrics"
+  },
+  "recorded_compaction_responses": [
+    {
+      "task": "finance-standalone",
+      "owner": "root",
+      "effect": "effect-22",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 4764,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 7897,
+        "output_tokens": 1425,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "finance-swarm",
+      "owner": "root",
+      "effect": "effect-103",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 6669,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 11239,
+        "output_tokens": 1978,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "finance-swarm",
+      "owner": "root",
+      "effect": "effect-121",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 7690,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 9125,
+        "output_tokens": 2284,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "logistics-swarm",
+      "owner": "agent-1",
+      "effect": "effect-112",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 3699,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 14886,
+        "output_tokens": 1018,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "research-standalone",
+      "owner": "root",
+      "effect": "effect-45",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 6419,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 9625,
+        "output_tokens": 1709,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "research-swarm",
+      "owner": "root",
+      "effect": "effect-134",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 6690,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 11212,
+        "output_tokens": 1786,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "software-standalone",
+      "owner": "root",
+      "effect": "effect-20",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 3726,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 10182,
+        "output_tokens": 977,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "software-standalone",
+      "owner": "root",
+      "effect": "effect-47",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 4286,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 8359,
+        "output_tokens": 1175,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "software-swarm",
+      "owner": "root",
+      "effect": "effect-49",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 4622,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 10107,
+        "output_tokens": 1294,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "software-swarm",
+      "owner": "agent-1",
+      "effect": "effect-68",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 8404,
+      "exceeded_byte_limit": true,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 12119,
+        "output_tokens": 2495,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "task": "software-swarm",
+      "owner": "root",
+      "effect": "effect-93",
+      "summary_byte_limit": 8192,
+      "response_text_bytes": 5745,
+      "exceeded_byte_limit": false,
+      "requested_output_tokens": 8192,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 7623,
+        "output_tokens": 1603,
+        "reasoning_tokens": 0
+      }
+    }
+  ],
+  "memo_fact_checks": {
+    "scope": "Reviewer calculations after scored runs; scored artifacts remain untouched.",
+    "analytics": {
+      "channels_by_descending_net_revenue": [
+        "store",
+        "web",
+        "partner"
+      ],
+      "day_two_to_three_net_decline_percent": 52.864088521292054,
+      "day_two_to_three_gross_decline_percent": 19.216829498896942,
+      "store_refund_percent_of_gross": 6.50299794171166
+    },
+    "finance": {
+      "base_feb_same_month_receipts_cents": 3300000,
+      "base_feb_prior_month_remainder_cents": 2000000,
+      "stress_june_debt_minus_cash_cents": 780000,
+      "counterfactuals": {
+        "defer_half_feb_capex_beyond_horizon": {
+          "assumption": "Only the named input changes; all other forecast rules and amounts remain fixed.",
+          "february_draw_cents": 680000,
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 0,
+          "peak_debt_cents": 1206800
+        },
+        "increase_credit_to_3500000": {
+          "assumption": "Only the named input changes; all other forecast rules and amounts remain fixed.",
+          "february_draw_cents": 3080000,
+          "first_reserve_breach": "2027-03",
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 130800,
+          "peak_debt_cents": 3500000
+        },
+        "increase_credit_to_3620000": {
+          "assumption": "Only the named input changes; all other forecast rules and amounts remain fixed.",
+          "february_draw_cents": 3080000,
+          "first_reserve_breach": "2027-03",
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 10800,
+          "peak_debt_cents": 3620000
+        },
+        "increase_credit_to_3630800": {
+          "assumption": "Only the named input changes; all other forecast rules and amounts remain fixed.",
+          "february_draw_cents": 3080000,
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 0,
+          "peak_debt_cents": 3630800
+        }
+      }
+    },
+    "logistics": {
+      "alternative_V1_A_B_C": {
+        "vehicle": "V1",
+        "load": 9,
+        "drive_minutes": 47,
+        "return_minute": 66,
+        "stops": [
+          {
+            "customer": "A",
+            "arrival": 10,
+            "start": 10,
+            "departure": 16
+          },
+          {
+            "customer": "B",
+            "arrival": 24,
+            "start": 24,
+            "departure": 29
+          },
+          {
+            "customer": "C",
+            "arrival": 39,
+            "start": 39,
+            "departure": 47
+          }
+        ]
+      },
+      "alternative_V2_F_D_E": {
+        "vehicle": "V2",
+        "load": 7,
+        "drive_minutes": 61,
+        "return_minute": 89,
+        "stops": [
+          {
+            "customer": "F",
+            "arrival": 26,
+            "start": 26,
+            "departure": 31
+          },
+          {
+            "customer": "D",
+            "arrival": 43,
+            "start": 43,
+            "departure": 49
+          },
+          {
+            "customer": "E",
+            "arrival": 58,
+            "start": 58,
+            "departure": 65
+          }
+        ]
+      },
+      "feasible_alternative_assignment_V1_C_E_D": {
+        "vehicle": "V1",
+        "load": 9,
+        "drive_minutes": 58,
+        "return_minute": 84,
+        "stops": [
+          {
+            "customer": "C",
+            "arrival": 20,
+            "start": 20,
+            "departure": 28
+          },
+          {
+            "customer": "E",
+            "arrival": 40,
+            "start": 45,
+            "departure": 52
+          },
+          {
+            "customer": "D",
+            "arrival": 60,
+            "start": 60,
+            "departure": 66
+          }
+        ]
+      },
+      "feasible_alternative_assignment_V2_A_B_F": {
+        "vehicle": "V2",
+        "load": 7,
+        "drive_minutes": 48,
+        "return_minute": 74,
+        "stops": [
+          {
+            "customer": "A",
+            "arrival": 20,
+            "start": 20,
+            "departure": 26
+          },
+          {
+            "customer": "B",
+            "arrival": 34,
+            "start": 34,
+            "departure": 39
+          },
+          {
+            "customer": "F",
+            "arrival": 54,
+            "start": 54,
+            "departure": 59
+          }
+        ]
+      }
+    }
+  }
+}

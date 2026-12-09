@@ -1,0 +1,42 @@
+{
+  "wall_seconds": 113.1274018999975,
+  "exit_code": 0,
+  "observer_timeout": false,
+  "sample_count": 1032,
+  "target_interval_ms": 100.0,
+  "median_actual_interval_ms": 109.69009999826085,
+  "max_actual_interval_ms": 112.56719999073539,
+  "first_sample_seconds": 0.00858209999569226,
+  "last_sample_seconds": 113.07623690000037,
+  "logical_cpus": 20,
+  "os_accounted_processes": 43,
+  "sampled_distinct_processes": 27,
+  "exited_during_memory_observation": 0,
+  "max_sampled_active_processes": 4,
+  "active_processes_at_root_exit": 0,
+  "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+  "harness": {
+    "cpu_seconds": 0.796875,
+    "avg_cpu_percent_one_core": 0.7044049333904288,
+    "avg_cpu_percent_host": 0.035220246669521435,
+    "peak_interval_cpu_percent_one_core": 70.98130000834524,
+    "peak_interval_cpu_percent_host": 3.5490650004172624,
+    "ram_avg_mib": 15.12584930723058,
+    "ram_min_mib": 1.98828125,
+    "ram_max_mib": 16.2578125,
+    "private_commit_avg_mib": 3.7867020465631307,
+    "os_peak_working_set_mib": 17.16015625
+  },
+  "workload": {
+    "cpu_seconds": 2.578125,
+    "avg_cpu_percent_one_core": 2.2789571374396225,
+    "avg_cpu_percent_host": 0.11394785687198113,
+    "peak_interval_cpu_percent_one_core": 101.06727036659883,
+    "peak_interval_cpu_percent_host": 5.053363518329942,
+    "ram_avg_mib": 15.641013596339873,
+    "ram_min_mib": 1.98828125,
+    "ram_max_mib": 51.69921875,
+    "private_commit_avg_mib": 4.138343445657931,
+    "os_peak_private_commit_mib": 29.1328125
+  }
+}

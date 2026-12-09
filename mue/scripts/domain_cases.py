@@ -373,7 +373,22 @@ print(json.dumps(answers))
             }
             actual = read_json(workspace / "evidence.json")
             for key, value in expected.items():
-                compare(f"evidence:{key}", actual.get(key), value)
+                observed = actual.get(key)
+                if key == "duplicate_or_followup_sources":
+                    # S6 must be recognized as the overlapping follow-up. S5
+                    # may be classified here as derivative coverage, or solely
+                    # in the prose as a newsletter, rather than a cohort study.
+                    valid = (isinstance(observed, list) and all(isinstance(item, str) for item in observed)
+                             and len(observed) == len(set(observed))
+                             and "S6" in observed and set(observed) <= {"S5", "S6"})
+                    check(f"evidence:{key}", valid, {
+                        "required": ["S6"], "optional_secondary_source": "S5", "order_required": False,
+                    })
+                elif key == "independent_primary_studies":
+                    ordered = sorted(observed) if isinstance(observed, list) and all(isinstance(item, str) for item in observed) else observed
+                    compare(f"evidence:{key}", ordered, value)
+                else:
+                    compare(f"evidence:{key}", observed, value)
             check("recommendation-category", actual.get("recommendation") in ("pilot", "rollout", "reject"))
             text = (workspace / "REPORT.md").read_text(encoding="utf-8-sig")
             words = len(text.split())

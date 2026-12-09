@@ -1,0 +1,11 @@
+{
+  "run_id": "run-18ef98942ebe8d14-37e0",
+  "status": "failed",
+  "text": "",
+  "agents": 3,
+  "tasks": 3,
+  "model_requests": 51,
+  "charged_tokens": 497108,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null
+}

@@ -1,0 +1,71 @@
+{
+  "s1": {
+    "intervention_risk": 0.1,
+    "control_risk": 0.2,
+    "absolute_risk_reduction_pp": 10.0,
+    "risk_ratio": 0.5,
+    "relative_risk_reduction_percent": 50.0,
+    "intervention_high_burnout_count": 24,
+    "control_high_burnout_count": 48,
+    "workers_per_arm": 240,
+    "endpoint": "high burnout at month six",
+    "arithmetic_note": "Unadjusted descriptive proportions from 240 cluster-randomized workers per arm; cluster randomization means a naive individual-level significance test is not the study's valid inference."
+  },
+  "independent_primary_studies": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "duplicate_or_followup_sources": [
+    "S6"
+  ],
+  "can_pool_productivity": false,
+  "warehouse_noninferiority_established": false,
+  "recommendation": "pilot",
+  "s1_cluster_adjusted_ci_reported": false,
+  "s1_total_output_prespecified_margin": false,
+  "s1_output_per_paid_hour_percent": 9,
+  "s1_total_weekly_output_percent": -3,
+  "s1_total_weekly_output_ci_percent": [
+    -8,
+    2
+  ],
+  "s1_total_output_noninferior_to_zero": false,
+  "s1_error_rates_per_100_tasks": {
+    "intervention": 1.8,
+    "control": 1.7
+  },
+  "s3_answered_calls_per_fte_percent": -6,
+  "s3_answered_calls_per_fte_ci_percent": [
+    -9,
+    -3
+  ],
+  "s3_has_concurrent_control": true,
+  "s3_adoption_selected_by_managers": true,
+  "s4_prespecified_margin_percent": -5,
+  "s4_effect_percent": -4,
+  "s4_ci_percent": [
+    -11,
+    3
+  ],
+  "s4_ci_lower_bound_within_margin": false,
+  "s4_overtime_change_percent": 18,
+  "s4_labor_cost_per_unit_change_percent": 12,
+  "s4_injury_events": {
+    "intervention": 1,
+    "control": 1
+  },
+  "s4_injury_risk_established": false,
+  "s2_followup_respondents": 320,
+  "s2_baseline_respondents": 500,
+  "s2_followup_response_rate": 0.64,
+  "s2_has_concurrent_control": false,
+  "s2_has_random_assignment": false,
+  "s6_is_independent_replication": false,
+  "s6_survey_respondents": 430,
+  "s6_month12_high_burnout_percent": 12,
+  "newsletter_two_independent_trials": false,
+  "newsletter_no_productivity_loss": false,
+  "verdict": "Pilot: no single source supports firm-wide adoption, and the one operational randomized trial (S4) fails to exclude a breach of its own margin while showing higher overtime and labour cost."
+}

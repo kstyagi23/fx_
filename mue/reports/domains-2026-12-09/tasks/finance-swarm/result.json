@@ -1,0 +1,11 @@
+{
+  "run_id": "run-18ef9907a7a1d088-6b10",
+  "status": "failed",
+  "text": "model_budget: run model budget or concurrency exhausted",
+  "agents": 6,
+  "tasks": 6,
+  "model_requests": 64,
+  "charged_tokens": 548753,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null
+}

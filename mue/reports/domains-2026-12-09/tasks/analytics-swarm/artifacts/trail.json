@@ -1,0 +1,67 @@
+{
+  "trail": {
+    "duplicates": [
+      {
+        "event_id": "e02",
+        "line": 29
+      },
+      {
+        "event_id": "e07",
+        "line": 30
+      },
+      {
+        "event_id": "e18",
+        "line": 31
+      },
+      {
+        "event_id": "e04",
+        "line": 32
+      }
+    ],
+    "non_settled": [
+      {
+        "event_id": "e04",
+        "line": 5,
+        "status": "pending"
+      },
+      {
+        "event_id": "e12",
+        "line": 13,
+        "status": "cancelled"
+      },
+      {
+        "event_id": "e22",
+        "line": 23,
+        "status": "pending"
+      }
+    ],
+    "out_of_period": [
+      {
+        "event_id": "e20",
+        "line": 21,
+        "occurred_at": "2026-11-03T23:30:00-02:00",
+        "utc_date": "2026-11-04"
+      },
+      {
+        "event_id": "e21",
+        "line": 22,
+        "occurred_at": "2026-11-01T00:30:00+02:00",
+        "utc_date": "2026-10-31"
+      }
+    ],
+    "unsupported_currency": [
+      {
+        "event_id": "e13",
+        "line": 14,
+        "utc_date": "2026-11-02",
+        "currency": "JPY"
+      },
+      {
+        "event_id": "e27",
+        "line": 28,
+        "utc_date": "2026-11-01",
+        "currency": "CAD"
+      }
+    ]
+  }
+}

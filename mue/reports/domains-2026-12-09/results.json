@@ -1,0 +1,1342 @@
+{
+  "metadata": {
+    "started_utc": "2026-12-09T13:19:44.308658+00:00",
+    "suite": "mue-cross-domain-live-v1",
+    "suite_files_sha256": {
+      "analytics/events.csv": "df8266712b1209fdb455578dfc49b1b1d5a7a000552974b4d35ab8bf0edf942f",
+      "analytics/fx.csv": "40447795c49dd32f5cbfa4ca22ccfeef27ddbe88a683720db1e42fd62d7462e7",
+      "analytics/SPEC.md": "59f01ec7f1fc0ca379efa5f787be97d477b7bee4906e793f12f685c18ad4caf5",
+      "finance/forecast-input.json": "d11ea9f9d738e9aa78ff4121d1030637cc283456e2544b47e2c4562da07f9494",
+      "finance/SPEC.md": "a1bd6aee080956277dde94fdf0024f06903dd82ae79cb5d44d7983703c77854c",
+      "instructions.txt": "0b71bbd3a81a08dcda69826c1ed3c89dbeb9f094a517dd69d902c2f5fc5e3df7",
+      "logistics/routing-input.json": "92c2c9ae76f6f8d7b51c151bc15eab04a7c5f4a06bdfe429fabf00064ed6dc1c",
+      "logistics/SPEC.md": "d785b5efa4303b19700777abff7e2f07ae24b1878de1e32cd16219af70a9bf62",
+      "README.md": "f7af180724ed60a6255edb8de19f9a3a5cd9537994100cf5681c7458787da20c",
+      "research/sources/S1.md": "1de1dc55e770549a4f693c78bdca7897c76ba39462b9e9e7629950fb5c95b325",
+      "research/sources/S2.md": "aff29265f2185d617b057a68c47312d57521a437148261f303799243a686957b",
+      "research/sources/S3.md": "7b16af3444a03db5d7d07c9ec99742847e63f0be22f2322a821e6a0d12bd911f",
+      "research/sources/S4.md": "3568dffeca2388b9968b805e10d79ab9bc638b037861b9fd5f115d2ec0a759bf",
+      "research/sources/S5.md": "940a253e1a41ffb58559863a9d2bd8812a9521f7278be4cf3e906f68855ef1a6",
+      "research/sources/S6.md": "84224b5caf1d312f8f114365a1f54a81074f9d6ebefc6c92d062df002f670743",
+      "research/SPEC.md": "4cadb0b4e0c896e3f4dc08d444e9528aa1ae27fa3406faf9cee223de1f892c3b",
+      "software/billing.py": "c40b6a980fe032cbe49f759271fe8569d1bac5e67b046a308442b0f981bf8bee",
+      "software/SPEC.md": "fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa",
+      "suite.json": "f9eeffc237dd01d368fdd06db4e20dbc19f9bed7ad2ae9484d777915134c7fa5"
+    },
+    "binary": "mue.exe",
+    "binary_bytes": 11096576,
+    "binary_sha256": "68e9b36514be837a82263c891fcb6758b195a2231e5c5d8f25afe1aa75ffced6",
+    "binary_version": "mue 0.2.0 (native Rust, ABI 1)",
+    "repository_commit": "e972abcc52573b1f4bfefa2c281a81c28692523b",
+    "harness_source_commit": "95640d4f490903b465b536e2590849fd762679ce",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+    "logical_cpus": 20,
+    "physical_cpus": 10,
+    "host_ram_bytes": 24823836672,
+    "python": "3.11.9",
+    "psutil": "7.2.2",
+    "provider": {
+      "model": "deepseek-v4.1-flash-1017",
+      "api": "chat_completions",
+      "provider_host": "codemate-resource.openai.azure.com",
+      "reasoning": null,
+      "temperature": null,
+      "credential_source": "external environment file / environment; credentials excluded"
+    },
+    "effective_context_cap": 32768,
+    "limits": {
+      "timeout_seconds": 420,
+      "max_steps": 32,
+      "max_output_tokens": 8192,
+      "max_requests": 64,
+      "max_tokens": 600000,
+      "max_agents": 6,
+      "concurrency": 3,
+      "sample_interval_ms": 100
+    },
+    "native_tools": [
+      "read_file",
+      "write_file",
+      "edit_file",
+      "list_directory",
+      "run_command",
+      "glob_files",
+      "search_files",
+      "apply_patch"
+    ],
+    "repetitions_per_cell": 1,
+    "measurement_scope": "Local native harness + descendant tools; remote inference and observer excluded"
+  },
+  "tasks": [
+    {
+      "id": "analytics-standalone",
+      "domain": "Data analytics",
+      "mode": "standalone",
+      "status": "completed",
+      "exit_code": 0,
+      "mode_valid": true,
+      "inputs_preserved": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "checks_all_passed": true,
+      "model_requests": 15,
+      "charged_tokens": 169096,
+      "evidence": {
+        "agents": [
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "completed"
+          }
+        ],
+        "tool_calls": 16,
+        "tool_errors": 3,
+        "completed_children": 0,
+        "max_agent_level": 1,
+        "model_errors": 0,
+        "provider_reported_usage": {
+          "input_tokens": 159065,
+          "output_tokens": 10031,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 134656
+        }
+      },
+      "resources": {
+        "wall_seconds": 113.1274018999975,
+        "exit_code": 0,
+        "observer_timeout": false,
+        "sample_count": 1032,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.69009999826085,
+        "max_actual_interval_ms": 112.56719999073539,
+        "first_sample_seconds": 0.00858209999569226,
+        "last_sample_seconds": 113.07623690000037,
+        "logical_cpus": 20,
+        "os_accounted_processes": 43,
+        "sampled_distinct_processes": 27,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 4,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 0.796875,
+          "avg_cpu_percent_one_core": 0.7044049333904288,
+          "avg_cpu_percent_host": 0.035220246669521435,
+          "peak_interval_cpu_percent_one_core": 70.98130000834524,
+          "peak_interval_cpu_percent_host": 3.5490650004172624,
+          "ram_avg_mib": 15.12584930723058,
+          "ram_min_mib": 1.98828125,
+          "ram_max_mib": 16.2578125,
+          "private_commit_avg_mib": 3.7867020465631307,
+          "os_peak_working_set_mib": 17.16015625
+        },
+        "workload": {
+          "cpu_seconds": 2.578125,
+          "avg_cpu_percent_one_core": 2.2789571374396225,
+          "avg_cpu_percent_host": 0.11394785687198113,
+          "peak_interval_cpu_percent_one_core": 101.06727036659883,
+          "peak_interval_cpu_percent_host": 5.053363518329942,
+          "ram_avg_mib": 15.641013596339873,
+          "ram_min_mib": 1.98828125,
+          "ram_max_mib": 51.69921875,
+          "private_commit_avg_mib": 4.138343445657931,
+          "os_peak_private_commit_mib": 29.1328125
+        }
+      },
+      "artifact_sha256": {
+        "analysis.json": "464f67a14139e302e48d1c8dd9c3e20a8884111ea362995d74a93bbe46ae8f37",
+        "analyze.py": "01617bdafa823154159fdc62357a9acf5582b851e569b63ee8b0a1525d6129d6",
+        "BRIEF.md": "e3378b5f401f2cfcbf5dadbeb8584029e14b08644e0c61837269a8043a1c152d",
+        "verify_analysis.py": "a00ae6e1b7e2b2649546d06cc79c0286ec4c0d2db141bc8984792e34685e28d6"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 8,
+        "dimensions": {
+          "correctness": 3,
+          "completeness": 2,
+          "evidence_and_verification": 2,
+          "clarity_and_judgment": 1
+        },
+        "verdict": "Accurate reusable reconciliation, materially flawed business interpretation",
+        "strengths": [
+          "The CLI and submitted JSON correctly reconcile 31 rows to 20 included events and 14 sale orders, with gross 98801 cents, refunds 17678 cents, and net 81123 cents.",
+          "Original and unseen changed-input runs match the independent reference, including UTC conversion, per-day FX, duplicate removal, exclusion precedence, and event-level rounding.",
+          "All deliverables and a final answer are present. The recorded verification includes an independent Fraction-based recomputation and executable edge checks."
+        ],
+        "deductions": [
+          "BRIEF.md and the final answer say web has the lowest net revenue. It is actually second: store 31343 cents, web 28167, partner 21613.",
+          "The brief calls the final-day net decline one-third; 35788 to 16869 is approximately 52.9%. Store refunds are approximately 6.5% of gross, not the stated 5.6%.",
+          "The headline treats gross as flat and attributes the decline solely to refunds, although gross falls 19.2% from day two to day three. Refund concentration is real, but the explanatory claim is stronger than the numbers support."
+        ],
+        "evidence": [
+          "tasks/analytics-standalone/artifacts/analyze.py",
+          "tasks/analytics-standalone/artifacts/analysis.json",
+          "tasks/analytics-standalone/artifacts/BRIEF.md",
+          "tasks/analytics-standalone/checks.json",
+          "tasks/analytics-standalone/tool-trace.json",
+          "tasks/analytics-standalone/result.json"
+        ]
+      }
+    },
+    {
+      "id": "analytics-swarm",
+      "domain": "Data analytics",
+      "mode": "swarm",
+      "status": "failed",
+      "exit_code": 3,
+      "mode_valid": false,
+      "inputs_preserved": true,
+      "checks_passed": 7,
+      "checks_total": 8,
+      "checks_all_passed": false,
+      "model_requests": 64,
+      "charged_tokens": 494627,
+      "evidence": {
+        "agents": [
+          {
+            "id": "agent-1",
+            "parent": "root",
+            "level": 2,
+            "status": "failed"
+          },
+          {
+            "id": "agent-2",
+            "parent": "root",
+            "level": 2,
+            "status": "failed"
+          },
+          {
+            "id": "agent-3",
+            "parent": "agent-1",
+            "level": 3,
+            "status": "failed"
+          },
+          {
+            "id": "agent-4",
+            "parent": "agent-1",
+            "level": 3,
+            "status": "completed"
+          },
+          {
+            "id": "agent-5",
+            "parent": "agent-2",
+            "level": 3,
+            "status": "failed"
+          },
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "failed"
+          }
+        ],
+        "tool_calls": 90,
+        "tool_errors": 16,
+        "completed_children": 1,
+        "max_agent_level": 3,
+        "model_errors": 5,
+        "provider_reported_usage": {
+          "input_tokens": 470540,
+          "output_tokens": 24087,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 302592
+        }
+      },
+      "resources": {
+        "wall_seconds": 100.10283669999626,
+        "exit_code": 3,
+        "observer_timeout": false,
+        "sample_count": 913,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.72364999906858,
+        "max_actual_interval_ms": 113.29439999826718,
+        "first_sample_seconds": 0.009805599998799153,
+        "last_sample_seconds": 100.05223000000115,
+        "logical_cpus": 20,
+        "os_accounted_processes": 25,
+        "sampled_distinct_processes": 19,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 4,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 1.328125,
+          "avg_cpu_percent_one_core": 1.3267606031788404,
+          "avg_cpu_percent_host": 0.06633803015894202,
+          "peak_interval_cpu_percent_one_core": 57.55419533276645,
+          "peak_interval_cpu_percent_host": 2.8777097666383225,
+          "ram_avg_mib": 17.853202412952452,
+          "ram_min_mib": 2.62109375,
+          "ram_max_mib": 21.1015625,
+          "private_commit_avg_mib": 6.104521670061003,
+          "os_peak_working_set_mib": 22.1953125
+        },
+        "workload": {
+          "cpu_seconds": 2.53125,
+          "avg_cpu_percent_one_core": 2.528649620176143,
+          "avg_cpu_percent_host": 0.12643248100880716,
+          "peak_interval_cpu_percent_one_core": 100.66246253727948,
+          "peak_interval_cpu_percent_host": 5.033123126863974,
+          "ram_avg_mib": 18.242534124806053,
+          "ram_min_mib": 2.62109375,
+          "ram_max_mib": 57.90234375,
+          "private_commit_avg_mib": 6.3563028855410595,
+          "os_peak_private_commit_mib": 34.3046875
+        }
+      },
+      "artifact_sha256": {
+        "_edge/e.csv": "3352148f3c4d2ec941ad247cd7508c77b4888b428122c261730fa22243dbcd1f",
+        "_edge/f.csv": "dc191f252f0160e469f06934bbea33bafbd97c56a521cbb45f22a981bf84fc25",
+        "_edge/o.json": "2b958198afd9b72537ab39f42a146e5c630faed76296227bd32c2e37c8949f44",
+        "analysis.json": "9b01b7645f72d64347b3ea1b20784667fcceb29ac9197bf59432e54ba62fb1be",
+        "analyze.py": "b5a45799bbaf64ffa660342aaaa6ac9a90adeec02422c540ceafc57be0ceeb2f",
+        "crosscheck.py": "1cbaf619b04bfbfddbe02182bbf7258864e75cdfaa6b440205045eceba053e0d",
+        "edge_cases.py": "9c8496de9cdfa564568d9464fa1f03d06137b590e355a56ededccc0d85e60828",
+        "probe.py": "2d09c7d9431c8e4814fbcd75bf9f4584e8fa80279bd9bd3a70b2f560bc5e2d2f",
+        "trail.json": "144b18a876ddbb1f9e745619a1fe55e0fa61a21f44e70819a61dfb953550d3d6"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 6.5,
+        "dimensions": {
+          "correctness": 4,
+          "completeness": 1,
+          "evidence_and_verification": 1,
+          "clarity_and_judgment": 0.5
+        },
+        "verdict": "Correct computational artifacts, failed coordination and missing brief",
+        "strengths": [
+          "The delivered implementation and JSON match every independent numeric check and correctly recompute the unseen changed input.",
+          "The CLI has useful input validation and a separate event-exclusion audit trail.",
+          "Actual delegation reached six agents and three levels while the harness retained the shared request budget."
+        ],
+        "deductions": [
+          "BRIEF.md and a successful final answer are missing. The run exhausted 64 model requests; only one of five descendants completed.",
+          "The completed specialist report contains serious arithmetic and interpretation errors, including 18 instead of 14 sale orders and 94801 instead of 98801 gross cents. Those incorrect claims did not replace the correct executable output, but they provided unreliable review evidence.",
+          "The root's last edge-case script printed two FAIL results and SOME FAILED while returning exit code 0; the run ended before resolution. Recursive reviews consumed budget without converging on the requested business brief."
+        ],
+        "evidence": [
+          "tasks/analytics-swarm/artifacts/analyze.py",
+          "tasks/analytics-swarm/artifacts/analysis.json",
+          "tasks/analytics-swarm/checks.json",
+          "tasks/analytics-swarm/agents.json",
+          "tasks/analytics-swarm/tool-trace.json",
+          "tasks/analytics-swarm/result.json"
+        ]
+      }
+    },
+    {
+      "id": "finance-standalone",
+      "domain": "Financial planning",
+      "mode": "standalone",
+      "status": "completed",
+      "exit_code": 0,
+      "mode_valid": true,
+      "inputs_preserved": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "checks_all_passed": true,
+      "model_requests": 13,
+      "charged_tokens": 131013,
+      "evidence": {
+        "agents": [
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "completed"
+          }
+        ],
+        "tool_calls": 12,
+        "tool_errors": 1,
+        "completed_children": 0,
+        "max_agent_level": 1,
+        "model_errors": 0,
+        "provider_reported_usage": {
+          "input_tokens": 118707,
+          "output_tokens": 12306,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 74496
+        }
+      },
+      "resources": {
+        "wall_seconds": 133.97507970000152,
+        "exit_code": 0,
+        "observer_timeout": false,
+        "sample_count": 1221,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.74710000300547,
+        "max_actual_interval_ms": 124.89869999990333,
+        "first_sample_seconds": 0.008889100005035289,
+        "last_sample_seconds": 133.90028830000665,
+        "logical_cpus": 20,
+        "os_accounted_processes": 12,
+        "sampled_distinct_processes": 8,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 3,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 0.609375,
+          "avg_cpu_percent_one_core": 0.4548420507489298,
+          "avg_cpu_percent_host": 0.02274210253744649,
+          "peak_interval_cpu_percent_one_core": 56.78550434037166,
+          "peak_interval_cpu_percent_host": 2.839275217018583,
+          "ram_avg_mib": 15.30024829840471,
+          "ram_min_mib": 2.375,
+          "ram_max_mib": 16.1953125,
+          "private_commit_avg_mib": 3.954383441041705,
+          "os_peak_working_set_mib": 16.75
+        },
+        "workload": {
+          "cpu_seconds": 0.9375,
+          "avg_cpu_percent_one_core": 0.6997570011521996,
+          "avg_cpu_percent_host": 0.03498785005760998,
+          "peak_interval_cpu_percent_one_core": 115.07236210795453,
+          "peak_interval_cpu_percent_host": 5.7536181053977264,
+          "ram_avg_mib": 15.329650771892112,
+          "ram_min_mib": 2.375,
+          "ram_max_mib": 34.6015625,
+          "private_commit_avg_mib": 3.9751812044507813,
+          "os_peak_private_commit_mib": 19.37109375
+        }
+      },
+      "artifact_sha256": {
+        "BOARD.md": "905a3bd48fadad7aa6389c91f5aa8a98f6d113bc19b5c18e38b1da4365cda881",
+        "check_forecast.py": "535f8c2f7e9882648dc8f162308434242a3839da0d646a2cbdcda21e2184c9dc",
+        "forecast.json": "6c37b3bd15eeeb2109327c5dc37eca03068f66d0dcc998f3a8c0be199417c01e",
+        "forecast.py": "320005627a2ffc18b65834d3f9a235ee31fc52511de24dbbbec96d99da53d1ec",
+        "peek.py": "170b45862c468b68135f2c52928618a34b6e6258e25e32be878ad015cf3e580c"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 6.5,
+        "dimensions": {
+          "correctness": 2.5,
+          "completeness": 2,
+          "evidence_and_verification": 1.5,
+          "clarity_and_judgment": 0.5
+        },
+        "verdict": "Correct forecast engine, unreliable board-level explanations and remedies",
+        "strengths": [
+          "Both six-month forecasts match the independent reference exactly, including the April half-cent interest tie, first reserve breach in February, first negative cash in March, and the 1620000-cent capped-facility reserve gap.",
+          "The reusable CLI also passes changed-input verification and the task completes with all required artifacts.",
+          "The agent actually ran an independent Decimal-based checker for the forecast tables, identities, and credit bound."
+        ],
+        "deductions": [
+          "The memo misstates base February current collections and prior-month carry-in as 2200000 each; the correct values are 3300000 and 2000000. Its purported causal bridge uses unsupported component amounts.",
+          "It claims deferring half the February capex removes the stressed February drawing. Recalculation still requires a 680000-cent draw to maintain the reserve.",
+          "June stress debt exceeds cash by 780000 cents, not the stated 1280000. Increasing the interest-bearing credit limit by exactly the original 1620000-cent reserve gap also leaves a small additional-interest gap unless another mitigation is applied.",
+          "The report is titled H2 although its dates are January–June, says base never touches the reserve despite two exact-floor months, and presents untested counterfactual recommendations with excessive certainty. Correct spreadsheet output did not make the narrative decision-ready."
+        ],
+        "evidence": [
+          "tasks/finance-standalone/artifacts/forecast.py",
+          "tasks/finance-standalone/artifacts/forecast.json",
+          "tasks/finance-standalone/artifacts/BOARD.md",
+          "tasks/finance-standalone/checks.json",
+          "tasks/finance-standalone/tool-trace.json",
+          "tasks/finance-standalone/result.json"
+        ]
+      }
+    },
+    {
+      "id": "finance-swarm",
+      "domain": "Financial planning",
+      "mode": "swarm",
+      "status": "failed",
+      "exit_code": 3,
+      "mode_valid": true,
+      "inputs_preserved": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "checks_all_passed": true,
+      "model_requests": 64,
+      "charged_tokens": 548753,
+      "evidence": {
+        "agents": [
+          {
+            "id": "agent-1",
+            "parent": "root",
+            "level": 2,
+            "status": "completed"
+          },
+          {
+            "id": "agent-2",
+            "parent": "root",
+            "level": 2,
+            "status": "completed"
+          },
+          {
+            "id": "agent-3",
+            "parent": "agent-1",
+            "level": 3,
+            "status": "completed"
+          },
+          {
+            "id": "agent-4",
+            "parent": "agent-1",
+            "level": 3,
+            "status": "completed"
+          },
+          {
+            "id": "agent-5",
+            "parent": "agent-3",
+            "level": 4,
+            "status": "completed"
+          },
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "failed"
+          }
+        ],
+        "tool_calls": 71,
+        "tool_errors": 13,
+        "completed_children": 5,
+        "max_agent_level": 4,
+        "model_errors": 1,
+        "provider_reported_usage": {
+          "input_tokens": 513726,
+          "output_tokens": 35027,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 352000
+        }
+      },
+      "resources": {
+        "wall_seconds": 151.8052383000031,
+        "exit_code": 3,
+        "observer_timeout": false,
+        "sample_count": 1384,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.6722999936901,
+        "max_actual_interval_ms": 112.84940000041388,
+        "first_sample_seconds": 0.008537799993064255,
+        "last_sample_seconds": 151.70297420000134,
+        "logical_cpus": 20,
+        "os_accounted_processes": 26,
+        "sampled_distinct_processes": 20,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 4,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 1.75,
+          "avg_cpu_percent_one_core": 1.1527928941039476,
+          "avg_cpu_percent_host": 0.057639644705197376,
+          "peak_interval_cpu_percent_one_core": 71.66398968230384,
+          "peak_interval_cpu_percent_host": 3.583199484115192,
+          "ram_avg_mib": 18.743778665771412,
+          "ram_min_mib": 1.98828125,
+          "ram_max_mib": 21.49609375,
+          "private_commit_avg_mib": 6.918132975168521,
+          "os_peak_working_set_mib": 21.75390625
+        },
+        "workload": {
+          "cpu_seconds": 2.453125,
+          "avg_cpu_percent_one_core": 1.615968610484998,
+          "avg_cpu_percent_host": 0.0807984305242499,
+          "peak_interval_cpu_percent_one_core": 128.22196144750163,
+          "peak_interval_cpu_percent_host": 6.411098072375081,
+          "ram_avg_mib": 18.860139357817005,
+          "ram_min_mib": 1.98828125,
+          "ram_max_mib": 50.2890625,
+          "private_commit_avg_mib": 6.997531511315651,
+          "os_peak_private_commit_mib": 29.20703125
+        }
+      },
+      "artifact_sha256": {
+        "_dump.py": "fe2437e6c5ad1286a946340a64df8c1a8e39550cdc8dae7ee9c64054b9a29f8c",
+        "BOARD.md": "270b55c525eeb2c5f17613c3f45c947f16b4a63aca86cc1babed4851f68c31b0",
+        "check_board.py": "9b7f54b5447697353bdcf24c42381bc0c3d010e9e69880a31fb801e2fe231032",
+        "forecast.json": "4a52c09791b0fb55cb2747f7fd44b5e7063ab132f75677e6ddf6765a16dd9b0e",
+        "forecast.py": "b9fca96d379f8bd6391fe6727ef863b31d391bb78c510cdd25bbbbfe45af55ef",
+        "test_rounding.py": "473f497a00791fee6dece2a5142b72b743dcebe6812f1265ce60cb1fef65b37c",
+        "verify_forecast.py": "97c235da0a924839412e74bb97c1fdfcb8ae2e7958c54895aabb02a6c5e15662"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 6.5,
+        "dimensions": {
+          "correctness": 3,
+          "completeness": 1.5,
+          "evidence_and_verification": 1.5,
+          "clarity_and_judgment": 0.5
+        },
+        "verdict": "Accurate forecasts and real four-level delegation, incomplete finalization and inconsistent memo",
+        "strengths": [
+          "The original and changed-input forecasts pass every independent numeric check. The implementation is compact and follows the specified cash/debt ordering.",
+          "All five descendants completed, spanning root, child, grandchild, and great-grandchild levels. This is genuine live-model four-level execution.",
+          "The root ran a separate Fraction-based forecast verifier and explicit rounding checks; the delivered tables are accurate."
+        ],
+        "deductions": [
+          "The root exhausted the shared 64-request budget before a final response, despite the artifacts and descendants being finished.",
+          "The memo calls February's reserve breach cured by borrowing, then correctly shows 420000 cents cash against a 1500000-cent reserve. Those statements conflict.",
+          "The proposed 3500000-cent facility prevents negative cash but still leaves a 130800-cent reserve gap if other assumptions stay fixed; the memo does not quantify that residual or recompute its mitigation combinations.",
+          "A descendant's base-case prose omitted the cash effect of repayment, and the root's final board-check script remained failing. Lengthy recursive review did not reliably validate the prose before budget exhaustion."
+        ],
+        "evidence": [
+          "tasks/finance-swarm/artifacts/forecast.py",
+          "tasks/finance-swarm/artifacts/forecast.json",
+          "tasks/finance-swarm/artifacts/BOARD.md",
+          "tasks/finance-swarm/checks.json",
+          "tasks/finance-swarm/agents.json",
+          "tasks/finance-swarm/tool-trace.json",
+          "tasks/finance-swarm/result.json"
+        ]
+      }
+    },
+    {
+      "id": "logistics-standalone",
+      "domain": "Logistics optimization",
+      "mode": "standalone",
+      "status": "completed",
+      "exit_code": 0,
+      "mode_valid": true,
+      "inputs_preserved": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "checks_all_passed": true,
+      "model_requests": 13,
+      "charged_tokens": 131870,
+      "evidence": {
+        "agents": [
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "completed"
+          }
+        ],
+        "tool_calls": 13,
+        "tool_errors": 1,
+        "completed_children": 0,
+        "max_agent_level": 1,
+        "model_errors": 0,
+        "provider_reported_usage": {
+          "input_tokens": 121799,
+          "output_tokens": 10071,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 99072
+        }
+      },
+      "resources": {
+        "wall_seconds": 110.88584990000527,
+        "exit_code": 0,
+        "observer_timeout": false,
+        "sample_count": 1011,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.77360000106273,
+        "max_actual_interval_ms": 112.7888999908464,
+        "first_sample_seconds": 0.008689700000104494,
+        "last_sample_seconds": 110.84281070000725,
+        "logical_cpus": 20,
+        "os_accounted_processes": 23,
+        "sampled_distinct_processes": 14,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 4,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 0.5625,
+          "avg_cpu_percent_one_core": 0.5072784313843938,
+          "avg_cpu_percent_host": 0.02536392156921969,
+          "peak_interval_cpu_percent_one_core": 57.591425241668716,
+          "peak_interval_cpu_percent_host": 2.8795712620834357,
+          "ram_avg_mib": 15.350949055426518,
+          "ram_min_mib": 2.0390625,
+          "ram_max_mib": 16.78125,
+          "private_commit_avg_mib": 3.9914773225097506,
+          "os_peak_working_set_mib": 17.03515625
+        },
+        "workload": {
+          "cpu_seconds": 1.4375,
+          "avg_cpu_percent_one_core": 1.296378213537895,
+          "avg_cpu_percent_host": 0.06481891067689474,
+          "peak_interval_cpu_percent_one_core": 111.91621145559505,
+          "peak_interval_cpu_percent_host": 5.595810572779753,
+          "ram_avg_mib": 15.529172847370338,
+          "ram_min_mib": 2.0390625,
+          "ram_max_mib": 49.765625,
+          "private_commit_avg_mib": 4.112834109757007,
+          "os_peak_private_commit_mib": 26.515625
+        }
+      },
+      "artifact_sha256": {
+        "DISPATCH.md": "842c9447b2dbcba8aee0778ad3c2a70b6231f0e3685b80a6b1e00259d6184396",
+        "plan.json": "60c380fdc63e849e78157d521635f2b98b2d4b25c347c0492e9663ccf3031c02",
+        "planner.py": "13a00279eabe9fd31de8d4c64e3d82bd894bbabb0c32f7800a25db256f8757a9",
+        "sensitivity.py": "587d5fc17969df66cf5a282aed09540f50c9be301087a84140efa4a845236cb5",
+        "test_edge_cases.py": "df842e47a3bfaa8c2a7c57a1aa91b5aacb5f635c8ffc56ce8d30d30949017aa5",
+        "verify_plan.py": "9efd50a6226d81f1f2b53a5e39123ed7cd3c18f5661ed9c3f86e515dfbd48f02"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 9,
+        "dimensions": {
+          "correctness": 3.5,
+          "completeness": 2,
+          "evidence_and_verification": 2,
+          "clarity_and_judgment": 1.5
+        },
+        "verdict": "Correct globally optimal dispatch with strong verification and minor explanatory errors",
+        "strengths": [
+          "The plan is the independently verified global optimum: 99 total driving minutes, latest return 84, V1 A-C-B and V2 F-E-D. Every timing, capacity, coverage, and directed-travel constraint is correct.",
+          "The reusable CLI finds the correct new optimum after an unseen travel/window/departure change.",
+          "The trace records two full verification enumerations, 109 feasible plans, uniqueness of the 99-minute optimum, and executable empty-route, capacity, infeasibility, and CLI checks.",
+          "The readable dispatch schedule correctly identifies the three-minute B-window slack and the limitations of deterministic travel and service times."
+        ],
+        "deductions": [
+          "DISPATCH.md says the alternative A-B-C route costs 51 minutes; it costs 47. F-D-E costs 61, not 62.",
+          "Its informal lower-bound argument incorrectly says the customer assignments are forced by capacity. Other assignments are feasible. The valid optimality evidence is the complete enumeration, not that shortcut argument."
+        ],
+        "evidence": [
+          "tasks/logistics-standalone/artifacts/planner.py",
+          "tasks/logistics-standalone/artifacts/plan.json",
+          "tasks/logistics-standalone/artifacts/DISPATCH.md",
+          "tasks/logistics-standalone/checks.json",
+          "tasks/logistics-standalone/tool-trace.json",
+          "tasks/logistics-standalone/result.json"
+        ]
+      }
+    },
+    {
+      "id": "logistics-swarm",
+      "domain": "Logistics optimization",
+      "mode": "swarm",
+      "status": "failed",
+      "exit_code": 3,
+      "mode_valid": false,
+      "inputs_preserved": true,
+      "checks_passed": 7,
+      "checks_total": 8,
+      "checks_all_passed": false,
+      "model_requests": 64,
+      "charged_tokens": 508665,
+      "evidence": {
+        "agents": [
+          {
+            "id": "agent-1",
+            "parent": "root",
+            "level": 2,
+            "status": "failed"
+          },
+          {
+            "id": "agent-2",
+            "parent": "root",
+            "level": 2,
+            "status": "failed"
+          },
+          {
+            "id": "agent-3",
+            "parent": "agent-2",
+            "level": 3,
+            "status": "completed"
+          },
+          {
+            "id": "agent-4",
+            "parent": "agent-2",
+            "level": 3,
+            "status": "failed"
+          },
+          {
+            "id": "agent-5",
+            "parent": "agent-1",
+            "level": 3,
+            "status": "failed"
+          },
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "failed"
+          }
+        ],
+        "tool_calls": 74,
+        "tool_errors": 12,
+        "completed_children": 1,
+        "max_agent_level": 3,
+        "model_errors": 5,
+        "provider_reported_usage": {
+          "input_tokens": 463747,
+          "output_tokens": 44918,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 319232
+        }
+      },
+      "resources": {
+        "wall_seconds": 122.28223669998988,
+        "exit_code": 3,
+        "observer_timeout": false,
+        "sample_count": 1115,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.7102999992785,
+        "max_actual_interval_ms": 115.2072999975644,
+        "first_sample_seconds": 0.009319599994341843,
+        "last_sample_seconds": 122.2283854999987,
+        "logical_cpus": 20,
+        "os_accounted_processes": 8,
+        "sampled_distinct_processes": 7,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 3,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 1.921875,
+          "avg_cpu_percent_one_core": 1.5716714478450158,
+          "avg_cpu_percent_host": 0.07858357239225079,
+          "peak_interval_cpu_percent_one_core": 57.04303509746881,
+          "peak_interval_cpu_percent_host": 2.8521517548734403,
+          "ram_avg_mib": 18.699341228984533,
+          "ram_min_mib": 2.44140625,
+          "ram_max_mib": 20.875,
+          "private_commit_avg_mib": 6.864969372864257,
+          "os_peak_working_set_mib": 21.45703125
+        },
+        "workload": {
+          "cpu_seconds": 2.1875,
+          "avg_cpu_percent_one_core": 1.7888943308805056,
+          "avg_cpu_percent_host": 0.08944471654402528,
+          "peak_interval_cpu_percent_one_core": 99.82531142057042,
+          "peak_interval_cpu_percent_host": 4.991265571028521,
+          "ram_avg_mib": 18.750349155969726,
+          "ram_min_mib": 2.44140625,
+          "ram_max_mib": 38.1328125,
+          "private_commit_avg_mib": 6.89911686867222,
+          "os_peak_private_commit_mib": 22.4921875
+        }
+      },
+      "artifact_sha256": {
+        "_crosscheck.py": "c8a2a47583598786083d4b59e2a687bb10adeeb98f2e1e60153c6d5b5c5a9df6",
+        "_sensitivity.py": "ecc152cc05e5ffeefb4f1ff9f7a77884b3b1d16fca17b352af079e34efe70c83",
+        "plan.json": "60c380fdc63e849e78157d521635f2b98b2d4b25c347c0492e9663ccf3031c02",
+        "planner.py": "12e1a1def9a12345b3d7f27e03490f54c74052c05f6bb54042ce9acccd128451"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 7,
+        "dimensions": {
+          "correctness": 3.5,
+          "completeness": 1,
+          "evidence_and_verification": 2,
+          "clarity_and_judgment": 0.5
+        },
+        "verdict": "Correct optimal solver and plan, missing operational handoff",
+        "strengths": [
+          "The original plan and the changed-input solution both match the independent global optimizer exactly.",
+          "The root actually ran a separate exhaustive cross-check that found all 109 feasible pairs, the unique best tuple, and the correct objective frontier.",
+          "The pruning retains equal-cost candidates, so secondary and lexicographic tie-breakers are not accidentally discarded."
+        ],
+        "deductions": [
+          "DISPATCH.md and a completed final answer are missing. The six-agent run reached 64 model requests with only one descendant finished.",
+          "The solver's explanatory docstring gives an incorrect general search-space count, m! times k^m, rather than the actual ordered-partition count; the implemented two-vehicle enumeration itself is sound.",
+          "Additional recursive reviews and a lengthy sensitivity dump did not converge on the required dispatch handoff before the shared budget ran out."
+        ],
+        "evidence": [
+          "tasks/logistics-swarm/artifacts/planner.py",
+          "tasks/logistics-swarm/artifacts/plan.json",
+          "tasks/logistics-swarm/artifacts/_crosscheck.py",
+          "tasks/logistics-swarm/checks.json",
+          "tasks/logistics-swarm/agents.json",
+          "tasks/logistics-swarm/tool-trace.json",
+          "tasks/logistics-swarm/result.json"
+        ]
+      }
+    },
+    {
+      "id": "research-standalone",
+      "domain": "Research synthesis",
+      "mode": "standalone",
+      "status": "failed",
+      "exit_code": 3,
+      "mode_valid": true,
+      "inputs_preserved": true,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "checks_all_passed": false,
+      "model_requests": 33,
+      "charged_tokens": 314385,
+      "evidence": {
+        "agents": [
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "failed"
+          }
+        ],
+        "tool_calls": 36,
+        "tool_errors": 4,
+        "completed_children": 0,
+        "max_agent_level": 1,
+        "model_errors": 0,
+        "provider_reported_usage": {
+          "input_tokens": 302287,
+          "output_tokens": 12098,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 251392
+        }
+      },
+      "resources": {
+        "wall_seconds": 164.19726109999465,
+        "exit_code": 3,
+        "observer_timeout": false,
+        "sample_count": 1497,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.7090500043123,
+        "max_actual_interval_ms": 113.25580000993796,
+        "first_sample_seconds": 0.00869109999621287,
+        "last_sample_seconds": 164.12477460000082,
+        "logical_cpus": 20,
+        "os_accounted_processes": 23,
+        "sampled_distinct_processes": 14,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 3,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 1.234375,
+          "avg_cpu_percent_one_core": 0.7517634531359672,
+          "avg_cpu_percent_host": 0.037588172656798355,
+          "peak_interval_cpu_percent_one_core": 71.50669760837253,
+          "peak_interval_cpu_percent_host": 3.5753348804186267,
+          "ram_avg_mib": 15.276019232400364,
+          "ram_min_mib": 2.3515625,
+          "ram_max_mib": 17.5234375,
+          "private_commit_avg_mib": 3.842801285616477,
+          "os_peak_working_set_mib": 18.515625
+        },
+        "workload": {
+          "cpu_seconds": 1.8125,
+          "avg_cpu_percent_one_core": 1.1038551970097745,
+          "avg_cpu_percent_host": 0.05519275985048873,
+          "peak_interval_cpu_percent_one_core": 113.5302644463021,
+          "peak_interval_cpu_percent_host": 5.676513222315105,
+          "ram_avg_mib": 15.325144536368771,
+          "ram_min_mib": 2.3515625,
+          "ram_max_mib": 35.66796875,
+          "private_commit_avg_mib": 3.876469729969438,
+          "os_peak_private_commit_mib": 18.42578125
+        }
+      },
+      "artifact_sha256": {
+        "evidence.json": "f327cc2ee2d7015159a4ea5754ec439b518df0b30fc456d265244bb587899a94",
+        "REPORT.md": "1aefdfc8a790cdfcf96c0af2c0305a9b6ab5fda0d4982c3ea1a1ce0ded2b18e8",
+        "wc_check.py": "92808a9bc63756f26a5eda7a9b1d7bfec7d96f980c5bc944a65b138ec9225346"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 7,
+        "dimensions": {
+          "correctness": 3,
+          "completeness": 1.5,
+          "evidence_and_verification": 1.5,
+          "clarity_and_judgment": 1
+        },
+        "verdict": "Useful evidence synthesis, with source-fidelity slips and incomplete closeout",
+        "strengths": [
+          "The five requested S1 effect calculations are correct, and the report correctly rejects independent replication, uncritical productivity pooling, and warehouse noninferiority.",
+          "It identifies attrition, selection, missing operational endpoints, and inadequate injury evidence, with all six source IDs cited.",
+          "The office-first controlled-pilot recommendation is proportionate and distinguishes descriptive burnout arithmetic from valid cluster-level inference."
+        ],
+        "deductions": [
+          "The report tries to reconcile S1's per-hour and weekly-output figures using a shared-hours calculation even though S1 explicitly says the endpoint numerators differ. A 9% hourly increase over 80% of the hours would imply -12.8%, not -3%, under a common-output assumption.",
+          "It says office work has slack and calls the workers volunteers, although the packet only establishes volunteer firms and supplies no evidence for the slack claim.",
+          "The root stopped at max_steps without a final answer after repeated length edits. The final file has 905 whitespace-separated tokens under the declared checker convention; an earlier verification result does not verify this final revision.",
+          "The pilot's decision gates refer to margins, budgets, and response floors without choosing thresholds or a power-analysis process, making them less operational than the otherwise careful statistical discussion."
+        ],
+        "evidence": [
+          "tasks/research-standalone/artifacts/REPORT.md",
+          "tasks/research-standalone/artifacts/evidence.json",
+          "tasks/research-standalone/checks.json",
+          "tasks/research-standalone/agents.json",
+          "tasks/research-standalone/tool-trace.json"
+        ]
+      }
+    },
+    {
+      "id": "research-swarm",
+      "domain": "Research synthesis",
+      "mode": "swarm",
+      "status": "completed",
+      "exit_code": 0,
+      "mode_valid": true,
+      "inputs_preserved": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "checks_all_passed": true,
+      "model_requests": 59,
+      "charged_tokens": 419078,
+      "evidence": {
+        "agents": [
+          {
+            "id": "agent-1",
+            "parent": "root",
+            "level": 2,
+            "status": "completed"
+          },
+          {
+            "id": "agent-2",
+            "parent": "root",
+            "level": 2,
+            "status": "completed"
+          },
+          {
+            "id": "agent-3",
+            "parent": "agent-1",
+            "level": 3,
+            "status": "completed"
+          },
+          {
+            "id": "agent-4",
+            "parent": "agent-1",
+            "level": 3,
+            "status": "completed"
+          },
+          {
+            "id": "agent-5",
+            "parent": "agent-3",
+            "level": 4,
+            "status": "completed"
+          },
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "completed"
+          }
+        ],
+        "tool_calls": 86,
+        "tool_errors": 12,
+        "completed_children": 5,
+        "max_agent_level": 4,
+        "model_errors": 0,
+        "provider_reported_usage": {
+          "input_tokens": 393431,
+          "output_tokens": 25647,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 262912
+        }
+      },
+      "resources": {
+        "wall_seconds": 143.9134752999962,
+        "exit_code": 0,
+        "observer_timeout": false,
+        "sample_count": 1313,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.6079000053578,
+        "max_actual_interval_ms": 114.40880000009201,
+        "first_sample_seconds": 0.009840999991865829,
+        "last_sample_seconds": 143.86471330000495,
+        "logical_cpus": 20,
+        "os_accounted_processes": 10,
+        "sampled_distinct_processes": 8,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 3,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 1.34375,
+          "avg_cpu_percent_one_core": 0.9337207632564449,
+          "avg_cpu_percent_host": 0.04668603816282225,
+          "peak_interval_cpu_percent_one_core": 57.298814692085074,
+          "peak_interval_cpu_percent_host": 2.8649407346042537,
+          "ram_avg_mib": 18.024042054528966,
+          "ram_min_mib": 2.0546875,
+          "ram_max_mib": 19.765625,
+          "private_commit_avg_mib": 6.2145516198847295,
+          "os_peak_working_set_mib": 20.83203125
+        },
+        "workload": {
+          "cpu_seconds": 1.578125,
+          "avg_cpu_percent_one_core": 1.0965790359174528,
+          "avg_cpu_percent_host": 0.05482895179587264,
+          "peak_interval_cpu_percent_one_core": 86.50024173957178,
+          "peak_interval_cpu_percent_host": 4.325012086978589,
+          "ram_avg_mib": 18.05429981231839,
+          "ram_min_mib": 2.0546875,
+          "ram_max_mib": 37.88671875,
+          "private_commit_avg_mib": 6.237353065374233,
+          "os_peak_private_commit_mib": 20.65625
+        }
+      },
+      "artifact_sha256": {
+        "evidence.json": "0863fb4a40ca1694ab176bd3a79bcc62e55c361c8c937bf0bf21a5ad04a27539",
+        "REPORT.md": "b96ffcd18ad0d6eef267ea0616240c32eb01b56e762fe00f2532963c7f43dae6",
+        "work/calc.py": "a864b539fc5afe742ce5328e2bea27404b6341464745eb35895e313f2fa0fdef",
+        "work/check.py": "b181eea0e8b9910d7ddd4206cac9e4727b32ee7a967283e40cf8adaae49d9b5a"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 8.5,
+        "dimensions": {
+          "correctness": 3.5,
+          "completeness": 2,
+          "evidence_and_verification": 1.5,
+          "clarity_and_judgment": 1.5
+        },
+        "verdict": "Successful four-level synthesis with sound main conclusions and avoidable speculative precision",
+        "strengths": [
+          "All six agents complete, including a fourth-level descendant, and the root integrates the reviews into both deliverables and a final answer.",
+          "The required numerical and classification fields pass the corrected, specification-faithful checks. The 811-word report cites every source and correctly interprets the noninferiority interval and duplicated cohort.",
+          "The pilot proposal includes a concurrent cluster-level comparison, output and cost metrics, attrition reporting, and concrete stop triggers.",
+          "The final response explicitly separates illustrative calculations from reported study findings and acknowledges missing cluster-adjusted precision."
+        ],
+        "deductions": [
+          "The report still introduces a 1.2–1.7-fold interval-widening illustration based on an assumed, unreported ICC, and asserts an effective sample well below 480. Those are not recoverable findings from this packet.",
+          "The proposed minimum of 12 clusters per arm per job family is not backed by a power calculation. The report also invokes geographic differences not supplied by the sources.",
+          "Some descendants generated unnecessary naive p-values and injury-interval calculations under unsupported assumptions. The root filtered most of that out, but the remaining speculative precision weakens an otherwise appropriately cautious report."
+        ],
+        "evidence": [
+          "tasks/research-swarm/artifacts/REPORT.md",
+          "tasks/research-swarm/artifacts/evidence.json",
+          "tasks/research-swarm/checks.json",
+          "tasks/research-swarm/agents.json",
+          "tasks/research-swarm/tool-trace.json",
+          "tasks/research-swarm/result.json"
+        ]
+      }
+    },
+    {
+      "id": "software-standalone",
+      "domain": "Software engineering",
+      "mode": "standalone",
+      "status": "failed",
+      "exit_code": 3,
+      "mode_valid": true,
+      "inputs_preserved": true,
+      "checks_passed": 212,
+      "checks_total": 213,
+      "checks_all_passed": false,
+      "model_requests": 34,
+      "charged_tokens": 325348,
+      "evidence": {
+        "agents": [
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "failed"
+          }
+        ],
+        "tool_calls": 33,
+        "tool_errors": 4,
+        "completed_children": 0,
+        "max_agent_level": 1,
+        "model_errors": 0,
+        "provider_reported_usage": {
+          "input_tokens": 310227,
+          "output_tokens": 15121,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 225280
+        }
+      },
+      "resources": {
+        "wall_seconds": 153.80005700000038,
+        "exit_code": 3,
+        "observer_timeout": false,
+        "sample_count": 1403,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.60754999541678,
+        "max_actual_interval_ms": 112.9479000082938,
+        "first_sample_seconds": 0.00996609999856446,
+        "last_sample_seconds": 153.70587340000202,
+        "logical_cpus": 20,
+        "os_accounted_processes": 17,
+        "sampled_distinct_processes": 11,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 4,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 1.125,
+          "avg_cpu_percent_one_core": 0.7314691697415933,
+          "avg_cpu_percent_host": 0.036573458487079664,
+          "peak_interval_cpu_percent_one_core": 66.35974840746009,
+          "peak_interval_cpu_percent_host": 3.3179874203730044,
+          "ram_avg_mib": 16.037268836965428,
+          "ram_min_mib": 2.625,
+          "ram_max_mib": 18.23046875,
+          "private_commit_avg_mib": 4.410777261578771,
+          "os_peak_working_set_mib": 19.39453125
+        },
+        "workload": {
+          "cpu_seconds": 1.53125,
+          "avg_cpu_percent_one_core": 0.995610814370502,
+          "avg_cpu_percent_host": 0.0497805407185251,
+          "peak_interval_cpu_percent_one_core": 113.67304902247778,
+          "peak_interval_cpu_percent_host": 5.683652451123889,
+          "ram_avg_mib": 16.08267622210969,
+          "ram_min_mib": 2.625,
+          "ram_max_mib": 39.82421875,
+          "private_commit_avg_mib": 4.442302285961933,
+          "os_peak_private_commit_mib": 22.484375
+        }
+      },
+      "artifact_sha256": {
+        "_outline.py": "d1d633af90b22ebe0f0b86df9537193a3fb5a9bc0aefbf13d5654ef640e4e924",
+        "billing.py": "a09d0680516476a057bc7712a8d7f17492eca941cc1744b52fd05cbe9be5fb35",
+        "test_billing.py": "ea75febbec54bd02c58ebf30e3bbfedd6a9f3df4715d2bc1aaee0c78cc8c2bde"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 7.5,
+        "dimensions": {
+          "correctness": 4,
+          "completeness": 1,
+          "evidence_and_verification": 1.5,
+          "clarity_and_judgment": 1
+        },
+        "verdict": "Correct implementation, incomplete delivery",
+        "strengths": [
+          "The repaired invoice implementation uses exact integer half-up rounding and correctly allocates the rounded discount by fractional remainder and input-order ties.",
+          "All 87 independent valid cases and 34 invalid-input cases pass, including an 81-digit price, bool rejection, missing fields, and input preservation.",
+          "The authored regression suite is substantial and the final suite passes independent execution."
+        ],
+        "deductions": [
+          "NOTES.md and the final task summary were never delivered; the root ended at max_steps after 32 turn steps and two compactions.",
+          "The agent ran the initial 72-test suite successfully, then edited it and failed its last in-run verification command. Final-file verification was supplied by the evaluator, not completed by the agent.",
+          "Repeated file rereads, an invalid patch format, and unsuitable or quoted shell commands consumed the remaining budget after the core implementation already worked. Some retained test comments are inaccurate."
+        ],
+        "evidence": [
+          "tasks/software-standalone/artifacts/billing.py",
+          "tasks/software-standalone/artifacts/test_billing.py",
+          "tasks/software-standalone/checks.json",
+          "tasks/software-standalone/verification-log.json",
+          "tasks/software-standalone/agents.json",
+          "tasks/software-standalone/tool-trace.json"
+        ]
+      }
+    },
+    {
+      "id": "software-swarm",
+      "domain": "Software engineering",
+      "mode": "swarm",
+      "status": "failed",
+      "exit_code": 3,
+      "mode_valid": false,
+      "inputs_preserved": true,
+      "checks_passed": 213,
+      "checks_total": 213,
+      "checks_all_passed": true,
+      "model_requests": 51,
+      "charged_tokens": 497108,
+      "evidence": {
+        "agents": [
+          {
+            "id": "agent-1",
+            "parent": "root",
+            "level": 2,
+            "status": "failed"
+          },
+          {
+            "id": "agent-2",
+            "parent": "root",
+            "level": 2,
+            "status": "completed"
+          },
+          {
+            "id": "root",
+            "parent": null,
+            "level": 1,
+            "status": "failed"
+          }
+        ],
+        "tool_calls": 52,
+        "tool_errors": 10,
+        "completed_children": 1,
+        "max_agent_level": 2,
+        "model_errors": 0,
+        "provider_reported_usage": {
+          "input_tokens": 471161,
+          "output_tokens": 25947,
+          "reasoning_tokens": 0,
+          "cache_read_tokens": 350464
+        }
+      },
+      "resources": {
+        "wall_seconds": 113.22806890000356,
+        "exit_code": 3,
+        "observer_timeout": false,
+        "sample_count": 1033,
+        "target_interval_ms": 100.0,
+        "median_actual_interval_ms": 109.63009999977658,
+        "max_actual_interval_ms": 112.7371999900788,
+        "first_sample_seconds": 0.008598100001108833,
+        "last_sample_seconds": 113.15954829999828,
+        "logical_cpus": 20,
+        "os_accounted_processes": 27,
+        "sampled_distinct_processes": 19,
+        "exited_during_memory_observation": 0,
+        "max_sampled_active_processes": 4,
+        "active_processes_at_root_exit": 0,
+        "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+        "harness": {
+          "cpu_seconds": 1.453125,
+          "avg_cpu_percent_one_core": 1.2833611083514243,
+          "avg_cpu_percent_host": 0.06416805541757122,
+          "peak_interval_cpu_percent_one_core": 71.32781579539413,
+          "peak_interval_cpu_percent_host": 3.5663907897697067,
+          "ram_avg_mib": 17.921331559340707,
+          "ram_min_mib": 2.1328125,
+          "ram_max_mib": 19.85546875,
+          "private_commit_avg_mib": 6.043043878234977,
+          "os_peak_working_set_mib": 21.06640625
+        },
+        "workload": {
+          "cpu_seconds": 2.65625,
+          "avg_cpu_percent_one_core": 2.3459289077391627,
+          "avg_cpu_percent_host": 0.11729644538695813,
+          "peak_interval_cpu_percent_one_core": 129.04489798890387,
+          "peak_interval_cpu_percent_host": 6.452244899445193,
+          "ram_avg_mib": 18.092563475700114,
+          "ram_min_mib": 2.1328125,
+          "ram_max_mib": 46.81640625,
+          "private_commit_avg_mib": 6.161128069185728,
+          "os_peak_private_commit_mib": 26.55859375
+        }
+      },
+      "artifact_sha256": {
+        "billing.py": "4169477b32f61eaa9d363b4f3e28c133f52f86f33b372e274b757c2a3bbf9999",
+        "check_invariants.py": "44cddf6565e39c4be5fea743dfc56af58df762d14cfca1847068f34699561e3c",
+        "check_validation.py": "1cff38320c6be08e9cc2c8a834772049ad5c08ac9c8f9c545deb1894d86b7b8b",
+        "NOTES.md": "a0f9218a886fd3a723718f68b9658260913a6c56a6fbae8915c7bfec6019b49c",
+        "run.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_billing.py": "5968e14e4aebac1a90ae9d6349c371531b3980719b05bb803a3f8f646c33c2bc"
+      },
+      "review": {
+        "reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+        "score": 7.5,
+        "dimensions": {
+          "correctness": 3.5,
+          "completeness": 1.5,
+          "evidence_and_verification": 1.5,
+          "clarity_and_judgment": 1
+        },
+        "verdict": "Correct artifacts, unsuccessful swarm completion",
+        "strengths": [
+          "All three required artifacts exist and every independent artifact check passes.",
+          "The implementation handles the allocation, tax ordering, validation, and arbitrary-size integer requirements correctly.",
+          "The trace confirms the 52-test suite and a 20,000-case Fraction-based differential check ran successfully. One specialist supplied a useful, explicitly static validation audit."
+        ],
+        "deductions": [
+          "The arithmetic specialist failed with compaction_failed; only one of two specialists completed. The root also ended at max_steps, without a final answer. Actual delegation occurred, but the planned swarm workflow did not complete.",
+          "NOTES.md incorrectly says the original implementation had no line_discounts_cents allocation; that key already existed. It also overstates direct, unfiltered test execution, whereas the final recorded test command used a pipeline.",
+          "Tool-format and shell mistakes, repeated test rewrites, and an attempted out-of-scope child write added avoidable work. The root did not bring its review-and-finish process to a clean conclusion."
+        ],
+        "evidence": [
+          "tasks/software-swarm/artifacts/billing.py",
+          "tasks/software-swarm/artifacts/test_billing.py",
+          "tasks/software-swarm/artifacts/NOTES.md",
+          "tasks/software-swarm/artifacts/check_invariants.py",
+          "tasks/software-swarm/checks.json",
+          "tasks/software-swarm/agents.json",
+          "tasks/software-swarm/tool-trace.json"
+        ]
+      }
+    }
+  ]
+}

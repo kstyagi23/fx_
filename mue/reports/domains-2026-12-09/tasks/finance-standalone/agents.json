@@ -1,0 +1,22 @@
+[
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md and forecast-input.json. Deliver forecast.py, forecast.json, and BOARD.md with auditable base/stress cash and revolver forecasts and a practical financing recommendation.",
+    "result": {
+      "compactions": 1,
+      "model_steps": 12,
+      "stop_reason": "end_turn",
+      "text": "Deliverables are complete and verified. Final summary:\n\n## Deliverables\n\n| File | Status |\n|---|---|\n| `forecast.py` | Per SPEC rules 1–8, integer cents with half-up rounding; regenerates `forecast.json` exactly; refuses to write on internal inconsistency |\n| `forecast.json` | Top-level `base` / `stress`; each with 6 `months[]` records (all 11 required fields), `first_reserve_breach`, `first_negative_cash`, `peak_debt_cents`, `max_reserve_shortfall_cents` |\n| `BOARD.md` | Liquidity table per scenario, driver decomposition, mitigations, assumptions, identity verification, reproduce steps |\n\n## Results\n\n**Base** — no reserve breach, no negative month. Peak debt 1,275,000¢ ($12,750), fully repaid by April; cash ends at 4,752,372¢ ($47,523.72). One February draw covers the 4,800,000¢ capex month.\n\n**Stress** — first reserve breach **2027-02** (cash 420,000¢ vs 1,500,000¢ floor, 1,080,000¢ short); first negative cash **2027-03** (−120,000¢) while the line is fully drawn; peak debt 2,000,000¢; max shortfall **1,620,000¢** in March; still 280,000¢ short in June.\n\n## Recommendation\nKeep the existing 2,000,000¢ line (base depends on it for one February draw), and secure ~1,620,000¢ of additional committed liquidity — or commit to deferring at least 1,080,000¢ of the February capex (2,400,000¢ fully removes the February draw) — before 2027-02. Close the small 120,000¢ March gap operationally via collection acceleration and tax timing.\n\n## Verification actually run\n`python forecast.py forecast-input.json forecast.json` (exit 0) then `python check_forecast.py` → `CHECK: PASS`, `errors: []`. The checker independently re-derives both scenarios with `Decimal(ROUND_HALF_UP)`, and asserts schema, integer money, all accounting identities, the credit bound, month-one opening-receivable treatment, and the breach/negative/peak/shortfall metrics.\n\n**Limitation:** the board memo's driver decomposition is presented as a reconciling bridge; its component lines are rounded narrative groupings of the exact cent movements rather than separately emitted figures, so individual lines sum to the stated 1,805,000¢ net change but are not each audit-checked. Scratch files (`check_forecast.py`, `peek.py`) were left in place.",
+      "tool_calls": 12,
+      "usage": {
+        "cache_read_tokens": 74496,
+        "input_tokens": 118707,
+        "output_tokens": 12306,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

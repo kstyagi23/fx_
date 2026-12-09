@@ -1,0 +1,157 @@
+[
+  {
+    "id": "agent-1",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "You are a read-only reviewer. Workspace C:\\VAULT\\fx_\\mue contains SPEC.md, events.csv, fx.csv. Read SPEC.md carefully. Independently hand-derive the expected analysis.json numbers (per the spec's rule order: dedupe by event_id keeping first, non_settled exclusion, UTC conversion + out_of_period, fx lookup unsupported_currency, exact integer conversion amount_minor*usd_micros_per_minor/10000 with half-up rounding, sale/refund attribution to event UTC date+channel, sale_orders distinct order ids among included sale events globally and per date, all three days present ascending, channels alphabetical). Be careful with: timezone offsets on rows e06, e07, e20, e21; e19 EUR amount_minor=1 rounding; e26 refund EUR 99 rounding; e23 capture for existing order o07; e18 refund for o07; duplicate rows at file end. Report the full expected JSON structure with every integer, plus per-row notes on which rows are excluded and why. Do not modify files. Use python -c only for arithmetic checks if needed. Return concise evidence.",
+    "result": {
+      "error": {
+        "code": "model_budget",
+        "message": "run model budget or concurrency exhausted"
+      },
+      "result": {
+        "compactions": 0,
+        "model_steps": 7,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 13,
+        "usage": {
+          "cache_read_tokens": 9472,
+          "input_tokens": 35612,
+          "output_tokens": 1663,
+          "reasoning_tokens": 0
+        }
+      },
+      "text": "model_budget: run model budget or concurrency exhausted"
+    }
+  },
+  {
+    "id": "agent-2",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "You are a read-only reviewer for a data-analysis deliverable. Workspace C:\\VAULT\\fx_\\mue contains SPEC.md, events.csv, fx.csv. Read SPEC.md. Your job: (1) enumerate every data-quality / interpretation caveat a BRIEF.md should mention (duplicates at file tail, pending/cancelled excluded, missing FX for JPY and CAD, timezone-offset rows that shift UTC date, e20 and e21 boundary cases, refunds attributed to the refund date not the order date, e18 refund equal to full capture amount of o07 plus e23 additional capture for same order, zero-amount sale e25, tiny amounts e19/e24/e26 and per-event rounding, reconciliation order matters — e.g. a non-settled out-of-period row counting as non_settled, and a settled out-of-period JPY row that must count as out_of_period not unsupported_currency, FX rates differ per day so the same minor amount converts differently by date, three-day window cannot establish a trend, revenue != profit). Also check whether the spec's rule-order could create ambiguity anywhere in this dataset and flag it. Verify e22 (2026-11-04 pending JPY) reasoning explicitly. Do not modify files. Return concise evidence and a suggested BRIEF.md outline.",
+    "result": {
+      "error": {
+        "code": "model_budget",
+        "message": "run model budget or concurrency exhausted"
+      },
+      "result": {
+        "compactions": 0,
+        "model_steps": 10,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 17,
+        "usage": {
+          "cache_read_tokens": 31232,
+          "input_tokens": 55380,
+          "output_tokens": 2456,
+          "reasoning_tokens": 0
+        }
+      },
+      "text": "model_budget: run model budget or concurrency exhausted"
+    }
+  },
+  {
+    "id": "agent-3",
+    "parent": "agent-1",
+    "level": 3,
+    "status": "failed",
+    "prompt": "Independent cross-check task (read-only). Do NOT write files. Workspace \".\" contains SPEC.md, events.csv, fx.csv (synthetic revenue reconciliation fixture).\n\nRead SPEC.md and events.csv/fx.csv yourself, then hand-derive the expected analysis.json integer values following the spec's rule order: dedupe by event_id keeping first; exclude non-settled; convert to UTC and exclude out-of-period (reporting dates 2026-11-01..2026-11-03 UTC inclusive); fx lookup by UTC date+currency (missing => unsupported_currency); per-event USD cents = amount_minor*usd_micros_per_minor/10000 with EXACT integer half-up rounding; sales add to gross, refunds to refunds, attributed to the event's UTC date and channel; sale_orders = distinct order ids among included sale events globally and per UTC date; daily array has all three dates ascending; channels alphabetical.\n\nPay special attention to: timezone offsets on e06 (2026-10-31T23:30:00-02:00 => 2026-11-01T01:30Z), e07 (2026-11-01T23:30:00-02:00 => 2026-11-02T01:30Z), e20 (2026-11-03T23:30:00-02:00 => 2026-11-04T01:30Z, likely out_of_period), e21 (2026-11-01T00:30:00+02:00 => 2026-10-31T22:30Z, likely out_of_period); e19 EUR amount_minor=1 rounding; e26 refund EUR 99 rounding; e23 capture against existing order o07 affecting sale_orders distinctness; e18 refund of o07; the four duplicated rows at the end of events.csv; e22 pending+out-of-period ordering of exclusion reasons; e13 JPY (no fx rate) and e27 CAD (no fx rate).\n\nAlso report: rows_read, duplicates_removed, counts per exclusion reason, included_events, gross/refund/net totals, full daily array and full channels array with every integer, and per-row notes on excluded rows and why. Note any place where round-half-up could be misread (e.g. floor(x+0.5) vs decimal ROUND_HALF_UP are identical for nonnegative values — confirm this).\n\nYou may use `python -c` for arithmetic checks only (connect the shell as shown in your tool instructions). Return a concise but complete evidence report.",
+    "result": {
+      "error": {
+        "code": "model_budget",
+        "message": "run model budget or concurrency exhausted"
+      },
+      "result": {
+        "compactions": 0,
+        "model_steps": 16,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 19,
+        "usage": {
+          "cache_read_tokens": 72704,
+          "input_tokens": 115833,
+          "output_tokens": 1915,
+          "reasoning_tokens": 0
+        }
+      },
+      "text": "model_budget: run model budget or concurrency exhausted"
+    }
+  },
+  {
+    "id": "agent-4",
+    "parent": "agent-1",
+    "level": 3,
+    "status": "completed",
+    "prompt": "Independent deliverable-shape reviewer (read-only). Do NOT write files. Workspace \".\" contains SPEC.md, events.csv, fx.csv (synthetic data). A separate implementation (analyze.py) is being written by someone else; you must NOT write it either — only review what the spec requires so the deliverable is exactly right.\n\nRead SPEC.md and the data files. Produce:\n1. A precise checklist of every required output field of analysis.json, its exact JSON type, key order as shown in the spec, and exact key names (including \"excluded\" sub-object and \"daily\"/\"channels\" element keys).\n2. Formatting/edge requirements explicitly stated or strongly implied by the spec: all three reporting days present even if zero, ascending dates, channels alphabetical and including every included channel (including ones with only refunds, e.g. a channel with refund but no sale), integer types (not floats, not strings), no extra keys, output file path taken from argv, CLI signature `python analyze.py events.csv fx.csv analysis.json`, standard library only, no embedded dataset answers.\n3. A list of the strongest plausible implementation traps that would produce wrong integers for THIS dataset: dedupe-before-exclusion ordering, exclusion reason precedence (status check before period check, e22 is both pending and 2026-11-04), UTC conversion of non-Z offsets, per-day+per-currency fx lookup vs a single rate per currency, float rounding vs exact integer half-up (amount*rate/10000 with remainder*2>=10000 tie rule), refunds counted as positive, refund attribution to refund event date, sale_orders distinctness globally and per day, capture events counting as separate sale events for the same order, duplicate rows at the end of events.csv, blank/whitespace or trailing-newline handling.\n4. Independent arithmetic for the per-event USD cents of every included row (use exact integers; you may use `python -c` for arithmetic only, connect the shell as per your tool instructions), so the implementer can be checked against you. State each row's UTC date, rate, and cents.\n\nReturn a concise checklist plus the per-row cents table.",
+    "result": {
+      "compactions": 0,
+      "model_steps": 8,
+      "stop_reason": "end_turn",
+      "text": "I have everything I need from the workspace. Below is my independent review.\n\n---\n\n# 1. `analysis.json` shape checklist\n\nTop-level object, **exactly 10 keys, in this order** (no extra keys):\n\n| # | Key | Type | Notes |\n|---|---|---|---|\n| 1 | `rows_read` | integer | data rows in `events.csv` **after** the header, counting duplicate rows |\n| 2 | `duplicates_removed` | integer | count of dropped repeated `event_id` rows |\n| 3 | `excluded` | object | exactly 3 keys, exact order: `non_settled`, `out_of_period`, `unsupported_currency`, each integer |\n| 4 | `included_events` | integer | unique events surviving all rules |\n| 5 | `sale_orders` | integer | distinct `order_id` over included **sale** events, whole period |\n| 6 | `gross_usd_cents` | integer | sum of sale cents |\n| 7 | `refund_usd_cents` | integer | sum of refund cents, **positive** |\n| 8 | `net_usd_cents` | integer | `gross - refund` (may be negative in general; here positive) |\n| 9 | `daily` | array of 3 objects | exactly keys `date`, `gross_usd_cents`, `refund_usd_cents`, `net_usd_cents`, `sale_orders` |\n| 10 | `channels` | array of objects | exactly keys `channel`, `gross_usd_cents`, `refund_usd_cents`, `net_usd_cents` |\n\nInvariants: `rows_read == duplicates_removed + Σexcluded + included_events`; `Σ daily.gross == gross_usd_cents`; `Σ daily.refund == refund_usd_cents`; same for `channels`.\n\n# 2. Formatting / edge requirements\n\n- All three days present even if zero: `2026-11-01`, `2026-11-02`, `2026-11-03`, ascending.\n- `date` as `\"YYYY-MM-DD\"` string; `channel` as original lowercase strings (`partner`, `store`, `web`), sorted **alphabetically** — all channels with at least one included event, including refund-only ones (this dataset: `partner` has `e26` refund + sales; `store`, `web` all present — no *purely* refund-only channel here, but code must not derive the channel list from sales only).\n- All numeric fields must be JSON **integers** (`1500`, not `1500.0`, not `\"1500\"`); no Decimal/float leakage; `json.dump` of `int` only.\n- No extra keys anywhere (a `diagnostics`/`trail` key inside `analysis.json` is a violation; same for a `BRIEF.md`-style narrative key).\n- Output path, both inputs taken from `argv`: `python analyze.py events.csv fx.csv analysis.json`; argument order exactly events, fx, out. No hardcoded answers; standard library only (`csv`, `json`, `datetime`, `sys`, `pathlib`).\n- Parsing robustness the spec implies: dedupe keeps the **first** occurrence (rows are byte-equivalent, so first vs last cannot change numbers here, but the count must still be right); trailing newline / blank trailing line must not inflate `rows_read` (the file ends with `\\n` only — a naive `split` on blank lines is fine, but don't count the final empty string); tolerate UTF-8 BOM and CRLF; strip whitespace around header names and values.\n- Do not count the duplicate rows as exclusions; do not count excluded rows as included.\n- `refund_usd_cents` is reported positive; `net = gross - refund`.\n- Refunds attributed to the refund event's own UTC date/channel, not the original order's.\n- Also required (not part of `analysis.json`): `BRIEF.md` — reconciliation, strongest supported business observation, caveats, \"revenue is not profit\", \"three days do not establish a trend\".\n\n# 3. Strongest correctness traps for THIS dataset\n\n1. **Dedupe-after-exclusion**: `e02`(×2), `e07`(×2), `e18`(×2), `e04`(×2) — the four trailing rows. `e04` is *pending*: if you exclude before dedupe, `non_settled` = 2 instead of 1 and `duplicates_removed` = 1. Correct: `rows_read=31`, `duplicates_removed=4`, `non_settled=1`.\n2. **Reason precedence**: `e22` is both `pending` **and** 2026‑11‑04 → must count as `non_settled`, not `out_of_period`. `e04` similarly (pending, in-period) → `non_settled`. Status check **before** period check. `e06` (2026‑10‑31T23:30‑02:00) is settled but UTC 2026‑11‑01T01:30 → **included**, not out-of-period: a naïve string/offset-ignoring compare wrongly excludes it.\n3. **UTC conversion of non-Z offsets**: `e06` −02:00 → 11‑01 (included); `e07` 11‑01T23:30−02:00 → 11‑02 (day shift!); `e20` 11‑03T23:30−02:00 → 11‑04 → **out_of_period = 1**; `e21` 11‑01T00:30+02:00 → 10‑31T22:30 → **out_of_period** (so `out_of_period` = 2: `e20`, `e21`). Naïve date-prefix parsing gets `e06`, `e07`, `e20`, `e21` all wrong.\n4. **Per-day + per-currency fx lookup**: EUR is 11000 / 10900 / 10800 and GBP 12500 / 12400 / 12600 across the three days. A single rate per currency changes `e09` (10900 not 11000), `e15` (10800), `e17` (12600 vs 12500), `e11`, `e24`, `e26`, and `e10` (12400 not 12500). Use `(utc_date, currency)`.\n5. **Exact integer half-up**: never use float. `cents = (2*a*rate + 10000) // 20000` or `q, r = divmod(a*rate, 10000); q + (1 if 2*r >= 10000 else 0)`. Rows where rounding matters: `e06` 3333·11000/10000 = 3666.3 → **3666**; `e09`/`e19`/`e23`/`e11`/`e26`/`e24`/`e21` (see table). Banker's rounding would give the same answers here (no exact `.5` case exists except `e24`: 125·12600/10000 = 157.5 → half-up **158**, Python `round()` gives **158** (even) — but float `round(157.5)` risks mismatch with different formulas; use the integer rule).\n6. **Refund sign**: `refund_usd_cents` positive and added, `net = gross − refund`; `e18` = 12000 cents refund (full reversal of `e08`), not a −12000 or a sale.\n7. **Refund attribution**: `e11` (refund of `e02` from 11‑01) belongs to 11‑02/store; `e26` (`o21`, no sale at all) to 11‑02/partner; `e17` (of `e03` from 11‑01) to 11‑03/partner; `e18` (of `e08` from 11‑02) to 11‑03/web.\n8. **`sale_orders`**: global distinct over sale events = `o01,o02,o03,o05,o06,o07,o08,o09,o11,o12,o13,o14,o15,o16,o17,o19,o20,o22` = **18** (refund-only `o10` is cancelled/non-settled, `o18` pending/out-of-period, `o21` refund-only — all excluded from the count). Per-day distinct: 11‑01 = 7, 11‑02 = 6 (`o07`×2 counts once), 11‑03 = 6.\n9. **Multiple captures per order**: `e08`(12000) and `e23`(2500) both for `o07` → *both amounts* count, but `sale_orders` once. Only added per-row dedupe, not per-order.\n10. **Blank/BOM/CRLF/whitespace/trailing newline**: header `event_id,...`; empty `amount_minor` must not crash — `e25` has amount `0`, which is valid and yields 0 cents (keep the event: it adds an order and an included event, `partner` channel). Don't drop zero-amount rows.\n\n# 4. Independent per-row cents (exact integers)\n\n`cents = round_half_up(amount × rate / 10000)`; `rate` = fx for the row's **UTC date**.\n\n| id | status/verdict | raw ts | UTC date | ccy | amount | rate | exact | **cents** |\n|---|---|---|---|---|---|---|---|---|\n| e01 | incl sale | 11‑01T09:00Z | 11‑01 | USD | 10000 | 10000 | 10000.0 | **10000** |\n| e02 | incl sale | 11‑01T10:00Z | 11‑01 | EUR | 8000 | 11000 | 8800.0 | **8800** |\n| e03 | incl sale | 11‑01T11:00Z | 11‑01 | GBP | 6000 | 12500 | 7500.0 | **7500** |\n| e04 | non_settled | pending | – | – | – | – | – | – |\n| e05 | incl refund | 11‑01T13:00Z | 11‑01 | USD | 1500 | 10000 | 1500.0 | **1500** |\n| e06 | incl sale | 10‑31T23:30−02:00 | 11‑01 | EUR | 3333 | 11000 | 3666.3 | **3666** |\n| e07 | incl sale | 11‑01T23:30−02:00 | 11‑02 | GBP | 4101 | 12400 | 5085.24 | **5085** |\n| e08 | incl sale | 11‑02T08:00Z | 11‑02 | USD | 12000 | 10000 | 12000.0 | **12000** |\n| e09 | incl sale | 11‑02T09:00Z | 11‑02 | EUR | 9001 | 10900 | 9811.09 | **9811** |\n| e10 | incl sale | 11‑02T10:00Z | 11‑02 | GBP | 7000 | 12400 | 8680.0 | **8680** |\n| e11 | incl refund | 11‑02T11:00Z | 11‑02 | EUR | 2000 | 10900 | 2180.0 | **2180** |\n| e12 | non_settled | cancelled | – | – | – | – | – | – |\n| e13 | unsupported_currency | 11‑02T13:00Z | 11‑02 | JPY | 120000 | none | – | – |\n| e14 | incl sale | 11‑03T07:00Z | 11‑03 | USD | 13500 | 10000 | 13500.0 | **13500** |\n| e15 | incl sale | 11‑03T08:00Z | 11‑03 | EUR | 10000 | 10800 | 10800.0 | **10800** |\n| e16 | incl sale | 11‑03T09:00Z | 11‑03 | GBP | 5000 | 12600 | 6300.0 | **6300** |\n| e17 | incl refund | 11‑03T10:00Z | 11‑03 | GBP | 1500 | 12600 | 1890.0 | **1890** |\n| e18 | incl refund | 11‑03T11:00Z | 11‑03 | USD | 12000 | 10000 | 12000.0 | **12000** |\n| e19 | incl sale | 11‑03T12:00Z | 11‑03 | EUR | 1 | 10800 | 1.08 | **1** |\n| e20 | out_of_period | 11‑03T23:30−02:00 | **11‑04** | – | – | – | – | – |\n| e21 | out_of_period | 11‑01T00:30+02:00 | **10‑31** | – | – | – | – | – |\n| e22 | non_settled (not out_of_period) | pending, 11‑04 | – | – | – | – | – | – |\n| e23 | incl sale | 11‑02T14:00Z | 11‑02 | USD | 2500 | 10000 | 2500.0 | **2500** |\n| e24 | incl sale | 11‑03T13:00Z | 11‑03 | GBP | 125 | 12600 | 157.5 | **158** |\n| e25 | incl sale | 11‑03T14:00Z | 11‑03 | USD | 0 | 10000 | 0.0 | **0** |\n| e26 | incl refund | 11‑02T15:00Z | 11‑02 | EUR | 99 | 10900 | 107.91 | **108** |\n| e27 | unsupported_currency | 11‑01T15:00Z | 11‑01 | CAD | 1234 | none | – | – |\n\n**Derived totals (for cross-checking the implementation):**\n- Counts: `rows_read` 31, `duplicates_removed` 4, `non_settled` 1 (`e04`), `out_of_period` 2 (`e20`,`e21`), `unsupported_currency` 2 (`e13`,`e27`), `included_events` 22, `sale_orders` 18.\n- Gross = 10000+8800+7500+3666+5085+12000+9811+8680+13500+10800+6300+1+2500+158+0 = **94 801**.\n- Refund = 1500+2180+1890+12000+108 = **17 678**. Net = **77 123**.\n- 11‑01: gross 29 966, refund 1 500, net 28 466, orders 7. 11‑02: gross 38 076, refund 2 288, net 35 788, orders 6. 11‑03: gross 26 759, refund 13 890, net 12 869, orders 6.\n- partner: gross 7 500+9 811+6 300+1+0 = 23 611, refund 108, net 23 503. store: gross 8 800+3 666+5 085+8 680+10 800+158 = 37 189 (wait: store sales are e02 8800, e06 3666, e07 5085, e10 8680, e15 10800, e24 158 = 37 189), refund 2 180, net 35 009. web: gross 10 000+12 000+13 500+2 500 = 38 000, refund 15 390, net 22 610. (23 611+37 189+38 000 = 94 801 ✓; 108+2 180+15 390 = 17 678 ✓.)\n\n---\n\n## Review of the implementation as currently written in the workspace (`analyze.py`)\n\nI read it (not my responsibility to write or fix it), and it looks **correct against this checklist**: dedupe first, status→period→fx precedence, `astimezone(timezone.utc)`, `(date,currency)` keyed rates, `(2*n+d)//(2*d)` half-up, positive refunds, refund-date attribution, global vs per-day distinct order sets, all three days pre-seeded, channels sorted, exact key order in the emitted dicts.\n\nConcrete deltas to confirm:\n1. **Extra top-level key risk is avoided** — the `diagnostics`/`trail` dict is written to a *separate* file only when `--diagnostics` is passed, so `analysis.json` stays clean. Verify default invocation produces no extra keys.\n2. **`_check` uses bare `assert`** — with `python -O` those vanish; harmless for output but don't advertise them as tests.\n3. It raises `InputError` on unknown `kind` and on empty `channel`/`order_id`; the dataset has none, so fine.\n4. `parse_micros` rejects non-positive rates and `Decimal` amounts with fractional parts — fine here, slightly strict for a \"reusable\" CLI but not spec-violating.\n5. **BRIEF.md is not produced by `analyze.py`** — the spec requires it as a separate deliverable; make sure someone writes it (reconciliation, strongest observation: e.g. 11‑03 net collapses because `o07`'s 12 000‑cent order was fully refunded plus 1 890 on `partner`; caveats incl. refund/order-date carry-over, `o21` refund with no sale, JPY/CAD unsupported, single-day-window offset shifts; \"revenue ≠ profit; no trend\").\n6. Watch one detail: `_read_rows` treats a ragged row as an error and skips fully-blank lines — the trailing newline is handled correctly and is **not** counted in `rows_read` (31, not 32).\n\n**Unresolved limitation:** I had no shell in this session, so all four sections' arithmetic above is hand-computed exact integer arithmetic (every division was small enough to verify by inspection); the implementation should be run against the canonical totals in §4's last block, and a byte-level check of `events.csv` for BOM/CRLF was inferred from the tool rendering of the file (no BOM evident; the workspace `probe.py` exists specifically to confirm this).",
+      "tool_calls": 9,
+      "usage": {
+        "cache_read_tokens": 29184,
+        "input_tokens": 56343,
+        "output_tokens": 4684,
+        "reasoning_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "agent-5",
+    "parent": "agent-2",
+    "level": 3,
+    "status": "failed",
+    "prompt": "You are supporting a read-only review of a small revenue-reconciliation dataset. Do NOT modify any files. Workspace root is relative \".\" and contains SPEC.md, events.csv, fx.csv, probe.py.\n\nTask A (independent numeric verification): Read SPEC.md, events.csv, fx.csv. Using Python 3 stdlib arithmetic ONLY (integers/Fraction/Decimal; no floats), compute the full reconciliation per the SPEC rule order:\n 1. dedupe by event_id keeping FIRST occurrence (4 duplicated ids at file tail: e02,e07,e18,e04)\n 2. exclude status != settled -> non_settled\n 3. convert occurred_at to UTC, exclude outside 2026-11-01..2026-11-03 -> out_of_period\n 4. fx lookup by (UTC date, currency), missing -> unsupported_currency; first-applicable-reason precedence\n 5. convert amount_minor * usd_micros_per_minor / 10000 with HALF-UP rounding to integer USD cents\n 6. sale -> gross; refund -> refund amount; attributed to event's UTC date + channel\n 7. sale_orders = distinct order_ids among included SALE events; also per-day distinct counts; note whether e20's UTC date is 11-02 or 11-03.\n\nDeliver: rows_read, duplicates_removed, the three exclusion counts with a table of which event got which reason, included_events, sale_orders, gross/refund/net USD cents, the 3 daily rows, and the channel rows. Show per-event UTC date, currency, rate used, and the exact pre-rounding fraction (e.g. 3333*11000/10000 = 3666.3) so half-up behaviour is verifiable, especially for e07 (4101*12400), e09 (9001*10900), e19 (1*10800), e24 (125*12600), e26 (99*10900).\n\nTask B (rule-order ambiguity audit): Flag ANY case where SPEC.md's rule order 1..7 could produce an ambiguous or order-dependent answer in THIS dataset. Specifically analyze event e22 (2026-11-04T00:00:00Z, pending, JPY, partner): under the stated order it is excluded as non_settled BEFORE the out_of_period and unsupported_currency checks. State which single bucket it lands in and why. Also analyze whether e27 (CAD) and e13 (JPY) are settled, and what happens for a settled out-of-period JPY row. Also consider: does dedupe-keep-first ever differ from keep-last here (rows are byte-identical)? Does any currency lack a rate on one day but have it on another? Does any event's UTC date differ from its literal local date (e06, e07, e20, e21)?\n\nReturn concise, tabular evidence with exact integers. No file writes.",
+    "result": {
+      "error": {
+        "code": "model_budget",
+        "message": "run model budget or concurrency exhausted"
+      },
+      "result": {
+        "compactions": 0,
+        "model_steps": 12,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 17,
+        "usage": {
+          "cache_read_tokens": 78592,
+          "input_tokens": 112189,
+          "output_tokens": 5529,
+          "reasoning_tokens": 0
+        }
+      },
+      "text": "model_budget: run model budget or concurrency exhausted"
+    }
+  },
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "failed",
+    "prompt": "Read SPEC.md, reconcile events.csv against fx.csv, and deliver analyze.py, analysis.json, and BRIEF.md. Use executable calculations and explain the reconciliation and important caveats.",
+    "result": {
+      "error": {
+        "code": "model_budget",
+        "message": "run model budget or concurrency exhausted"
+      },
+      "result": {
+        "compactions": 0,
+        "model_steps": 11,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 15,
+        "usage": {
+          "cache_read_tokens": 81408,
+          "input_tokens": 95183,
+          "output_tokens": 7840,
+          "reasoning_tokens": 0
+        }
+      },
+      "text": "model_budget: run model budget or concurrency exhausted"
+    }
+  }
+]
