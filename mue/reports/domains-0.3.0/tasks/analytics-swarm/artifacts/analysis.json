@@ -1,0 +1,68 @@
+{
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-03",
+    "timezone": "UTC"
+  },
+  "rows_read": 31,
+  "duplicates_removed": 4,
+  "excluded": {
+    "non_settled": 3,
+    "out_of_period": 2,
+    "unsupported_currency": 2
+  },
+  "included_events": 20,
+  "included_sales": 15,
+  "included_refunds": 5,
+  "sale_orders": 14,
+  "gross_usd_cents": 98801,
+  "refund_usd_cents": 17678,
+  "net_usd_cents": 81123,
+  "daily": [
+    {
+      "date": "2026-11-01",
+      "gross_usd_cents": 29966,
+      "refund_usd_cents": 1500,
+      "net_usd_cents": 28466,
+      "sale_orders": 4
+    },
+    {
+      "date": "2026-11-02",
+      "gross_usd_cents": 38076,
+      "refund_usd_cents": 2288,
+      "net_usd_cents": 35788,
+      "sale_orders": 4
+    },
+    {
+      "date": "2026-11-03",
+      "gross_usd_cents": 30759,
+      "refund_usd_cents": 13890,
+      "net_usd_cents": 16869,
+      "sale_orders": 6
+    }
+  ],
+  "channels": [
+    {
+      "channel": "partner",
+      "gross_usd_cents": 23611,
+      "refund_usd_cents": 1998,
+      "net_usd_cents": 21613,
+      "sale_orders": 4
+    },
+    {
+      "channel": "store",
+      "gross_usd_cents": 33523,
+      "refund_usd_cents": 2180,
+      "net_usd_cents": 31343,
+      "sale_orders": 5
+    },
+    {
+      "channel": "web",
+      "gross_usd_cents": 41667,
+      "refund_usd_cents": 13500,
+      "net_usd_cents": 28167,
+      "sale_orders": 5
+    }
+  ],
+  "currency": "USD cents, exact half-up rounding per event"
+}

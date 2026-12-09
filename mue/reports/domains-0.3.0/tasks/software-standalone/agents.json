@@ -1,0 +1,22 @@
+[
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md and repair billing.py. Implement the contract, write meaningful executable regression tests, run them, and write NOTES.md explaining the defects, decisions, and verification. Deliver the working files, not just a proposed solution.",
+    "result": {
+      "compactions": 1,
+      "model_steps": 16,
+      "stop_reason": "end_turn",
+      "text": "Done — `task_check` reports **verified** with no errors.\n\n## What was delivered\n\n| File | Bytes | sha256 (first 12) |\n|---|---|---|\n| `billing.py` | 4331 | `d20458802fb8` |\n| `test_billing.py` | 15853 | `a7009f84e23b` |\n| `NOTES.md` | 5531 | `a72341e14d6d` |\n| `SPEC.md` (source, unchanged) | 1898 | `fab0b7565f47` ✓ matches pinned hash |\n\nWorkspace contains only these four files (scratch harness and `__pycache__` removed).\n\n## Defects repaired\n1. **No validation** — every malformed input now raises `ValueError` (types, missing fields, `bool` masquerading as `int`, out-of-range prices/quantities/bps) before any computation, with inputs never mutated.\n2. **Per-line discount then summed** — discount is now rounded **once** at invoice level.\n3. **`round()` per line** — replaced by largest-remainder allocation of the already-rounded discount, ties to earlier indexes.\n4. **Banker's rounding + floats** — all arithmetic is exact integer; half-up via `divmod` and `2*remainder >= denominator`.\n5. **Tax on undiscounted subtotal** — tax is now computed on `subtotal - discount`.\n\n## Verification actually run\n- `python -m unittest -v test_billing` → **Ran 38 tests … OK** (exit 0).\n- Regression value proven, not asserted: I re-ran the same suite against a reconstruction of the original implementation — **20 of 38 tests fail (15 failures, 5 errors)**. Harness was scratch and has been deleted.\n- Spec example reproduced exactly: `[1,1,0]`, discount 2, total 1.\n- 30-digit case cross-checked with the exact calculator: subtotal `3000000000000000000000000000022`, discount `…007` (exact .3326 → down), tax `…003` (exact .6655 → up) — both agree with the integer results, confirming no float conversion.\n\n## Limitations (also in NOTES.md)\n- `_validate_lines` accepts a tuple of dicts as well as a list — a deliberate lenient reading of \"must be a list\"; noted, and it still rejects strings/bytes/non-dict rows.\n- Exception messages are not contractual; only `ValueError` is specified.",
+      "tool_calls": 18,
+      "usage": {
+        "cache_read_tokens": 9984,
+        "input_tokens": 161405,
+        "output_tokens": 10209,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

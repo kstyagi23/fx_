@@ -1,0 +1,346 @@
+{
+  "comparison": "One attempt per domain/mode, same inputs and prompts, updated harness/workflow; not a repeated statistical experiment.",
+  "configuration_changes": [
+    "mue 0.2.0 to 0.3.0",
+    "native calculate/task_check added",
+    "artifact/invariant contracts enabled",
+    "soft step extensions, persistent retries, closing reserves and per-child allowances enabled"
+  ],
+  "all": {
+    "before": {
+      "attempts": 10,
+      "native_completed": 4,
+      "mode_compliant_completed": 4,
+      "primary_checks_all_passed": 6,
+      "mean_review_score": 7.4,
+      "model_requests": 410,
+      "wall_seconds": 1307.3175054999883,
+      "cpu_seconds": 19.703125,
+      "avg_cpu_percent_host": 0.07535707629213023,
+      "ram_avg_mib": 16.953740909560725,
+      "ram_sampled_peak_mib": 57.90234375,
+      "provider_usage": {
+        "input_tokens": 3324690,
+        "output_tokens": 215253,
+        "cache_read_tokens": 2372096
+      },
+      "reported_cache_share_percent": 71.34788506597609,
+      "reported_uncached_input_tokens": 952594
+    },
+    "after": {
+      "attempts": 10,
+      "native_completed": 8,
+      "mode_compliant_completed": 5,
+      "primary_checks_all_passed": 8,
+      "mean_review_score": 7.15,
+      "model_requests": 267,
+      "wall_seconds": 2373.01002479998,
+      "cpu_seconds": 12.03125,
+      "avg_cpu_percent_host": 0.025350187892725213,
+      "ram_avg_mib": 16.891163244550143,
+      "ram_sampled_peak_mib": 42.1015625,
+      "provider_usage": {
+        "input_tokens": 2270161,
+        "output_tokens": 108588,
+        "cache_read_tokens": 183808
+      },
+      "reported_cache_share_percent": 8.096694463520429,
+      "reported_uncached_input_tokens": 2086353
+    }
+  },
+  "by_requested_mode": {
+    "standalone": {
+      "before": {
+        "attempts": 5,
+        "native_completed": 3,
+        "mode_compliant_completed": 3,
+        "primary_checks_all_passed": 3,
+        "mean_review_score": 7.6,
+        "model_requests": 108,
+        "wall_seconds": 675.9856495999993,
+        "cpu_seconds": 8.296875,
+        "avg_cpu_percent_host": 0.06136872139896391,
+        "ram_avg_mib": 15.584720222003034,
+        "ram_sampled_peak_mib": 51.69921875,
+        "provider_usage": {
+          "input_tokens": 1012085,
+          "output_tokens": 59627,
+          "cache_read_tokens": 784896
+        },
+        "reported_cache_share_percent": 77.55237949381721,
+        "reported_uncached_input_tokens": 227189
+      },
+      "after": {
+        "attempts": 5,
+        "native_completed": 4,
+        "mode_compliant_completed": 4,
+        "primary_checks_all_passed": 4,
+        "mean_review_score": 7.5,
+        "model_requests": 99,
+        "wall_seconds": 1031.5997816000017,
+        "cpu_seconds": 5.546875,
+        "avg_cpu_percent_host": 0.026884820542501707,
+        "ram_avg_mib": 16.332060492762228,
+        "ram_sampled_peak_mib": 40.7421875,
+        "provider_usage": {
+          "input_tokens": 986247,
+          "output_tokens": 48059,
+          "cache_read_tokens": 60672
+        },
+        "reported_cache_share_percent": 6.151805784960562,
+        "reported_uncached_input_tokens": 925575
+      }
+    },
+    "swarm": {
+      "before": {
+        "attempts": 5,
+        "native_completed": 1,
+        "mode_compliant_completed": 1,
+        "primary_checks_all_passed": 3,
+        "mean_review_score": 7.2,
+        "model_requests": 302,
+        "wall_seconds": 631.331855899989,
+        "cpu_seconds": 11.40625,
+        "avg_cpu_percent_host": 0.09033482069220103,
+        "ram_avg_mib": 18.41959176144792,
+        "ram_sampled_peak_mib": 57.90234375,
+        "provider_usage": {
+          "input_tokens": 2312605,
+          "output_tokens": 155626,
+          "cache_read_tokens": 1587200
+        },
+        "reported_cache_share_percent": 68.63255938649272,
+        "reported_uncached_input_tokens": 725405
+      },
+      "after": {
+        "attempts": 5,
+        "native_completed": 4,
+        "mode_compliant_completed": 1,
+        "primary_checks_all_passed": 4,
+        "mean_review_score": 6.8,
+        "model_requests": 168,
+        "wall_seconds": 1341.4102431999781,
+        "cpu_seconds": 6.484375,
+        "avg_cpu_percent_host": 0.024169992114162295,
+        "ram_avg_mib": 17.3211363117458,
+        "ram_sampled_peak_mib": 42.1015625,
+        "provider_usage": {
+          "input_tokens": 1283914,
+          "output_tokens": 60529,
+          "cache_read_tokens": 123136
+        },
+        "reported_cache_share_percent": 9.59067351863131,
+        "reported_uncached_input_tokens": 1160778
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task": "analytics-standalone",
+      "identical_prompt_and_inputs": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 8,
+      "after_score": 6.5,
+      "before_requests": 15,
+      "after_requests": 18
+    },
+    {
+      "task": "analytics-swarm",
+      "identical_prompt_and_inputs": true,
+      "before_status": "failed",
+      "after_status": "completed",
+      "before_mode_valid": false,
+      "after_mode_valid": false,
+      "before_score": 6.5,
+      "after_score": 6,
+      "before_requests": 64,
+      "after_requests": 10
+    },
+    {
+      "task": "finance-standalone",
+      "identical_prompt_and_inputs": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 6.5,
+      "after_score": 7,
+      "before_requests": 13,
+      "after_requests": 8
+    },
+    {
+      "task": "finance-swarm",
+      "identical_prompt_and_inputs": true,
+      "before_status": "failed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": false,
+      "before_score": 6.5,
+      "after_score": 6,
+      "before_requests": 64,
+      "after_requests": 42
+    },
+    {
+      "task": "logistics-standalone",
+      "identical_prompt_and_inputs": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 9,
+      "after_score": 9.5,
+      "before_requests": 13,
+      "after_requests": 21
+    },
+    {
+      "task": "logistics-swarm",
+      "identical_prompt_and_inputs": true,
+      "before_status": "failed",
+      "after_status": "completed",
+      "before_mode_valid": false,
+      "after_mode_valid": false,
+      "before_score": 7,
+      "after_score": 7,
+      "before_requests": 64,
+      "after_requests": 35
+    },
+    {
+      "task": "research-standalone",
+      "identical_prompt_and_inputs": true,
+      "before_status": "failed",
+      "after_status": "paused",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 7,
+      "after_score": 6.5,
+      "before_requests": 33,
+      "after_requests": 35
+    },
+    {
+      "task": "research-swarm",
+      "identical_prompt_and_inputs": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 8.5,
+      "after_score": 8,
+      "before_requests": 59,
+      "after_requests": 46
+    },
+    {
+      "task": "software-standalone",
+      "identical_prompt_and_inputs": true,
+      "before_status": "failed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 7.5,
+      "after_score": 8,
+      "before_requests": 34,
+      "after_requests": 17
+    },
+    {
+      "task": "software-swarm",
+      "identical_prompt_and_inputs": true,
+      "before_status": "failed",
+      "after_status": "paused",
+      "before_mode_valid": false,
+      "after_mode_valid": false,
+      "before_score": 7.5,
+      "after_score": 7,
+      "before_requests": 51,
+      "after_requests": 35
+    }
+  ],
+  "instruction_prefix_evidence": {
+    "before": {
+      "analytics-standalone": {
+        "root_turn_request_records": 15,
+        "distinct_instruction_hashes": 1
+      },
+      "analytics-swarm": {
+        "root_turn_request_records": 12,
+        "distinct_instruction_hashes": 1
+      },
+      "finance-standalone": {
+        "root_turn_request_records": 12,
+        "distinct_instruction_hashes": 1
+      },
+      "finance-swarm": {
+        "root_turn_request_records": 31,
+        "distinct_instruction_hashes": 1
+      },
+      "logistics-standalone": {
+        "root_turn_request_records": 13,
+        "distinct_instruction_hashes": 1
+      },
+      "logistics-swarm": {
+        "root_turn_request_records": 12,
+        "distinct_instruction_hashes": 1
+      },
+      "research-standalone": {
+        "root_turn_request_records": 32,
+        "distinct_instruction_hashes": 1
+      },
+      "research-swarm": {
+        "root_turn_request_records": 18,
+        "distinct_instruction_hashes": 1
+      },
+      "software-standalone": {
+        "root_turn_request_records": 32,
+        "distinct_instruction_hashes": 1
+      },
+      "software-swarm": {
+        "root_turn_request_records": 32,
+        "distinct_instruction_hashes": 1
+      }
+    },
+    "after": {
+      "analytics-standalone": {
+        "root_turn_request_records": 18,
+        "distinct_instruction_hashes": 18
+      },
+      "analytics-swarm": {
+        "root_turn_request_records": 10,
+        "distinct_instruction_hashes": 10
+      },
+      "finance-standalone": {
+        "root_turn_request_records": 8,
+        "distinct_instruction_hashes": 8
+      },
+      "finance-swarm": {
+        "root_turn_request_records": 17,
+        "distinct_instruction_hashes": 17
+      },
+      "logistics-standalone": {
+        "root_turn_request_records": 21,
+        "distinct_instruction_hashes": 21
+      },
+      "logistics-swarm": {
+        "root_turn_request_records": 15,
+        "distinct_instruction_hashes": 15
+      },
+      "research-standalone": {
+        "root_turn_request_records": 32,
+        "distinct_instruction_hashes": 32
+      },
+      "research-swarm": {
+        "root_turn_request_records": 30,
+        "distinct_instruction_hashes": 30
+      },
+      "software-standalone": {
+        "root_turn_request_records": 16,
+        "distinct_instruction_hashes": 16
+      },
+      "software-swarm": {
+        "root_turn_request_records": 14,
+        "distinct_instruction_hashes": 14
+      }
+    },
+    "interpretation": "Changing system/instruction prefixes is cache-hostile. Provider cache measurements are observational; this alone does not isolate all latency causes."
+  }
+}

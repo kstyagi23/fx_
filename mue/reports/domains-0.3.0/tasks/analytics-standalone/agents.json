@@ -1,0 +1,22 @@
+[
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md, reconcile events.csv against fx.csv, and deliver analyze.py, analysis.json, and BRIEF.md. Use executable calculations and explain the reconciliation and important caveats.",
+    "result": {
+      "compactions": 0,
+      "model_steps": 17,
+      "stop_reason": "end_turn",
+      "text": "All quoted percentages check out (42.17 %, 76.37 %, 124.29 %, 14.79 %). Deliverables are complete and verified.\n\n## Summary\n\n**Deliverables** (all in workspace root): `analyze.py`, `analysis.json`, `BRIEF.md`. Sources `events.csv`, `fx.csv`, `SPEC.md` were left untouched (hashes match the contract).\n\n**`analyze.py`** — standard-library CLI `python analyze.py events.csv fx.csv analysis.json`. Computes everything from the input paths (no embedded answers), validates negative amounts/unknown kinds/conflicting FX rates, and does all money math in exact integer/`Fraction` arithmetic with explicit half-up rounding per event.\n\n**Reconciliation** (31 rows → 20 included):\n- 4 byte-identical duplicate rows dropped (`e02`, `e04`, `e07`, `e18` kept first)\n- 3 `non_settled` (`e04` pending, `e12` cancelled, `e22` pending) — tested before any date/currency rule\n- 2 `out_of_period` (`e21` → Oct 31 22:30Z, `e20` → Nov 4 01:30Z); `e06`'s local Oct 31 date converts to Nov 1 and is **included**\n- 2 `unsupported_currency` (`e13` JPY, `e27` CAD — settled and in period, but absent from `fx.csv`)\n\n**Results (USD cents, computed):** gross 98,801; refunds 17,678; net 81,123; 14 distinct sale orders. Daily: Nov 1 29,966/1,500/28,466 (4 orders); Nov 2 38,076/2,288/35,788 (4); Nov 3 30,759/13,890/16,869 (6). Channels: partner 23,611/1,998/21,613; store 33,523/2,180/31,343; web 41,667/13,500/28,167.\n\n**Strongest observation:** web carries the most gross (42.2 %) but the worst net, because it absorbs 76.4 % of all refunds — a 32.40 % refund rate vs 6.50 % (store) and 8.46 % (partner).\n\n**Verification actually run:** `task_check` → `verified`, no errors, all 7 arithmetic identities (daily and channel sums against totals, gross − refunds = net) and all source hashes confirmed; the CLI was re-run end-to-end; rounding ties cross-checked independently (`e07` 50.85→51, `e24` 1.575→2, `e26` 1.0791→1, `e19` 1.08→0) and the funnel identity 31−4−3−2−2=20 checked.\n\n**Limitations:** 20 included events is far too small for any channel percentage to be statistically meaningful, and three days establish no trend; revenue is not profit (no costs/fees/taxes); excluded JPY/CAD revenue is real but uncounted, so partner/store totals are floored; per-event half-up rounding can differ by a cent from rounding aggregates; deduplication assumes repeated IDs are identical.",
+      "tool_calls": 18,
+      "usage": {
+        "cache_read_tokens": 10752,
+        "input_tokens": 181710,
+        "output_tokens": 6948,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

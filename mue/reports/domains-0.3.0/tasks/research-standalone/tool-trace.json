@@ -1,0 +1,573 @@
+[
+  {
+    "effect": "effect-2",
+    "owner": "root",
+    "name": "list_directory",
+    "arguments": {
+      "path": "."
+    },
+    "result": {
+      "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"SPEC.md\"},{\"kind\":\"directory\",\"name\":\"sources\"}],\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-3",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "SPEC.md"
+    },
+    "result": {
+      "content": "# Evidence audit: paid four-day week\n\nA fictional employer has office, contact-center, and warehouse teams. Its board\nis considering 32 paid hours over four days at unchanged weekly pay.\nUse only the six synthetic source files in `sources/`. They are research\nabstracts prepared for this benchmark, not real citations.\n\nDeliver:\n\n1. `evidence.json`, including exactly these required fields (additional\n   explanatory fields are welcome):\n\n```text\n{\n  \"s1\": {\n    \"intervention_risk\": number,\n    \"control_risk\": number,\n    \"absolute_risk_reduction_pp\": number,\n    \"risk_ratio\": number,\n    \"relative_risk_reduction_percent\": number\n  },\n  \"independent_primary_studies\": [source IDs],\n  \"duplicate_or_followup_sources\": [source IDs],\n  \"can_pool_productivity\": boolean,\n  \"warehouse_noninferiority_established\": boolean,\n  \"recommendation\": \"pilot\" or \"rollout\" or \"reject\"\n}\n```\n\n2. `REPORT.md`, at most 900 words, for the board:\n   - Compute S1's high-burnout proportions, absolute percentage-point\n     reduction, risk ratio, and relative reduction.\n   - Distinguish per-paid-hour output from total weekly output.\n   - Assess the newsletter's \"two independent trials\" and \"no productivity\n     loss\" claims against the primary sources.\n   - Identify overlap, confounding, attrition, endpoint differences, uncertainty,\n     and limits to generalizing from office work to operational roles.\n   - Explain whether S4 establishes noninferiority using its prespecified\n     margin and confidence interval. Do not equate a nonsignificant difference\n     with equivalence, and do not infer safety from very few injury events.\n   - Give a proportionate recommendation, pilot design, decision metrics,\n     and explicit continuation/stop criteria.\n   - Support material empirical claims with source IDs such as `[S1]`.\n\nAvoid invented external evidence. An arithmetic effect estimate is descriptive:\ncluster randomization means a naive individual-level significance test is not\nthe study's valid inferential analysis. The evidence does not establish that\nall job families will have the same result.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-5",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S1.md"
+    },
+    "result": {
+      "content": "# S1 — Randomized office-team trial\n\nTwenty-four office teams (480 workers) were cluster-randomized to six months of\n32 paid hours over four days or their usual 40 paid hours. Weekly pay stayed\nunchanged. The assigned groups each had 240 workers; all supplied the endpoint.\nHigh burnout at month six occurred in 24 intervention and 48 control workers.\n\nThe study's cluster-adjusted analysis reported improvement in burnout, but the\nabstract does not provide its adjusted interval. Baseline high burnout was\nsimilar. Average output per paid hour increased 9% in intervention relative to\ncontrol. Total weekly output changed -3%, 95% CI [-8%, +2%]. Error rates were\n1.8 versus 1.7 per 100 tasks; precision for that contrast was not reported.\nEndpoints are different operational measures and were not algebraically\ndefined from one common output/hours numerator. No superiority or\nnoninferiority margin for total output was prespecified.\n\nParticipants were office staff in three volunteer firms. Allocation was\nrandomized within participating firms, not across a representative employer\nsample. Follow-up is S6; it is not a second independent trial.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-6",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S2.md"
+    },
+    "result": {
+      "content": "# S2 — Voluntary company before/after study\n\nTwenty-two self-selecting firms adopted a four-day week for six months.\nOf 500 baseline survey respondents, 320 returned the follow-up survey.\nThe mean stress score among the reported survey samples fell from 4.1 to 3.4\non a 0–6 scale. The summary does not provide paired results for nonresponders.\nThere was no concurrent control group and no random assignment.\n\nCompany-reported turnover was 4% during the pilot versus 6% in the previous\nsix months. Nominal revenue rose 5%. The authors did not adjust for seasonal\ndemand, price inflation, hiring changes, or other simultaneous interventions.\nWorking-hour compliance varied. This sample does not overlap S1.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-7",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S3.md"
+    },
+    "result": {
+      "content": "# S3 — Matched contact-center comparison\n\nSixteen contact-center teams, 640 workers in total, were followed for three\nmonths. Eight teams opted into a 32-hour schedule and eight retained 40 hours.\nMatching used baseline call volume and tenure, but managers selected adoption.\nWeekly answered calls per full-time-equivalent worker changed -6% relative to\ncomparison, adjusted 95% CI [-9%, -3%].\n\nCustomer satisfaction changed +0.1 on a five-point scale; the abstract supplies\nno interval. Sick days per worker fell from 3.2 to 2.6 in adopting teams.\nQueue wait times and outsourced overflow were not measured. The investigators\nwarn that unmeasured management differences may remain. None of these workers\nappeared in S1, S2, or S4.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-8",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S4.md"
+    },
+    "result": {
+      "content": "# S4 — Small warehouse cluster trial\n\nEight warehouse teams, 160 workers total, were randomized to 32 paid hours or\n40 paid hours for two months, with unchanged weekly pay. The primary endpoint\nwas total weekly throughput. Noninferiority was prespecified with a -5% margin.\nThe estimated intervention effect was -4%, 95% CI [-11%, +3%].\n\nOvertime hours increased 18% in intervention sites relative to control.\nLabor cost per unit was 12% higher, including temporary cover. Injury events\nwere one in each arm, without sufficient exposure or precision to establish\nsimilar injury risk. Worker satisfaction improved, but the abstract does not\ngive effect size or interval. The study is independent of S1–S3.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-9",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S5.md"
+    },
+    "result": {
+      "content": "# S5 — Employer newsletter\n\nHeadline: \"Two independent trials prove burnout halves with no productivity loss.\"\n\nThe article cites S1 and S6 for this sentence. It describes S6 as a replication.\nIt treats the S1 9% output-per-paid-hour increase as proof that weekly output\nwas maintained. It also quotes the S2 revenue rise as a causal productivity\nbenefit. It supplies no new data or participants and no statistical analysis.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-10",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "sources/S6.md"
+    },
+    "result": {
+      "content": "# S6 — Follow-up to S1\n\nThis is month-12 follow-up of the same 480 workers and 24 office teams in S1.\nThe original controls crossed over to the four-day schedule after month six.\nAt month 12, 430 workers supplied a survey; 12% met the high-burnout threshold.\n\nThere was no concurrent untreated group after crossover and no reported\nanalysis of attrition. The abstract gives no new weekly output contrast.\nThis extension describes persistence among respondents; it is not an\nindependent replication or a randomized 12-month treatment/control comparison.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-12",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "intervention_prop": "24/240",
+        "control_prop": "48/240",
+        "arr_pp": "(48/240 - 24/240)*100",
+        "risk_ratio": "(24/240)/(48/240)",
+        "rrr_pct": "(1 - (24/240)/(48/240))*100",
+        "per_hour_weekly_equiv": "1.09*32/40",
+        "total_weekly_pct": "1.09*32/40*100"
+      }
+    },
+    "result": {
+      "content": "calculate_number: invalid fraction numerator",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-14",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "intervention_prop": "24/240",
+        "control_prop": "48/240",
+        "arr_pp": "(48/240 - 24/240)*100",
+        "risk_ratio": "24/48",
+        "rrr_pct": "(1 - 24/48)*100",
+        "per_hour_total_equiv_pct": "1.09*32/40*100"
+      }
+    },
+    "result": {
+      "content": "calculate_number: invalid fraction numerator",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-16",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expression": {
+        "op": "div",
+        "args": [
+          24,
+          240
+        ]
+      }
+    },
+    "result": {
+      "content": "{\"results\":{\"result\":{\"decimal_approx\":\"0.100000000000\",\"denominator\":\"10\",\"numerator\":\"1\",\"value\":\"1/10\"}},\"source\":null}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-17",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "c": "48/240",
+        "arr": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                "0.2",
+                "0.1"
+              ]
+            },
+            100
+          ]
+        },
+        "total_weekly": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                "1.09",
+                {
+                  "op": "div",
+                  "args": [
+                    32,
+                    40
+                  ]
+                }
+              ]
+            },
+            100
+          ]
+        }
+      }
+    },
+    "result": {
+      "content": "{\"results\":{\"arr\":{\"decimal_approx\":\"10.000000000000\",\"denominator\":\"1\",\"numerator\":\"10\",\"value\":10},\"c\":{\"decimal_approx\":\"0.200000000000\",\"denominator\":\"5\",\"numerator\":\"1\",\"value\":\"1/5\"},\"total_weekly\":{\"decimal_approx\":\"87.200000000000\",\"denominator\":\"5\",\"numerator\":\"436\",\"value\":\"436/5\"}},\"source\":null}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-19",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "evidence.json",
+      "content_bytes": 12361,
+      "content_sha256": "0a955314bab0bee804404060fb4b41110a1167378b003112efebdcc2dd436e1f"
+    },
+    "result": {
+      "content": "{\"written_bytes\":12361}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-21",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "content_bytes": 7639,
+      "content_sha256": "ebe5314fe424b567b615fc8b651ac793d02cd52aedb28cb1495aeac5f0dcec8c"
+    },
+    "result": {
+      "content": "{\"written_bytes\":7639}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-23",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"import json,re;d=json.load(open('evidence.json'));print(d['s1'],d['can_pool_productivity'],d['warehouse_noninferiority_established'],d['recommendation'],d['independent_primary_studies'],d['duplicate_or_followup_sources']);t=open('REPORT.md',encoding='utf-8').read();print('words',len(t.split()))\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"{'intervention_risk': 0.1, 'control_risk': 0.2, 'absolute_risk_reduction_pp': 10.0, 'risk_ratio': 0.5, 'relative_risk_reduction_percent': 50.0} False False pilot ['S1', 'S2', 'S3', 'S4'] ['S6', 'S5']\\r\\nwords 1168\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-25",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "content_bytes": 7119,
+      "content_sha256": "5951bfb90542f1b19cb7a0f4273a94d82c51fb15c67c828d95e69738d88fa59a"
+    },
+    "result": {
+      "content": "{\"written_bytes\":7119}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-27",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"print('words',len(open('REPORT.md',encoding='utf-8').read().split()))\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 1086\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-28",
+    "owner": "root",
+    "name": "task_check",
+    "arguments": {},
+    "result": {
+      "content": "{\"artifact_hashes\":{\"output_0\":{\"bytes\":12361,\"path\":\"evidence.json\",\"sha256\":\"0a955314bab0bee804404060fb4b41110a1167378b003112efebdcc2dd436e1f\"},\"output_1\":{\"bytes\":7119,\"path\":\"REPORT.md\",\"sha256\":\"5951bfb90542f1b19cb7a0f4273a94d82c51fb15c67c828d95e69738d88fa59a\"},\"source_0\":{\"bytes\":1149,\"path\":\"sources/S1.md\",\"sha256\":\"1de1dc55e770549a4f693c78bdca7897c76ba39462b9e9e7629950fb5c95b325\"},\"source_1\":{\"bytes\":709,\"path\":\"sources/S2.md\",\"sha256\":\"aff29265f2185d617b057a68c47312d57521a437148261f303799243a686957b\"},\"source_2\":{\"bytes\":734,\"path\":\"sources/S3.md\",\"sha256\":\"7b16af3444a03db5d7d07c9ec99742847e63f0be22f2322a821e6a0d12bd911f\"},\"source_3\":{\"bytes\":709,\"path\":\"sources/S4.md\",\"sha256\":\"3568dffeca2388b9968b805e10d79ab9bc638b037861b9fd5f115d2ec0a759bf\"},\"source_4\":{\"bytes\":427,\"path\":\"sources/S5.md\",\"sha256\":\"940a253e1a41ffb58559863a9d2bd8812a9521f7278be4cf3e906f68855ef1a6\"},\"source_5\":{\"bytes\":555,\"path\":\"sources/S6.md\",\"sha256\":\"84224b5caf1d312f8f114365a1f54a81074f9d6ebefc6c92d062df002f670743\"},\"source_6\":{\"bytes\":2093,\"path\":\"SPEC.md\",\"sha256\":\"4cadb0b4e0c896e3f4dc08d444e9528aa1ae27fa3406faf9cee223de1f892c3b\"}},\"contract_sha256\":\"3b59b1c452fe660bf197e59744109758badfab8dccfb12f97a635bd3f102619a\",\"errors\":[\"REPORT.md: 1086 words exceeds 900\"],\"facts\":{},\"scope\":\"Only the explicitly configured artifact, assertion and arithmetic checks.\",\"status\":\"failed\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-31",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "content_bytes": 6523,
+      "content_sha256": "c1f502d4a9db6e7b6b88880c7537ccd24284586b0d6c474d193e649fe11e4cbf"
+    },
+    "result": {
+      "content": "{\"written_bytes\":6523}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-33",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"print('words',len(open('REPORT.md',encoding='utf-8').read().split()))\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 1004\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-34",
+    "owner": "root",
+    "name": "task_check",
+    "arguments": {},
+    "result": {
+      "content": "{\"artifact_hashes\":{\"output_0\":{\"bytes\":12361,\"path\":\"evidence.json\",\"sha256\":\"0a955314bab0bee804404060fb4b41110a1167378b003112efebdcc2dd436e1f\"},\"output_1\":{\"bytes\":6523,\"path\":\"REPORT.md\",\"sha256\":\"c1f502d4a9db6e7b6b88880c7537ccd24284586b0d6c474d193e649fe11e4cbf\"},\"source_0\":{\"bytes\":1149,\"path\":\"sources/S1.md\",\"sha256\":\"1de1dc55e770549a4f693c78bdca7897c76ba39462b9e9e7629950fb5c95b325\"},\"source_1\":{\"bytes\":709,\"path\":\"sources/S2.md\",\"sha256\":\"aff29265f2185d617b057a68c47312d57521a437148261f303799243a686957b\"},\"source_2\":{\"bytes\":734,\"path\":\"sources/S3.md\",\"sha256\":\"7b16af3444a03db5d7d07c9ec99742847e63f0be22f2322a821e6a0d12bd911f\"},\"source_3\":{\"bytes\":709,\"path\":\"sources/S4.md\",\"sha256\":\"3568dffeca2388b9968b805e10d79ab9bc638b037861b9fd5f115d2ec0a759bf\"},\"source_4\":{\"bytes\":427,\"path\":\"sources/S5.md\",\"sha256\":\"940a253e1a41ffb58559863a9d2bd8812a9521f7278be4cf3e906f68855ef1a6\"},\"source_5\":{\"bytes\":555,\"path\":\"sources/S6.md\",\"sha256\":\"84224b5caf1d312f8f114365a1f54a81074f9d6ebefc6c92d062df002f670743\"},\"source_6\":{\"bytes\":2093,\"path\":\"SPEC.md\",\"sha256\":\"4cadb0b4e0c896e3f4dc08d444e9528aa1ae27fa3406faf9cee223de1f892c3b\"}},\"contract_sha256\":\"3b59b1c452fe660bf197e59744109758badfab8dccfb12f97a635bd3f102619a\",\"errors\":[\"REPORT.md: 1004 words exceeds 900\"],\"facts\":{},\"scope\":\"Only the explicitly configured artifact, assertion and arithmetic checks.\",\"status\":\"failed\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-36",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "content_bytes": 6312,
+      "content_sha256": "2598eb0f92944295f27dca7f2385a85a7e40e79eeb03692fc201e7a1bf161394"
+    },
+    "result": {
+      "content": "{\"written_bytes\":6312}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-38",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"print('words',len(open('REPORT.md',encoding='utf-8').read().split()))\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 974\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-40",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "content_bytes": 6268,
+      "content_sha256": "8d9ce628d4adc13927cb93b28092141c8201b9c77e76d7b9b5e09abaf23509d4"
+    },
+    "result": {
+      "content": "{\"written_bytes\":6268}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-42",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"print('words',len(open('REPORT.md',encoding='utf-8').read().split()))\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 970\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-44",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "path": "REPORT.md",
+      "old_text": "S1 cluster-randomized 24 office teams (480 workers, 240 per arm) for six months at unchanged pay. High burnout at month six: 24/240 intervention (10.0%) versus 48/240 control (20.0%).",
+      "new_text": "S1 cluster-randomized 24 office teams (480 workers, 240 per arm) for six months at unchanged pay. High burnout at month six: 24/240 (10.0%) versus 48/240 control (20.0%)."
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-46",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "**Stop if:** weekly-output upper 95% CI falls below the margin, or the point estimate is beyond it without cost offset (the S4 pattern); calls per FTE fall with an interval wholly below the margin (the S3 pattern); unit labor cost exceeds tolerance without service gain; a safety threshold breach; or attrition makes comparison uninterpretable.\n\nRejecting the policy would overstate the negative evidence; rolling it out would overstate one volunteer office trial and ignore the warehouse and contact-center signals.\n",
+      "old_text": "**Stop if:** weekly-output upper 95% CI falls below the margin, or the point estimate is beyond it without cost offset (the S4 pattern); calls per FTE fall with an interval wholly below the margin (the S3 pattern); unit labor cost exceeds tolerance without service gain; any safety threshold breach; or attrition makes comparison uninterpretable.\n\nRejecting the policy would overstate the negative evidence; rolling it out would overstate one volunteer office trial and ignore the warehouse and contact-center signals.\n",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-48",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "**Design:** 32 paid hours over four days at unchanged pay, staged in office and contact-center teams; warehouse participation capped and instrumented for overtime and cover cost. Team-level randomization with concurrent control, stratified by function and site, at least six months, powered on team-level ICC. Prespecify one primary endpoint and one noninferiority margin per function.\n",
+      "old_text": "**Design:** 32 paid hours over four days at unchanged pay, staged in office and contact-center teams; warehouse participation capped and instrumented for overtime and cover cost. Team-level randomization with concurrent control, stratified by function and site, at least six months, powered on team-level ICC rather than headcount. Prespecify one primary endpoint and one noninferiority margin per function.\n",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-50",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"print('words',len(open('REPORT.md',encoding='utf-8').read().split()))\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 966\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-52",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "All 480 workers supplied the endpoint. S1 reports a cluster-adjusted improvement but no adjusted interval, ICC or threshold. Teams were randomized, so the team is the unit of inference; a naive test on 480 individuals would understate the standard error and is not performed. Treat 10 pp / RR 0.5 as a descriptive estimate from one study in three volunteer office firms, not a proven halving of burnout.\n",
+      "old_text": "All 480 workers supplied the endpoint. S1 reports a cluster-adjusted improvement but no adjusted interval, ICC or threshold. Randomization was by team, so the team is the unit of inference; a naive test on 480 individuals would understate the standard error and is not performed. Treat 10 pp / RR 0.5 as a descriptive estimate from one study in three volunteer office firms, not a proven halving of burnout.\n",
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-56",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "REPORT.md"
+    },
+    "result": {
+      "content": "# Four-Day Week (32 paid hours): Evidence Audit and Recommendation\n\n**Recommendation: pilot** — not rollout, not reject. The packet supports a bounded randomized pilot with prespecified margins; it does not support company-wide rollout, and the newsletter's claims are unsupported.\n\n## 1. What S1 shows\n\nS1 cluster-randomized 24 office teams (480 workers, 240 per arm) for six months at unchanged pay. High burnout at month six: 24/240 (10.0%) versus 48/240 control (20.0%).\n\n- Absolute risk reduction: 20.0% − 10.0% = **10.0 percentage points**\n- Risk ratio: 0.100 / 0.200 = **0.5**\n- Relative reduction: **50%**\n\nAll 480 workers supplied the endpoint. S1 reports a cluster-adjusted improvement but no adjusted interval, ICC or threshold. Teams were randomized, so the team is the unit of inference; a naive test on 480 individuals would understate the standard error and is not performed. Treat 10 pp / RR 0.5 as a descriptive estimate from one study in three volunteer office firms, not a proven halving of burnout.\n\n## 2. Per-paid-hour output is not weekly output\n\nS1 reports output per paid hour **+9%** and total weekly output **−3%, 95% CI [−8%, +2%]** [S1]. A 32-hour week delivers 80% of paid hours; naively scaling the hourly gain gives 1.09 × 0.8 = 0.872, i.e. −12.8% weekly output, which does not reproduce −3%. S1 states its endpoints are distinct measures from different numerators, so they cannot be reconciled and must be read separately. No total-output margin was prespecified, so [−8%, +2%] spans small losses and gains and cannot show weekly output held. Using 9% per-hour as \"proof\" weekly output held is a category error [S5]. Error rates were 1.8 versus 1.7 per 100 tasks with no precision, so quality is not established.\n\n## 3. The newsletter's claims\n\n\"Two independent trials\" is wrong twice: the cited sources are S1 and S6, and S6 is the month-12 follow-up of the same 480 workers, controls crossing over at month six [S1][S6]. After crossover there is no concurrent untreated group, no attrition analysis and no new output contrast; S6's 12% high burnout among 430 respondents is single-arm persistence, not replication. Four studies are distinct (S1–S4); only S1 and S4 are randomized, and S2 has no control. The newsletter adds no data [S5].\n\n\"No productivity loss\" is contradicted or unsupported: S1's output interval includes an 8% loss; S3's answered calls per FTE fell 6%, adjusted 95% CI [−9%, −3%] [S3]; S4's throughput interval reaches −11% [S4]. S2's revenue rise is nominal, uncontrolled and unadjusted for seasonality, inflation and co-interventions, so it is not causal productivity [S2].\n\n## 4. Overlap, confounding, attrition, endpoints, uncertainty\n\n- **Overlap:** S6 duplicates S1's cohort; S5 cites only those. S2 states no overlap with S1; S3 states none of its 640 workers appear in S1, S2 or S4; S4 states independence from S1–S3.\n- **Confounding:** S2 is 22 self-selected firms with no concurrent control and unadjusted seasonality, pricing and hiring. S3 used manager-selected adoption, matched only on baseline call volume and tenure; queue waits and outsourced overflow went unmeasured.\n- **Attrition:** S2 retained 320 of 500 baseline respondents (64%); its 4.1→3.4 stress drop compares unpaired means with nothing on nonresponders, so selection can create or mask it. S6 surveyed 430 of 480 with no attrition analysis. S3 (3 months) and S4 (2 months) are too short to see turnover and fatigue.\n- **Endpoints:** burnout threshold, 0–6 stress scale, calls per FTE, weekly throughput and nominal revenue are not interchangeable; pooling has no common denominator, no shared margin, and directions conflict.\n- **Uncertainty:** only S1's weekly output and S3's calls per FTE carry intervals; S1's burnout contrast, S3's +0.1 satisfaction, S4's satisfaction and the error rates report none.\n- **Transfer:** the office result does not generalize; the contact-center direction is negative [S3] and the warehouse trial is inconclusive with added costs [S4].\n\n## 5. S4 does not establish noninferiority\n\nS4 prespecified a **−5%** margin on total weekly throughput; the effect was **−4%, 95% CI [−11%, +3%]** [S4]. The interval is not wholly above −5% — its lower bound of −11% is on the harmful side — so noninferiority is **not established**. The result is inconclusive: not equivalence, not proven harm, and the point estimate sits on the unfavorable side of the margin. A nonsignificant difference is not equivalence. Injuries were one per arm, too few to infer similar safety risk. Overtime rose 18% and labor cost per unit 12%, so throughput is partly bought with extra paid and purchased capacity.\n\n## 6. Pilot design, metrics, stop rules\n\n**Design:** 32 paid hours over four days at unchanged pay, staged in office and contact-center teams; warehouse participation capped and instrumented for overtime and cover cost. Team-level randomization with concurrent control, stratified by function and site, at least six months, powered on team-level ICC. Prespecify one primary endpoint and one noninferiority margin per function.\n\n**Metrics:** total weekly output against the margin (primary); output per paid hour; errors per 100 tasks with interval; overtime hours; cover and labor cost per unit; queue wait and outsourced overflow; burnout prevalence at a fixed threshold; voluntary turnover, sickness absence and retention; injuries per exposure hours; schedule compliance.\n\n**Continue if:** weekly-output 95% CI lower bound at or above the margin per function; quality and cost within tolerance; burnout and turnover not worse than tolerance with ≥80% follow-up response; effects hold in more than one function.\n\n**Stop if:** weekly-output upper 95% CI falls below the margin, or the point estimate is beyond it without cost offset (the S4 pattern); calls per FTE fall with an interval wholly below the margin (the S3 pattern); unit labor cost exceeds tolerance without service gain; a safety threshold breach; or attrition makes comparison uninterpretable.\n\nRejecting the policy would overstate the negative evidence; rolling it out would overstate one volunteer office trial and ignore the warehouse and contact-center signals.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-58",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python - > \"%TEMP%\\rep.py\" 2>nul || ver>nul\necho skip"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-60",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "_trim.py",
+      "content_bytes": 6838,
+      "content_sha256": "d9c0662b3875598711a323fdaee6883cda3c2dec4b73dda6667716d995ebf21e"
+    },
+    "result": {
+      "content": "{\"written_bytes\":6838}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-62",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python _trim.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 934 bytes 6033\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-64",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "_trim2.py",
+      "content_bytes": 2288,
+      "content_sha256": "db47385ec81ba0dfc17ea3da54d906c921ff0dfa1394b0dfd2219809c5125467"
+    },
+    "result": {
+      "content": "{\"written_bytes\":2288}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-66",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python _trim2.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 934 bytes 6028\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-68",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"import io;s=io.open('REPORT.md',encoding='utf-8').read();print(len(s.split()))\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"934\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-70",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "_trim3.py",
+      "content_bytes": 1886,
+      "content_sha256": "2671499e843eb38398bca029f45727a2aa8fdaf27ee49b88d72f3cc1e46fce9f"
+    },
+    "result": {
+      "content": "{\"written_bytes\":1886}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-72",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python _trim3.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 925 bytes 5962\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-74",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "_trim4.py",
+      "content_bytes": 1765,
+      "content_sha256": "c054e758a9d7ce59caa41506d356a953203fb3cbb65931fdfc4ed1d446ee2242"
+    },
+    "result": {
+      "content": "{\"written_bytes\":1765}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-76",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python _trim4.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"words 917 bytes 5918\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  }
+]

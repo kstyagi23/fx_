@@ -1,0 +1,146 @@
+{
+  "run_id": "run-18efa23f5efc9610-8bcc",
+  "status": "completed",
+  "text": "All three deliverables are in place and verified.\n\n## Deliverables\n| File | Bytes | SHA-256 |\n|---|---|---|\n| `forecast.py` | 5,770 | `274e2ab6…d0f92c` |\n| `forecast.json` | 5,300 | `4a52c097…dd9b0e` |\n| `BOARD.md` | 9,211 | `a2809a33…0ee13` |\n\n`audit_forecast.py` (independent fraction-based reimplementation) is kept as supporting evidence.\n\n## Verification actually run\n- `task_check`: **status `verified`**, `errors: []`. Contract facts confirm every month's `ending_cash` — base 4,250,000 / 1,500,000 / 1,500,000 / 1,927,372 / 3,677,372 / 4,752,372; stress 3,200,000 / 420,000 / **−120,000** / 400,000 / 1,180,000 / 1,220,000.\n- CLI rerun to a scratch file: exit 0, `fc /b` reports **no differences** vs delivered `forecast.json` — the artifact is the CLI-generated file.\n- `audit_forecast.py`: exit 0, `ALL CHECKS PASS` — receipts ledgers close (base 36,100,000 = 37.5M + 1.6M − 3.0M; stress 28,000,000 = 30.0M + 1.6M − 3.6M), cash and debt identities hold, debt ≤ 2,000,000, no month both draws and repays.\n\n## Findings in BOARD.md\n- **Base:** no reserve breach, no negative cash; peak revolver 1,275,000 in Feb from the 4.8M capex, fully repaid by April, idle May–June.\n- **Stress:** breaches the reserve in **2027-02** (420,000), turns cash-negative in **2027-03** (−120,000); facility maxes at 2,000,000 in Feb; max shortfall 1,620,000 (Mar); still 280,000 under reserve and fully drawn at June.\n- **Driver:** the collection slowdown (60%→40%) plus the overlap of the receivables trough with the February capex — not volume or the 20,000/month interest.\n- **Recommendation, ordered:** defer/stage Feb capex → accelerate collections Jan–Mar → secure ~540,000 of committed headroom beyond the line to keep March non-negative (1,620,000 to restore the full reserve through the trough) → trim fixed costs/tax timing for the recovery months.\n\n## Limitations stated, not smoothed over\nThe 540,000/1,620,000 figures size the ask; a larger facility's interest drag is **not** re-modeled (the spec's max-shortfall definition is \"under the capped facility\"). No bad debt, payables timing, or fees; cash-basis only; 3,600,000 (stress) / 3,000,000 (base) of receivables remain uncollected beyond month 6.\n\nProcess note: two audit subagents spawned earlier failed with `child_request_limit`, so independent review was carried out by the local `audit_forecast.py` reimplementation rather than a delegated agent.",
+  "agents": 3,
+  "tasks": 3,
+  "model_requests": 42,
+  "charged_tokens": 371674,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [
+    "agent-1",
+    "agent-2"
+  ],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 5770,
+        "path": "forecast.py",
+        "sha256": "274e2ab6ead75d7cfd6b6de64d5f1167dd1439853914bc265fc9a5a396d0f92c"
+      },
+      "output_1": {
+        "bytes": 5300,
+        "path": "forecast.json",
+        "sha256": "4a52c09791b0fb55cb2747f7fd44b5e7063ab132f75677e6ddf6765a16dd9b0e"
+      },
+      "output_2": {
+        "bytes": 9211,
+        "path": "BOARD.md",
+        "sha256": "a2809a336d0a925fa307a9a1eba19a6c25d055e71f5953599562ff056500ee13"
+      },
+      "source_0": {
+        "bytes": 1105,
+        "path": "forecast-input.json",
+        "sha256": "d11ea9f9d738e9aa78ff4121d1030637cc283456e2544b47e2c4562da07f9494"
+      },
+      "source_1": {
+        "bytes": 2986,
+        "path": "SPEC.md",
+        "sha256": "a1bd6aee080956277dde94fdf0024f06903dd82ae79cb5d44d7983703c77854c"
+      }
+    },
+    "contract_sha256": "989c24205e69d17762941aecd6d313da5b4e0c530e040c0d9af5fa8350be1177",
+    "errors": [],
+    "facts": {
+      "base_0_cash": [
+        {
+          "decimal_approx": "4250000.000000000000",
+          "denominator": "1",
+          "numerator": "4250000",
+          "value": 4250000
+        }
+      ],
+      "base_1_cash": [
+        {
+          "decimal_approx": "1500000.000000000000",
+          "denominator": "1",
+          "numerator": "1500000",
+          "value": 1500000
+        }
+      ],
+      "base_2_cash": [
+        {
+          "decimal_approx": "1500000.000000000000",
+          "denominator": "1",
+          "numerator": "1500000",
+          "value": 1500000
+        }
+      ],
+      "base_3_cash": [
+        {
+          "decimal_approx": "1927372.000000000000",
+          "denominator": "1",
+          "numerator": "1927372",
+          "value": 1927372
+        }
+      ],
+      "base_4_cash": [
+        {
+          "decimal_approx": "3677372.000000000000",
+          "denominator": "1",
+          "numerator": "3677372",
+          "value": 3677372
+        }
+      ],
+      "base_5_cash": [
+        {
+          "decimal_approx": "4752372.000000000000",
+          "denominator": "1",
+          "numerator": "4752372",
+          "value": 4752372
+        }
+      ],
+      "stress_0_cash": [
+        {
+          "decimal_approx": "3200000.000000000000",
+          "denominator": "1",
+          "numerator": "3200000",
+          "value": 3200000
+        }
+      ],
+      "stress_1_cash": [
+        {
+          "decimal_approx": "420000.000000000000",
+          "denominator": "1",
+          "numerator": "420000",
+          "value": 420000
+        }
+      ],
+      "stress_2_cash": [
+        {
+          "decimal_approx": "-120000.000000000000",
+          "denominator": "1",
+          "numerator": "-120000",
+          "value": -120000
+        }
+      ],
+      "stress_3_cash": [
+        {
+          "decimal_approx": "400000.000000000000",
+          "denominator": "1",
+          "numerator": "400000",
+          "value": 400000
+        }
+      ],
+      "stress_4_cash": [
+        {
+          "decimal_approx": "1180000.000000000000",
+          "denominator": "1",
+          "numerator": "1180000",
+          "value": 1180000
+        }
+      ],
+      "stress_5_cash": [
+        {
+          "decimal_approx": "1220000.000000000000",
+          "denominator": "1",
+          "numerator": "1220000",
+          "value": 1220000
+        }
+      ]
+    },
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

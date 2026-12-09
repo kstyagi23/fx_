@@ -1,0 +1,231 @@
+{
+  "totals": {
+    "input_tokens": 161405,
+    "output_tokens": 10209,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 9984
+  },
+  "effects": [
+    {
+      "effect": "effect-1",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 4094,
+        "output_tokens": 79,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-4",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 4702,
+        "output_tokens": 40,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-6",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 4915,
+        "output_tokens": 1164,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-8",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 6096,
+        "output_tokens": 4430,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-10",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 10543,
+        "output_tokens": 119,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-12",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 10686,
+        "output_tokens": 153,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-14",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 10855,
+        "output_tokens": 50,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-16",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 12003,
+        "output_tokens": 292,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-19",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 12491,
+        "output_tokens": 167,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-22",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 12817,
+        "output_tokens": 403,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-24",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 13237,
+        "output_tokens": 59,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-26",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 13353,
+        "output_tokens": 1468,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-28",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 14838,
+        "output_tokens": 97,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-30",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 6526,
+        "output_tokens": 1060,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "stop",
+      "error": null
+    },
+    {
+      "effect": "effect-31",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 7900,
+        "output_tokens": 55,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-33",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 8005,
+        "output_tokens": 22,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-35",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 8344,
+        "output_tokens": 551,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "stop",
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "totals": {
+    "input_tokens": 181710,
+    "output_tokens": 6948,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 10752
+  },
+  "effects": [
+    {
+      "effect": "effect-1",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 4707,
+        "output_tokens": 76,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-4",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 5505,
+        "output_tokens": 68,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-7",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 6753,
+        "output_tokens": 1617,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-9",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 8387,
+        "output_tokens": 50,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-11",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 9059,
+        "output_tokens": 285,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-13",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 9687,
+        "output_tokens": 165,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-15",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 9875,
+        "output_tokens": 218,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-17",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 10297,
+        "output_tokens": 159,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-19",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 10479,
+        "output_tokens": 214,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-21",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 10875,
+        "output_tokens": 144,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-23",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream exceeded its idle timeout"
+      }
+    },
+    {
+      "effect": "effect-24",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 0,
+        "input_tokens": 11067,
+        "output_tokens": 296,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-26",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 11676,
+        "output_tokens": 2199,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-28",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 13892,
+        "output_tokens": 365,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-30",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 14273,
+        "output_tokens": 112,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-32",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 14430,
+        "output_tokens": 22,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-34",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 15147,
+        "output_tokens": 238,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-36",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": 768,
+        "input_tokens": 15601,
+        "output_tokens": 720,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "stop",
+      "error": null
+    }
+  ]
+}

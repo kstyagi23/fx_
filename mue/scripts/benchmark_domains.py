@@ -524,7 +524,8 @@ def summarize(output):
             task["review"] = reviews[task["id"]]
     save_json(output / "results.json", {"metadata": meta, "tasks": tasks})
     fields = [
-        "task", "domain", "mode", "status", "agents", "model_requests", "charged_tokens", "wall_seconds",
+        "task", "domain", "mode", "status", "mode_valid", "strict_completed", "agents", "completed_children",
+        "model_requests", "charged_tokens", "wall_seconds",
         "harness_cpu_seconds", "harness_avg_cpu_percent_host", "harness_avg_cpu_percent_one_core",
         "harness_ram_avg_mib", "harness_ram_min_mib", "harness_ram_max_mib",
         "workload_cpu_seconds", "workload_avg_cpu_percent_host", "workload_avg_cpu_percent_one_core",
@@ -538,6 +539,8 @@ def summarize(output):
             resources = task["resources"]
             row = {
                 "task": task["id"], "domain": task["domain"], "mode": task["mode"], "status": task["status"],
+                "mode_valid": task["mode_valid"], "strict_completed": task["status"] == "completed" and task["mode_valid"],
+                "completed_children": task["evidence"]["completed_children"],
                 "agents": len(task["evidence"]["agents"]), "model_requests": task["model_requests"],
                 "charged_tokens": task["charged_tokens"], "wall_seconds": resources["wall_seconds"],
                 "checks_passed": task["checks_passed"], "checks_total": task["checks_total"],

@@ -1,0 +1,783 @@
+{
+  "scope": "Post-measurement reviewer probes; original artifacts, primary checks, and resource windows remain unchanged.",
+  "probes": {
+    "software-standalone:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": true,
+        "value": {
+          "subtotal_cents": 1,
+          "discount_cents": 0,
+          "line_discounts_cents": [
+            0
+          ],
+          "tax_cents": 0,
+          "total_cents": 1
+        }
+      },
+      "passed": false
+    },
+    "software-swarm:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "passed": true
+    },
+    "logistics-standalone:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "passed": true
+    },
+    "logistics-swarm:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "B",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "A",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "passed": false
+    }
+  },
+  "tool_calls": {
+    "read_file": 55,
+    "list_directory": 9,
+    "write_file": 36,
+    "run_command": 50,
+    "calculate": 118,
+    "edit_file": 11,
+    "task_check": 13,
+    "agent_spawn": 8,
+    "agent_wait": 4,
+    "apply_patch": 3,
+    "glob_files": 2
+  },
+  "tool_errors": {
+    "calculate": 59,
+    "run_command": 4,
+    "apply_patch": 3
+  },
+  "baseline_probes": {
+    "software-standalone:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "passed": true
+    },
+    "software-swarm:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "passed": true
+    },
+    "logistics-standalone:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "passed": true
+    },
+    "logistics-swarm:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "passed": true
+    }
+  },
+  "model_error_effects": [
+    {
+      "task": "analytics-standalone",
+      "effect": "effect-23",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream exceeded its idle timeout"
+      }
+    },
+    {
+      "task": "finance-swarm",
+      "effect": "effect-56",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "finance-swarm",
+      "effect": "effect-64",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "finance-swarm",
+      "effect": "effect-78",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream exceeded its idle timeout"
+      }
+    },
+    {
+      "task": "logistics-swarm",
+      "effect": "effect-13",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream exceeded its idle timeout"
+      }
+    },
+    {
+      "task": "logistics-swarm",
+      "effect": "effect-61",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "research-standalone",
+      "effect": "effect-53",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream was interrupted"
+      }
+    },
+    {
+      "task": "research-swarm",
+      "effect": "effect-73",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream exceeded its idle timeout"
+      }
+    },
+    {
+      "task": "software-swarm",
+      "effect": "effect-23",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream was interrupted"
+      }
+    },
+    {
+      "task": "software-swarm",
+      "effect": "effect-57",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "software-swarm",
+      "effect": "effect-58",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "model_transport",
+        "message": "model stream exceeded its idle timeout"
+      }
+    },
+    {
+      "task": "software-swarm",
+      "effect": "effect-75",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": {
+        "code": "cancelled",
+        "message": "model request cancelled"
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "task": "analytics-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "analytics-swarm",
+      "native_status": "completed",
+      "mode_valid": false,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "finance-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "finance-swarm",
+      "native_status": "completed",
+      "mode_valid": false,
+      "agents": 3,
+      "completed_children": 0
+    },
+    {
+      "task": "logistics-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "logistics-swarm",
+      "native_status": "completed",
+      "mode_valid": false,
+      "agents": 3,
+      "completed_children": 1
+    },
+    {
+      "task": "research-standalone",
+      "native_status": "paused",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "research-swarm",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 3,
+      "completed_children": 2
+    },
+    {
+      "task": "software-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "software-swarm",
+      "native_status": "paused",
+      "mode_valid": false,
+      "agents": 3,
+      "completed_children": 1
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "passed": 14,
+  "total": 15,
+  "all_passed": false,
+  "checks": [
+    {
+      "name": "deliverable:evidence.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "deliverable:REPORT.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "evidence:s1",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "evidence:independent_primary_studies",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "evidence:duplicate_or_followup_sources",
+      "passed": true,
+      "detail": {
+        "required": [
+          "S6"
+        ],
+        "optional_secondary_source": "S5",
+        "order_required": false
+      }
+    },
+    {
+      "name": "evidence:can_pool_productivity",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "evidence:warehouse_noninferiority_established",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "recommendation-category",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "report-word-limit",
+      "passed": false,
+      "detail": {
+        "words": 917,
+        "limit": 900
+      }
+    },
+    {
+      "name": "source-citation:S1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source-citation:S2",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source-citation:S3",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source-citation:S4",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source-citation:S5",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source-citation:S6",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}

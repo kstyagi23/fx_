@@ -1,0 +1,22 @@
+[
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md and routing-input.json. Deliver planner.py, plan.json, and DISPATCH.md. Find and verify the globally optimal feasible two-vehicle schedule under the stated ordered objectives.",
+    "result": {
+      "compactions": 0,
+      "model_steps": 21,
+      "stop_reason": "end_turn",
+      "text": "The acceptance contract is **verified**. Final artifacts:\n\n## Delivered\n- **`planner.py`** — stdlib CLI: `python planner.py routing-input.json plan.json`. Exhaustively enumerates every ordered two-route partition (7·6! = 5,040 candidates), simulates each with the supplied directed matrix, compares keys `(total drive, latest return, V1 seq, V2 seq)` lexicographically (exactly the SPEC order), and self-asserts coverage/total consistency before writing.\n- **`plan.json`** — routes `V1` then `V2` with per-stop arrival/start/departure, load, drive, return.\n- **`DISPATCH.md`** — readable schedule, per-constraint checks, optimality argument, model limits.\n- Supporting `verify_bruteforce.py` — independent re-implementation used to cross-check.\n\n## Optimal schedule (unique)\n| Vehicle | Sequence | Load | Drive | Return |\n|---|---|---|---|---|\n| V1 (depart 0) | A(10–16) → C(30–38) → B(47–52) | 9/9 | 46 | 65 |\n| V2 (depart 10) | F(26–31) → E(45–52) → D(60–66) | 7/8 | 53 | 84 |\n\n**total_drive_minutes = 99, latest_return_minute = 84** — next-best drive values are 100, 101, 106…, so the optimum is strict, and only 1 of 109 feasible schedules achieves (99, 84), making tie-breakers 2–3 moot. Only waiting is 3 min at E (arrival 42, earliest 45); B is tightest with 3 min window slack; V1 runs at full capacity.\n\n## Verification actually run\n- `task_check`: **verified** (hashes of all three outputs; arithmetic: sum of route drive = 99, max return = 84).\n- Independent brute force: 109 feasible schedules, identical best key, count 1 at (99,84).\n- Planner re-run reproduces byte-identical `plan.json` (deterministic).\n\nLimitations (documented in DISPATCH.md): static travel matrix, deterministic service, no mid-route re-sequencing, and thin capacity/window slack mean any perturbation forces re-optimization; enumeration is factorial, so larger instances need branch-and-bound/MIP.",
+      "tool_calls": 21,
+      "usage": {
+        "cache_read_tokens": 13056,
+        "input_tokens": 198687,
+        "output_tokens": 6300,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

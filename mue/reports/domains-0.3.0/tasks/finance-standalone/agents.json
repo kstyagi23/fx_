@@ -1,0 +1,22 @@
+[
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md and forecast-input.json. Deliver forecast.py, forecast.json, and BOARD.md with auditable base/stress cash and revolver forecasts and a practical financing recommendation.",
+    "result": {
+      "compactions": 0,
+      "model_steps": 8,
+      "stop_reason": "end_turn",
+      "text": "Contract status: **verified** — all 12 cash identities computed by the checker match, sources unmodified (hashes match the pinned values).\n\n## Delivered\n\n- **`forecast.py`** — stdlib CLI `python forecast.py forecast-input.json forecast.json`; exact integer cents, half-up bps rounding via `(x*b+5000)//10000`, no floats, scenarios computed independently from the same opening cash/debt.\n- **`forecast.json`** — both scenarios with all 11 required per-month fields and all five summary pointers (values below).\n- **`BOARD.md`** — liquidity narrative, driver analysis, mitigations, recommendations, assumptions, verification notes. Supporting `verify_forecast.py` re-checks the identities.\n\n## Computed facts (from `forecast.json`)\n\n| | Base | Stress |\n|---|---|---|\n| First reserve breach (<1,500,000) | null | 2027-02 |\n| First negative cash | null | 2027-03 |\n| Peak debt (incl. opening 0) | 1,275,000 | 2,000,000 (cap) |\n| Max reserve shortfall | 0 | 1,620,000 |\n| Jun ending cash | 4,752,372 | 1,220,000 |\n| Total interest | 22,628 | 80,000 |\n\nBase: Feb prefinancing cash is only 225,000 against the 4,800,000 capex, so 1,275,000 is drawn; debt is repaid by 2027-04. Stress: Feb prefinancing is −1,580,000, the 2,000,000 limit is exhausted leaving 1,080,000 unfunded; March's 800,000 tax plus 20,000 interest pushes ending cash to −120,000 (cash deficit, distinct from the February reserve breach), and the shortfall peaks at 1,620,000 in March while never fully curing through June.\n\n## Verification actually run\n\n- `python forecast.py forecast-input.json forecast.json` — exit 0.\n- `python verify_forecast.py` — exit 0: ending cash and ending debt identities for all 12 months, no simultaneous draw/repay, draws within unused limit, repayments ≤ opening debt, debt ≤ 2,000,000, shortfall = max(0, reserve − cash), breach/negative flags and peak/shortfall aggregates recomputed from rows.\n- `task_check` — **verified**, zero errors, all 12 `*_cash` calculations exact.\n\n## Limitations\n\nThe 1,620,000 stress gap is measured under the capped facility only, as specified; the memo's larger-facility sizing (~3.5M) and the collection-rate \"660,000 improvement\" are labeled as illustrative arithmetic, not modeled counterfactuals. No month seven, seasonality, or working capital beyond receivables is projected.",
+      "tool_calls": 8,
+      "usage": {
+        "cache_read_tokens": 5376,
+        "input_tokens": 79980,
+        "output_tokens": 4554,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

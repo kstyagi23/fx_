@@ -1,0 +1,12 @@
+{
+  "original-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "changed-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

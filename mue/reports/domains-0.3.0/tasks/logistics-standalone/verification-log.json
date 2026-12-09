@@ -1,0 +1,15 @@
+{
+  "reference_search": {
+    "feasible_route_pairs": 109
+  },
+  "original-input-cli": {
+    "exit_code": 0,
+    "stdout": "feasible schedules enumerated: 109\noptimal total_drive_minutes: 99\noptimal latest_return_minute: 84\n",
+    "stderr": ""
+  },
+  "changed-input-cli": {
+    "exit_code": 0,
+    "stdout": "feasible schedules enumerated: 106\noptimal total_drive_minutes: 100\noptimal latest_return_minute: 84\n",
+    "stderr": ""
+  }
+}

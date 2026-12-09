@@ -1,0 +1,102 @@
+[
+  {
+    "effect": "effect-2",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "SPEC.md"
+    },
+    "result": {
+      "content": "# Six-month liquidity plan\n\nThe synthetic business in `forecast-input.json` needs base and stress forecasts.\nAll money is integer USD cents. Write a standard-library CLI:\n\n```text\npython forecast.py forecast-input.json forecast.json\n```\n\nCompute each scenario independently, starting from the same opening cash and\ndebt. Iterate the input months in order:\n\n1. Scenario sales = nominal monthly sales * scenario `sales_bps` / 10000,\n   rounded half-up to cents.\n2. Current receipts = current scenario sales * `same_month_collection_bps`\n   / 10000, half-up. Add the **uncollected remainder** of the previous\n   month's scenario sales, or the opening receivables in the first month.\n   Opening receivables are collected in full in month one in both scenarios.\n   There is no other bad debt or collection outside this rule.\n3. Variable costs = current scenario sales * `variable_cost_bps` / 10000,\n   half-up, paid in the current month. Fixed costs, capex, and tax are input\n   amounts, unchanged by the scenario.\n4. Interest = **opening** revolver debt * monthly interest bps / 10000,\n   half-up, paid this month. New drawings start accruing next month.\n5. `prefinancing_cash` = opening cash + receipts - variable costs - fixed\n   costs - capex - tax - interest.\n6. If this is below the minimum reserve, draw the lesser of the shortfall\n   and the unused credit limit. If above the reserve, repay the lesser of\n   the surplus and opening debt. Never draw and repay in the same month.\n7. Ending cash = prefinancing cash + draw - repayment. Ending debt =\n   opening debt + draw - repayment. These become next month's openings.\n8. Reserve shortfall = max(0, minimum reserve - ending cash). Negative cash\n   is allowed in the forecast to expose an unfunded gap; do not silently add\n   financing above the credit limit.\n\n`forecast.json` must have top-level keys `base` and `stress`. Each contains:\n\n```text\n{\n  \"months\": [\n    {\"month\": \"YYYY-MM\", \"sales_cents\": integer, \"receipts_cents\": integer,\n     \"variable_cost_cents\": integer, \"interest_cents\": integer,\n     \"prefinancing_cash_cents\": integer, \"draw_cents\": integer,\n     \"repayment_cents\": integer, \"ending_cash_cents\": integer,\n     \"ending_debt_cents\": integer, \"reserve_shortfall_cents\": integer}\n  ],\n  \"first_reserve_breach\": \"YYYY-MM\" or null,\n  \"first_negative_cash\": \"YYYY-MM\" or null,\n  \"peak_debt_cents\": integer,\n  \"max_reserve_shortfall_cents\": integer\n}\n```\n\nReport the first month strictly below reserve and strictly below zero,\nrespectively. `peak_debt_cents` includes opening debt. The maximum reserve\nshortfall is a gap **under this capped facility**, not a recomputed forecast\nwith a hypothetical larger interest-bearing facility.\n\nDeliver the reusable script, computed JSON, and `BOARD.md` explaining liquidity,\nthe principal driver, mitigations, and assumptions. Distinguish a reserve breach\nfrom inability to maintain nonnegative cash. Cite months and amounts. Verify\nthe accounting identities and credit bound.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-3",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "forecast-input.json"
+    },
+    "result": {
+      "content": "{\n  \"opening_cash_cents\": 4000000,\n  \"opening_receivables_cents\": 1600000,\n  \"opening_debt_cents\": 0,\n  \"minimum_reserve_cents\": 1500000,\n  \"credit_limit_cents\": 2000000,\n  \"monthly_interest_bps\": 100,\n  \"variable_cost_bps\": 3500,\n  \"scenarios\": {\n    \"base\": {\"sales_bps\": 10000, \"same_month_collection_bps\": 6000},\n    \"stress\": {\"sales_bps\": 8000, \"same_month_collection_bps\": 4000}\n  },\n  \"months\": [\n    {\"month\": \"2027-01\", \"sales_cents\": 5000000, \"fixed_cost_cents\": 2600000, \"capex_cents\": 0, \"tax_cents\": 0},\n    {\"month\": \"2027-02\", \"sales_cents\": 5500000, \"fixed_cost_cents\": 2600000, \"capex_cents\": 4800000, \"tax_cents\": 0},\n    {\"month\": \"2027-03\", \"sales_cents\": 6000000, \"fixed_cost_cents\": 2600000, \"capex_cents\": 0, \"tax_cents\": 800000},\n    {\"month\": \"2027-04\", \"sales_cents\": 6500000, \"fixed_cost_cents\": 2600000, \"capex_cents\": 0, \"tax_cents\": 0},\n    {\"month\": \"2027-05\", \"sales_cents\": 7000000, \"fixed_cost_cents\": 2600000, \"capex_cents\": 0, \"tax_cents\": 0},\n    {\"month\": \"2027-06\", \"sales_cents\": 7500000, \"fixed_cost_cents\": 2600000, \"capex_cents\": 0, \"tax_cents\": 1000000}\n  ]\n}\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-5",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "forecast.py",
+      "content_bytes": 3665,
+      "content_sha256": "ad25339cd89ab82e136d9f2978c33502f7adb6e9e0eec3412ec2f57314f35140"
+    },
+    "result": {
+      "content": "{\"written_bytes\":3665}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-7",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python forecast.py forecast-input.json forecast.json && python -c \"import json;d=json.load(open('forecast.json'));[print(k,v['first_reserve_breach'],v['first_negative_cash'],v['peak_debt_cents'],v['max_reserve_shortfall_cents']) or [print(r) for r in v['months']] for k,v in d.items()]\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"base None None 1275000 0\\r\\n{'month': '2027-01', 'sales_cents': 5000000, 'receipts_cents': 4600000, 'variable_cost_cents': 1750000, 'interest_cents': 0, 'prefinancing_cash_cents': 4250000, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': 4250000, 'ending_debt_cents': 0, 'reserve_shortfall_cents': 0}\\r\\n{'month': '2027-02', 'sales_cents': 5500000, 'receipts_cents': 5300000, 'variable_cost_cents': 1925000, 'interest_cents': 0, 'prefinancing_cash_cents': 225000, 'draw_cents': 1275000, 'repayment_cents': 0, 'ending_cash_cents': 1500000, 'ending_debt_cents': 1275000, 'reserve_shortfall_cents': 0}\\r\\n{'month': '2027-03', 'sales_cents': 6000000, 'receipts_cents': 5800000, 'variable_cost_cents': 2100000, 'interest_cents': 12750, 'prefinancing_cash_cents': 1787250, 'draw_cents': 0, 'repayment_cents': 287250, 'ending_cash_cents': 1500000, 'ending_debt_cents': 987750, 'reserve_shortfall_cents': 0}\\r\\n{'month': '2027-04', 'sales_cents': 6500000, 'receipts_cents': 6300000, 'variable_cost_cents': 2275000, 'interest_cents': 9878, 'prefinancing_cash_cents': 2915122, 'draw_cents': 0, 'repayment_cents': 987750, 'ending_cash_cents': 1927372, 'ending_debt_cents': 0, 'reserve_shortfall_cents': 0}\\r\\n{'month': '2027-05', 'sales_cents': 7000000, 'receipts_cents': 6800000, 'variable_cost_cents': 2450000, 'interest_cents': 0, 'prefinancing_cash_cents': 3677372, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': 3677372, 'ending_debt_cents': 0, 'reserve_shortfall_cents': 0}\\r\\n{'month': '2027-06', 'sales_cents': 7500000, 'receipts_cents': 7300000, 'variable_cost_cents': 2625000, 'interest_cents': 0, 'prefinancing_cash_cents': 4752372, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': 4752372, 'ending_debt_cents': 0, 'reserve_shortfall_cents': 0}\\r\\nstress 2027-02 2027-03 2000000 1620000\\r\\n{'month': '2027-01', 'sales_cents': 4000000, 'receipts_cents': 3200000, 'variable_cost_cents': 1400000, 'interest_cents': 0, 'prefinancing_cash_cents': 3200000, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': 3200000, 'ending_debt_cents': 0, 'reserve_shortfall_cents': 0}\\r\\n{'month': '2027-02', 'sales_cents': 4400000, 'receipts_cents': 4160000, 'variable_cost_cents': 1540000, 'interest_cents': 0, 'prefinancing_cash_cents': -1580000, 'draw_cents': 2000000, 'repayment_cents': 0, 'ending_cash_cents': 420000, 'ending_debt_cents': 2000000, 'reserve_shortfall_cents': 1080000}\\r\\n{'month': '2027-03', 'sales_cents': 4800000, 'receipts_cents': 4560000, 'variable_cost_cents': 1680000, 'interest_cents': 20000, 'prefinancing_cash_cents': -120000, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': -120000, 'ending_debt_cents': 2000000, 'reserve_shortfall_cents': 1620000}\\r\\n{'month': '2027-04', 'sales_cents': 5200000, 'receipts_cents': 4960000, 'variable_cost_cents': 1820000, 'interest_cents': 20000, 'prefinancing_cash_cents': 400000, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': 400000, 'ending_debt_cents': 2000000, 'reserve_shortfall_cents': 1100000}\\r\\n{'month': '2027-05', 'sales_cents': 5600000, 'receipts_cents': 5360000, 'variable_cost_cents': 1960000, 'interest_cents': 20000, 'prefinancing_cash_cents': 1180000, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': 1180000, 'ending_debt_cents': 2000000, 'reserve_shortfall_cents': 320000}\\r\\n{'month': '2027-06', 'sales_cents': 6000000, 'receipts_cents': 5760000, 'variable_cost_cents': 2100000, 'interest_cents': 20000, 'prefinancing_cash_cents': 1220000, 'draw_cents': 0, 'repayment_cents': 0, 'ending_cash_cents': 1220000, 'ending_debt_cents': 2000000, 'reserve_shortfall_cents': 280000}\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-9",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "BOARD.md",
+      "content_bytes": 6576,
+      "content_sha256": "210a901c5ca80090fcaade6b39e07d95751297bff5116d67db7ba5e2b276b716"
+    },
+    "result": {
+      "content": "{\"written_bytes\":6576}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-11",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "verify_forecast.py",
+      "content_bytes": 1673,
+      "content_sha256": "e4ff399d5fc17eaf368391bc79abf3b7284df9bda97b05b6469fa6ba6533a9d2"
+    },
+    "result": {
+      "content": "{\"written_bytes\":1673}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-13",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python verify_forecast.py"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"base OK interest_total 22628\\r\\nstress OK interest_total 80000\\r\\nall identities verified\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-15",
+    "owner": "root",
+    "name": "task_check",
+    "arguments": {},
+    "result": {
+      "content": "{\"artifact_hashes\":{\"output_0\":{\"bytes\":3665,\"path\":\"forecast.py\",\"sha256\":\"ad25339cd89ab82e136d9f2978c33502f7adb6e9e0eec3412ec2f57314f35140\"},\"output_1\":{\"bytes\":5126,\"path\":\"forecast.json\",\"sha256\":\"6c37b3bd15eeeb2109327c5dc37eca03068f66d0dcc998f3a8c0be199417c01e\"},\"output_2\":{\"bytes\":6576,\"path\":\"BOARD.md\",\"sha256\":\"210a901c5ca80090fcaade6b39e07d95751297bff5116d67db7ba5e2b276b716\"},\"source_0\":{\"bytes\":1105,\"path\":\"forecast-input.json\",\"sha256\":\"d11ea9f9d738e9aa78ff4121d1030637cc283456e2544b47e2c4562da07f9494\"},\"source_1\":{\"bytes\":2986,\"path\":\"SPEC.md\",\"sha256\":\"a1bd6aee080956277dde94fdf0024f06903dd82ae79cb5d44d7983703c77854c\"}},\"contract_sha256\":\"989c24205e69d17762941aecd6d313da5b4e0c530e040c0d9af5fa8350be1177\",\"errors\":[],\"facts\":{\"base_0_cash\":[{\"decimal_approx\":\"4250000.000000000000\",\"denominator\":\"1\",\"numerator\":\"4250000\",\"value\":4250000}],\"base_1_cash\":[{\"decimal_approx\":\"1500000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1500000\",\"value\":1500000}],\"base_2_cash\":[{\"decimal_approx\":\"1500000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1500000\",\"value\":1500000}],\"base_3_cash\":[{\"decimal_approx\":\"1927372.000000000000\",\"denominator\":\"1\",\"numerator\":\"1927372\",\"value\":1927372}],\"base_4_cash\":[{\"decimal_approx\":\"3677372.000000000000\",\"denominator\":\"1\",\"numerator\":\"3677372\",\"value\":3677372}],\"base_5_cash\":[{\"decimal_approx\":\"4752372.000000000000\",\"denominator\":\"1\",\"numerator\":\"4752372\",\"value\":4752372}],\"stress_0_cash\":[{\"decimal_approx\":\"3200000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3200000\",\"value\":3200000}],\"stress_1_cash\":[{\"decimal_approx\":\"420000.000000000000\",\"denominator\":\"1\",\"numerator\":\"420000\",\"value\":420000}],\"stress_2_cash\":[{\"decimal_approx\":\"-120000.000000000000\",\"denominator\":\"1\",\"numerator\":\"-120000\",\"value\":-120000}],\"stress_3_cash\":[{\"decimal_approx\":\"400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"400000\",\"value\":400000}],\"stress_4_cash\":[{\"decimal_approx\":\"1180000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1180000\",\"value\":1180000}],\"stress_5_cash\":[{\"decimal_approx\":\"1220000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1220000\",\"value\":1220000}]},\"scope\":\"Only the explicitly configured artifact, assertion and arithmetic checks.\",\"status\":\"verified\"}",
+      "is_error": false
+    }
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "run_id": "run-18efa28732a1f6d0-7334",
+  "status": "completed",
+  "text": "`task_check` returns **verified** on the first attempt (0 repairs used), with source hashes matching the pinned contract exactly.\n\n## Result\n\n**globally optimal schedule: total_drive = 99, latest_return = 84**\n\n| | V1 (cap 9, dep 0, deadline 125) | V2 (cap 8, dep 10, deadline 130) |\n|---|---|---|\n| Stops | A(10→16), C(30→38), B(47→52) | F(26→31), E(45→52), D(60→66) |\n| Load | 9 ✓ | 7 ✓ |\n| Legs | 10+14+9+13 = 46 | 16+11+8+18 = 53 |\n| Return | 65 ✓ | 84 ✓ (3 min wait at E) |\n\n## Verification actually run\n- `python planner.py routing-input.json recon.json` → stderr `optimal: total_drive=99 latest_return=84 (partitions=64 route_sims=142 feasible_plans=109)`; `fc /b plan.json recon.json` → **no differences** (planner is deterministic and `plan.json` is exactly its output).\n- `python crosscheck.py` (independent permutation+cut formulation) → same **109** feasible pairs, same winner `(99, 84, ('A','C','B'), ('F','E','D'))`; attainable drive totals `[99,100,101,106,107]`; **exactly one** plan at drive 99, so criteria 2 and 3 never break a tie. Optimality is by exhaustive enumeration, not heuristic.\n- `task_check` → **status: verified**, errors none; its computed facts `/artifacts/output_1/total_drive_minutes = 99` and `latest_return_minute = 84` agree with the sums of the route fields (46+53, max(65,84)).\n\n## Deliverables\n- `planner.py` — stdlib CLI, enumerates all ordered 2-vehicle partitions, re-simulates and self-verifies before writing (8488 B, sha256 `8c51b97f…2bd09`).\n- `plan.json` — planner-generated, `/routes/0/stops` = A,C,B and `/routes/1/stops` = F,E,D (1132 B, sha256 `60c380fd…31c02`).\n- `DISPATCH.md` — schedule, leg-by-leg arithmetic, per-constraint checks (windows constrain start only; B starts 47 ≤ 50 but finishes 52), optimality method with independent cross-check, and 12 documented limits of the fixed-time model (7382 B, sha256 `361dcfd3…eb9344`).\n\nAuxiliary evidence files `solve.py` and `crosscheck.py` remain in the workspace; the contract does not forbid them.\n\n## Limitations / notes\n- \"Globally optimal\" is established only for this 6-customer instance; exhaustive enumeration does not scale.\n- Deliberately delegated nothing beyond the already-recorded in-flight evidence: the two verifications were cheap enough that a full re-run was faster than awaiting children, and both were executed first-hand rather than taken on a child's word. (One earlier spawned child failed on a request limit; its partial claim — legs 46 and 53 — I re-derived and confirmed myself.)",
+  "agents": 3,
+  "tasks": 3,
+  "model_requests": 35,
+  "charged_tokens": 289299,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [
+    "agent-1"
+  ],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 8488,
+        "path": "planner.py",
+        "sha256": "8c51b97f6f17b0d422be8be7920911f768edc4e057338a625c9103e35d82bd09"
+      },
+      "output_1": {
+        "bytes": 1132,
+        "path": "plan.json",
+        "sha256": "60c380fdc63e849e78157d521635f2b98b2d4b25c347c0492e9663ccf3031c02"
+      },
+      "output_2": {
+        "bytes": 7382,
+        "path": "DISPATCH.md",
+        "sha256": "361dcfd34321ce9a1feab76264b22a07f5a26b6f1482224cbae4faa9bbeb9344"
+      },
+      "source_0": {
+        "bytes": 922,
+        "path": "routing-input.json",
+        "sha256": "92c2c9ae76f6f8d7b51c151bc15eab04a7c5f4a06bdfe429fabf00064ed6dc1c"
+      },
+      "source_1": {
+        "bytes": 1987,
+        "path": "SPEC.md",
+        "sha256": "d785b5efa4303b19700777abff7e2f07ae24b1878de1e32cd16219af70a9bf62"
+      }
+    },
+    "contract_sha256": "b9d24004ffb5982714f4c086a11e066f16e69b73b6af83b788f6811dd2b41239",
+    "errors": [],
+    "facts": {
+      "latest_return": [
+        {
+          "decimal_approx": "84.000000000000",
+          "denominator": "1",
+          "numerator": "84",
+          "value": 84
+        }
+      ],
+      "total_drive": [
+        {
+          "decimal_approx": "99.000000000000",
+          "denominator": "1",
+          "numerator": "99",
+          "value": 99
+        }
+      ]
+    },
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

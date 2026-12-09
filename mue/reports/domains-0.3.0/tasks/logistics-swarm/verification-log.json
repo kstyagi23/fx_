@@ -1,0 +1,15 @@
+{
+  "reference_search": {
+    "feasible_route_pairs": 109
+  },
+  "original-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "optimal: total_drive=99 latest_return=84 (partitions=64 route_sims=142 feasible_plans=109)\n"
+  },
+  "changed-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "optimal: total_drive=100 latest_return=84 (partitions=64 route_sims=137 feasible_plans=106)\n"
+  }
+}

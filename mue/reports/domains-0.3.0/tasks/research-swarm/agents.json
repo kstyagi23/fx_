@@ -1,0 +1,62 @@
+[
+  {
+    "id": "agent-1",
+    "parent": "root",
+    "level": 2,
+    "status": "completed",
+    "prompt": "Read-only subtask in workspace \\\\?\\C:\\VAULT\\fx_\\mue\\benchmarks\\work\\domains-0.3.0-c5e08dab\\research-swarm\\workspace (use relative paths like sources/S1.md, SPEC.md).\n\nTask: Independently verify the S1 arithmetic and the S1/S6/S5 causal claims. Using calculate for exact arithmetic, confirm: S1 intervention high-burnout risk (24/240), control risk (48/240), absolute risk reduction in percentage points, risk ratio, relative risk reduction percent, and number needed to treat. Also verify the S1 \"output per paid hour +9%\" vs \"total weekly output -3%, 95% CI [-8%, +2%]\" consistency question (does +9% per paid hour with 32/40 hours imply a total-output change of -12.8% if one naively uses a single common numerator?). Report: (a) exact numbers with fractions, (b) whether S6 is a duplicate/follow-up of S1 and why the newsletter's \"two independent trials\" is false, (c) whether S1 establishes no productivity loss given its CI, (d) any confounding/attrition/endpoint caveats. Do NOT write files. Return concise evidence and recommendations (<400 words).",
+    "result": {
+      "compactions": 0,
+      "model_steps": 8,
+      "stop_reason": "end_turn",
+      "text": "All arithmetic confirmed exactly. Findings below.\n\n## (a) S1 arithmetic (exact, via calculate)\n| Quantity | Exact | Decimal |\n|---|---|---|\n| Intervention risk | 24/240 = 1/10 | 0.100 |\n| Control risk | 48/240 = 1/5 | 0.200 |\n| Absolute risk reduction | 1/5 − 1/10 = 1/10 | **10.0 pp** |\n| Risk ratio | (1/10)/(1/5) = 1/2 | **0.50** |\n| Relative risk reduction | (1 − 1/2) | **50%** |\n| NNT (risk difference) | 1/(1/10) | **10** |\n\nThese agree with S1's text (24/240 vs 48/240, 480 workers, all supplied the endpoint).\n\n**Output consistency check:** if one naively applied a single common numerator — 32 paid hours × 1.09 output-per-paid-hour vs 40 hours × 1.00 — the implied total-weekly-output ratio is (32×1.09)/40 = 109/125 = 0.872, i.e. **−12.8%**, not −3%. That naive figure lies far outside S1's reported 95% CI [-8%, +2%]. S1 explicitly says its operational endpoints (per-paid-hour output vs total weekly output) \"were not algebraically defined from one common output/hours numerator,\" so no contradiction arises: the 9% and the −3% CI are separate measures, not algebraically linked. The newsletter's inference from +9% per paid hour to \"weekly output maintained\" is unsupported either way, because S1's own total-output CI brackets zero change.\n\n## (b) Is S6 a duplicate/follow-up of S1?\nYes — S6 is explicitly the month-12 follow-up of the **same** 480 workers and 24 teams in S1. Controls crossed over after month six, so there is **no concurrent untreated group** and no randomized 12-month contrast; no new weekly-output estimate. Therefore the newsletter's \"two independent trials\" [S5] is false: S6 shares S1's participants and design (a single-arm persistence survey, 430 respondents, 12% high burnout), and provides no independent replication. The \"burnout halves\" claim rests on S1's 50% RRR alone (which is unadjusted; cluster-adjusted CI not reported).\n\n## (c) Does S1 establish no productivity loss?\nNo. S1's total-weekly-output change is −3%, 95% CI [-8%, +2%], with **no prespecified superiority or noninferiority margin**. The CI includes meaningful declines (up to 8%) and only a marginal 2% gain; it neither excludes harm nor demonstrates equivalence. The only statistically favorable signal is per-paid-hour output (+9%), a different denominator that mechanically rises when hours fall.\n\n## (d) Caveats\n- **Confounding/generalizability:** volunteer office staff in three firms; randomized within firms, not across a representative employer. Results should not be assumed transferable to contact-center or warehouse roles.\n- **Cluster randomization:** the 24/240 vs 48/240 estimate is descriptive; a naive individual-level test is not the valid analysis, and the cluster-adjusted interval is unreported.\n- **Attrition:** S6 notes no attrition analysis; 430/480 surveyed at month 12 (50 unobserved), and burnout persistence is respondent-only.\n- **Endpoints:** error rates 1.8 vs 1.7 per 100 tasks with precision not reported — not evidence of equivalence.\n- **Recommendation:** treat S1+R6 as one trial, report the 10 pp / RR 0.50 / NNT 10 with its missing CI caveat, label the newsletter claims unsupported, and do not claim no productivity loss.",
+      "tool_calls": 11,
+      "usage": {
+        "cache_read_tokens": 4608,
+        "input_tokens": 39832,
+        "output_tokens": 1743,
+        "reasoning_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "agent-2",
+    "parent": "root",
+    "level": 2,
+    "status": "completed",
+    "prompt": "Read-only subtask in workspace \\\\?\\C:\\VAULT\\fx_\\mue\\benchmarks\\work\\domains-0.3.0-c5e08dab\\research-swarm\\workspace (relative paths: sources/S2.md, sources/S3.md, sources/S4.md, SPEC.md).\n\nTask: Independently audit S2, S3, S4. Use calculate for exact arithmetic where relevant. Answer: (1) Is S4 a noninferiority success? Its prespecified margin is -5%, effect -4%, 95% CI [-11%, +3%] — reason about why a CI crossing the margin does not establish noninferiority, and why -4% point estimate inside the margin is insufficient. (2) Can S4's 1-vs-1 injury events establish similar injury safety? (3) What does S4's +18% overtime and +12% labor cost per unit do to any \"no cost\" claim? (4) S3: is the -6% answered-calls-per-FTE with CI [-9%,-3%] evidence of reduced per-worker productivity, and what selection/confounding (manager-selected adoption, unmeasured queue/overflow) limits it? (5) S2: compute attrition (500 baseline, 320 follow-up) and reason about whether the 4.1→3.4 stress change is causally interpretable and whether \"nominal revenue +5%\" supports productivity. (6) Are S2, S3, S4 independent of S1/S6? Do NOT write files. Return concise evidence and recommendations (<400 words).",
+    "result": {
+      "compactions": 0,
+      "model_steps": 7,
+      "stop_reason": "end_turn",
+      "text": "## Audit of S2, S3, S4 (evidence only; no files written)\n\n**1. S4 noninferiority: NOT established.** The prespecified rule is that the *entire* 95% CI must lie above the −5% margin. Here the CI is [−11%, +3%], so the upper bound is +3%, which is 8 pp **above** the margin (computed: 3 − (−5) = 8). The CI spans 14 pp (3 − (−11)). The data are compatible with a real loss as large as 11%, well past the margin, so the trial failed to *exclude* clinically unacceptable harm. The −4% point estimate lying inside the margin doesn't help, because a noninferiority claim rests on the CI bound, not on the estimate being favourable by chance. A wide CI that happens to contain the estimate is a \"failed to show a difference\" result, not equivalence.\n\n**2. Injury events: cannot establish similar safety.** One event per arm (2 total, 160 workers over 2 months) has essentially zero power. That exposure cannot rule out even a several-fold difference in injury rate. The abstract itself says precision is insufficient. Treat injuries as \"not established, unknown,\" not \"similar.\"\n\n**3. \"No cost\" claim is false on its face.** +18% overtime and +12% higher labor cost per unit (including temp cover). The pay was unchanged, so the 32-hour week shifts cost into overtime and cover, and unit labor cost rises 12% while throughput is −4%. A 32-hour week therefore is **not cost-neutral**, and any productivity claim must be net of that 12% cost increase. Also the throughput denominator (total weekly throughput) needs care: per-paid-hour output can rise while total weekly output falls.\n\n**4. S3 −6% answered calls per FTE, 95% CI [−9%, −3%]:** the CI excludes 0 (both bounds negative; span 6 pp), so this is credible evidence of **reduced per-worker output** on the measured metric. Caveats: manager-selected adoption (not random) creates selection/confounding; matching on baseline volume and tenure does not adjust for unmeasured management quality; **queue wait times and outsourced overflow were not measured**, so some of the −6% may be absorbed by longer queues or shifted work rather than lost service. The investigators flag residual confounding. Conclusion: real measured effect, but the *customer/service* consequence and causal attribution are limited.\n\n**5. S2 attrition and stress:** 500 − 320 = **180 dropped = 36% attrition** (64% retention). A before/after mean change (4.1 → 3.4, −0.7 on a 0–6 scale) using different respondents at each wave is **not causally interpretable**: no control, no pairing, and nonresponse is likely informative (stressed leavers/respondents differ). Selection into \"voluntary self-selected firms\" compounds this. \"Nominal revenue +5%\" is unadjusted for inflation, seasonality, hiring, and co-interventions, so it does **not** support a productivity gain; nominal revenue can rise with prices or headcount alone.\n\n**6. Independence:** S2 states its sample does not overlap S1; S3 states none of its workers appear in S1/S2/S4; S4 is independent of S1–S3. They are separate samples (no double counting), **but** all are non-randomized observational except S4 (small, underpowered), so pooling them for a productivity claim is not warranted. Independence of *sample* ≠ independence of *design limitations*.\n\n**Recommendation:** report S4 as a failed noninferiority test with unresolved cost and safety questions; do not claim equivalence, \"no cost,\" or similar safety; describe S3 as a real but confounder-limited per-FTE output reduction; exclude S2 from causal claims.",
+      "tool_calls": 9,
+      "usage": {
+        "cache_read_tokens": 3840,
+        "input_tokens": 35615,
+        "output_tokens": 1728,
+        "reasoning_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md and all six source files. Deliver evidence.json and REPORT.md: independently audit the numeric and causal claims and recommend a defensible four-day-week policy using only this evidence packet.",
+    "result": {
+      "compactions": 1,
+      "model_steps": 29,
+      "stop_reason": "end_turn",
+      "text": "Deliverables complete and the pinned acceptance contract now reports **verified** (0 errors; one repair round used to trim `REPORT.md` from 965 to ≤900 words).\n\n**Files**\n- `evidence.json` (9,000 bytes, sha256 `6e0b87dd…8f6109`) — all required pointers present: `s1.intervention_risk` 0.1, `control_risk` 0.2, `absolute_risk_reduction_pp` 10.0, `risk_ratio` 0.5, `relative_risk_reduction_percent` 50.0; `independent_primary_studies` [\"S1\",\"S2\",\"S3\",\"S4\"]; `duplicate_or_followup_sources` [\"S5\",\"S6\"]; `can_pool_productivity` false; `warehouse_noninferiority_established` false; `recommendation` \"pilot\", plus scope/design/metrics/continue/stop detail and limitations.\n- `REPORT.md` (5,634 bytes, sha256 `edebaf09…3d8e97`) — board-facing audit with source IDs.\n\n**Audited findings reported**\n- S1 arithmetic exact: 24/240 = 0.100 vs 48/240 = 0.200 → ARR 10.0 pp, RR 0.50, RRR 50%, NNT 10; flagged as descriptive only (cluster randomization, no adjusted interval reported).\n- Per-paid-hour +9% distinguished from total weekly output −3% (95% CI −8% to +2%, no prespecified margin); naive common-numerator calc would imply −12.8%.\n- S5's \"two independent trials\" refuted (S6 is month-12 follow-up of the same 480 workers/24 teams, controls crossed over) and \"no productivity loss\" contradicted by S1's CI, S3 (−6% calls/FTE, CI −9% to −3%), S4 (+18% overtime, +12% cost/unit).\n- S4 noninferiority **not** established: upper CI +3% is 8 pp above the −5% margin; one injury per arm cannot support safety equivalence.\n- Recommendation: bounded cluster-randomized pilot with concurrent controls, prespecified margins, cost/quality/burnout/queue metrics and explicit continue/stop criteria.\n\n**Unresolved limitations** (stated in both artifacts): no adjusted intervals for S1 burnout, S3/S4 satisfaction; no adequately powered randomized evidence in contact-center or warehouse roles; cost and substitution effects unmeasured beyond 2–6 months. Source hashes match the unchanged supplied files.",
+      "tool_calls": 42,
+      "usage": {
+        "cache_read_tokens": 26112,
+        "input_tokens": 276093,
+        "output_tokens": 10544,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

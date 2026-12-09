@@ -1,0 +1,102 @@
+{
+  "s1": {
+    "intervention_n_high_burnout": 24,
+    "intervention_n_analyzed": 240,
+    "control_n_high_burnout": 48,
+    "control_n_analyzed": 240,
+    "intervention_risk": 0.1,
+    "control_risk": 0.2,
+    "absolute_risk_reduction_pp": 10.0,
+    "risk_ratio": 0.5,
+    "relative_risk_reduction_percent": 50.0,
+    "number_needed_to_treat": 10,
+    "arithmetic_note": "Exact from 24/240 = 1/10 and 48/240 = 1/5: risk difference 1/5 - 1/10 = 1/10 = 10.0 percentage points; RR = (1/10)/(1/5) = 0.5; RRR = 50%; NNT = 1/(1/10) = 10.",
+    "inference_note": "Descriptive only. The trial randomized 24 teams (12 per arm), so a naive individual-level test on 24 vs 48 of 240 is not the study's valid analysis; the abstract reports a cluster-adjusted improvement but no adjusted interval, so no confidence interval or p-value is available for these proportions.",
+    "s1_total_weekly_output_change_percent": -3,
+    "s1_total_weekly_output_ci_percent": [-8, 2],
+    "s1_output_per_paid_hour_change_percent": 9,
+    "s1_error_rate_per_100_tasks": {"intervention": 1.8, "control": 1.7, "precision_reported": false}
+  },
+  "s1_output_measures": {
+    "per_paid_hour_output_relative_change_percent": 9,
+    "total_weekly_output_relative_change_percent": -3,
+    "total_weekly_output_95ci_percent": [-8, 2],
+    "hours_ratio_intervention_to_control": 0.8,
+    "naive_common_numerator_implied_total_change_percent": -12.8,
+    "note": "A per-paid-hour gain of 9% with 32/40 paid hours is mechanically expected to coexist with lower total weekly output; applying one common numerator naively would imply 1.09 x 0.8 = 0.872, i.e. -12.8%. S1 states its endpoints were not derived from one common numerator, so the two figures describe different quantities. Neither is a demonstrated maintenance of total output."
+  },
+  "independent_primary_studies": ["S1", "S2", "S3", "S4"],
+  "duplicate_or_followup_sources": ["S5", "S6"],
+  "independence_detail": {
+    "S1": "Primary randomized office trial; no overlap with S2/S3/S4 samples.",
+    "S2": "Primary voluntary before/after firm study; states its sample does not overlap S1.",
+    "S3": "Primary matched contact-center comparison; states none of its workers appear in S1, S2 or S4.",
+    "S4": "Primary warehouse cluster trial; states it is independent of S1-S3.",
+    "S5": "Employer newsletter: no new data, participants or analysis; secondary commentary on S1 and S6.",
+    "S6": "Month-12 follow-up of the same 480 workers and 24 teams as S1 (not an independent replication)."
+  },
+  "can_pool_productivity": false,
+  "can_pool_productivity_reasons": [
+    "S1 measures relative change in total weekly output and in output per paid hour for office staff with no prespecified margin, reporting -3%, 95% CI [-8%, +2%]; no comparable effect metric is supplied by S2 (no control, nominal revenue only), S3 (-6% answered calls per FTE, 95% CI [-9%, -3%], non-randomized) or S4 (-4% weekly throughput, 95% CI [-11%, +3%], small trial with 18% more overtime).",
+    "Different endpoints (per paid hour, per FTE, total weekly throughput, nominal revenue), different job families, and different designs (cluster RCT, voluntary before/after, matched opt-in) prevent a single pooled productivity estimate from these six abstracts."
+  ],
+  "warehouse_noninferiority_established": false,
+  "warehouse_noninferiority_detail": {
+    "prespecified_margin_percent": -5,
+    "effect_estimate_percent": -4,
+    "ci_95_percent": [-11, 3],
+    "upper_ci_vs_margin_gap_pp": 8,
+    "reason": "Noninferiority requires the whole 95% CI above the -5% prespecified margin. The upper bound of +3% is 8 percentage points above the margin, so the CI admits losses up to 11%, well beyond the margin. A nonsignificant result and a point estimate inside the margin do not establish equivalence.",
+    "cost_of_conclusion": "Overtime +18% and labor cost per unit +12% in intervention sites.",
+    "injury_evidence": "One injury event per arm over 2 months in 160 workers: too few events and too little exposure to support similar injury risk."
+  },
+  "productivity_signal_summary": {
+    "S1": "Per paid hour +9%; total weekly output -3% (95% CI -8% to +2%), no prespecified margin; not a demonstration of no loss.",
+    "S3": "Answered calls per FTE -6% (adjusted 95% CI -9% to -3%); queue wait and outsourced overflow unmeasured; adoption manager-selected.",
+    "S4": "Weekly throughput -4% (95% CI -11% to +3%), inconclusive against a -5% margin; +18% overtime, +12% labor cost per unit."
+  },
+  "newsletter_claim_assessment": {
+    "source": "S5",
+    "two_independent_trials": "Not supported. S6 is the month-12 follow-up of the same 480 workers and 24 teams as S1, and after controls crossed over there was no concurrent control [S6].",
+    "burnout_halves": "Reflects a single trial's unadjusted descriptive contrast (50% relative reduction) with no reported cluster-adjusted interval [S1]; S6 reports 12% high burnout among 430 respondents at month 12 with no concurrent control and no attrition analysis.",
+    "no_productivity_loss": "Contradicted or unsupported: S1's total weekly output CI includes losses to 8%; S3 shows -6% per FTE; S4 is inconclusive and records higher overtime and 12% higher labor cost per unit.",
+    "revenue_as_productivity": "S2's nominal revenue +5% is unadjusted for inflation, seasonality, hiring changes and co-interventions, with no control group; it does not measure productivity."
+  },
+  "confounding_attrition_endpoint_notes": [
+    "S1: office staff in three volunteer firms, randomized within firms; high-burnout and error-rate contrasts lack reported adjusted intervals; endpoints are different operational measures.",
+    "S2: 36% nonresponse (320 of 500 baseline respondents at follow-up), no concurrent control, no paired results for nonresponders, self-selected firms, unadjusted outcomes.",
+    "S3: 16 teams in 8 versus 8; managers selected adoption; matching on baseline volume and tenure only; unmeasured management differences; 3-month horizon.",
+    "S4: 8 teams, 160 workers, 2 months; 1 injury per arm; satisfaction improvement without effect size or interval; overtime may substitute for scheduled hours.",
+    "S6: 430 of 480 surveyed at month 12 (about 10% unobserved); no untreated comparison after crossover."
+  ],
+  "recommendation": "pilot",
+  "recommendation_detail": {
+    "scope": "Staged pilot limited to office-type roles with low service-continuity risk; do not extend to contact-center or warehouse teams until operational endpoints clear prespecified margins.",
+    "design": "Cluster-randomized by team with 6-12 month horizon, prespecified noninferiority margins on total weekly output and unit labor cost, stratified by job family, intent-to-treat with attrition reporting, and concurrent controls retained for the whole period.",
+    "decision_metrics": [
+      "Total weekly output or throughput per team against a prespecified noninferiority margin (report the whole 95% CI, cluster-adjusted).",
+      "Labor cost per unit of output including overtime and temporary cover (S4 saw +12%).",
+      "Burnout prevalence using the S1 threshold definition with cluster-adjusted uncertainty.",
+      "Attrition, sick days, error/quality rates with intervals, and queue or backlog measures where relevant.",
+      "Safety events with exposure denominators, analyzed only as counts, not as equivalence."
+    ],
+    "continue_criteria": [
+      "The whole cluster-adjusted 95% CI for total output lies above a prespecified margin (for example -5%) in each job family piloted.",
+      "Labor cost per unit of output including overtime and cover is within a prespecified tolerance.",
+      "No worsening beyond prespecified bounds on error, quality, backlog or attrition measures.",
+      "Burnout improves with a cluster-adjusted interval excluding no difference."
+    ],
+    "stop_criteria": [
+      "The output CI crosses or falls below the margin, or the point estimate is negative with the CI excluding zero.",
+      "Overtime or temporary cover offsets the hours reduction, raising cost per unit beyond tolerance.",
+      "Quality, safety or backlog metrics deteriorate beyond prespecified bounds, or attrition rises materially.",
+      "Attrition or missing data exceed a prespecified proportion, making the comparison uninterpretable."
+    ],
+    "reject_or_rollout_conditions": "Rollback to a 40-hour default if stop criteria are met; organization-wide rollout only if continue criteria are met in each job family with concurrent controls and reported intervals, not on the basis of S1 or the newsletter."
+  },
+  "unresolved_limitations": [
+    "No adjusted interval for S1 burnout, S3 satisfaction or S4 satisfaction is reported, so those contrasts cannot be given uncertainty.",
+    "No source provides randomized evidence in warehouse or contact-center roles with adequate power.",
+    "No source separates productivity from overtime and outsourced substitution costs over a horizon beyond 2-6 months."
+  ]
+}

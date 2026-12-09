@@ -1,0 +1,41 @@
+{
+  "run_id": "run-18efa1641ff1f1f8-8c54",
+  "status": "completed",
+  "text": "Done — `task_check` reports **verified** with no errors.\n\n## What was delivered\n\n| File | Bytes | sha256 (first 12) |\n|---|---|---|\n| `billing.py` | 4331 | `d20458802fb8` |\n| `test_billing.py` | 15853 | `a7009f84e23b` |\n| `NOTES.md` | 5531 | `a72341e14d6d` |\n| `SPEC.md` (source, unchanged) | 1898 | `fab0b7565f47` ✓ matches pinned hash |\n\nWorkspace contains only these four files (scratch harness and `__pycache__` removed).\n\n## Defects repaired\n1. **No validation** — every malformed input now raises `ValueError` (types, missing fields, `bool` masquerading as `int`, out-of-range prices/quantities/bps) before any computation, with inputs never mutated.\n2. **Per-line discount then summed** — discount is now rounded **once** at invoice level.\n3. **`round()` per line** — replaced by largest-remainder allocation of the already-rounded discount, ties to earlier indexes.\n4. **Banker's rounding + floats** — all arithmetic is exact integer; half-up via `divmod` and `2*remainder >= denominator`.\n5. **Tax on undiscounted subtotal** — tax is now computed on `subtotal - discount`.\n\n## Verification actually run\n- `python -m unittest -v test_billing` → **Ran 38 tests … OK** (exit 0).\n- Regression value proven, not asserted: I re-ran the same suite against a reconstruction of the original implementation — **20 of 38 tests fail (15 failures, 5 errors)**. Harness was scratch and has been deleted.\n- Spec example reproduced exactly: `[1,1,0]`, discount 2, total 1.\n- 30-digit case cross-checked with the exact calculator: subtotal `3000000000000000000000000000022`, discount `…007` (exact .3326 → down), tax `…003` (exact .6655 → up) — both agree with the integer results, confirming no float conversion.\n\n## Limitations (also in NOTES.md)\n- `_validate_lines` accepts a tuple of dicts as well as a list — a deliberate lenient reading of \"must be a list\"; noted, and it still rejects strings/bytes/non-dict rows.\n- Exception messages are not contractual; only `ValueError` is specified.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 17,
+  "charged_tokens": 171614,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 4331,
+        "path": "billing.py",
+        "sha256": "d20458802fb81dc6a4a720a80573d3cd4cce204f8f6c60a92773c1be613a1ca0"
+      },
+      "output_1": {
+        "bytes": 15853,
+        "path": "test_billing.py",
+        "sha256": "a7009f84e23b66579d857de1af765ed0762aa1cc5a199a866f32cf9373113c5c"
+      },
+      "output_2": {
+        "bytes": 5531,
+        "path": "NOTES.md",
+        "sha256": "a72341e14d6de5e38192088fc2bb8a0cd699c38197b713c2b49dcc103f8dfe92"
+      },
+      "source_1": {
+        "bytes": 1898,
+        "path": "SPEC.md",
+        "sha256": "fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa"
+      }
+    },
+    "contract_sha256": "8e09b7dbcf651c1b04126177c93d216536141d32f28bc07793d6d02626a616c5",
+    "errors": [],
+    "facts": {},
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

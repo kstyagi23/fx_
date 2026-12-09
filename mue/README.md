@@ -129,3 +129,5 @@ The [0.2.0 measurements](reports/native-0.2.0/README.md) include standalone,
 four-level swarm, and 64 dormant-workflow workloads.
 The [live cross-domain evaluation](reports/domains-2026-12-09/README.md) covers
 five standalone/swarm task pairs, per-task CPU/RAM, and direct artifact reviews.
+The [0.3 rerun and comparison](reports/domains-0.3.0/README.md) records improved
+completion alongside remaining coordination, calculator, cache, and prose issues.

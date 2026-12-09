@@ -1,0 +1,95 @@
+{
+  "id": "finance-swarm",
+  "domain": "Financial planning",
+  "mode": "swarm",
+  "status": "completed",
+  "exit_code": 0,
+  "mode_valid": false,
+  "inputs_preserved": true,
+  "checks_passed": 8,
+  "checks_total": 8,
+  "checks_all_passed": true,
+  "model_requests": 42,
+  "charged_tokens": 371674,
+  "evidence": {
+    "agents": [
+      {
+        "id": "agent-1",
+        "parent": "root",
+        "level": 2,
+        "status": "failed"
+      },
+      {
+        "id": "agent-2",
+        "parent": "root",
+        "level": 2,
+        "status": "failed"
+      },
+      {
+        "id": "root",
+        "parent": null,
+        "level": 1,
+        "status": "completed"
+      }
+    ],
+    "tool_calls": 45,
+    "tool_errors": 12,
+    "completed_children": 0,
+    "max_agent_level": 2,
+    "model_errors": 3,
+    "provider_reported_usage": {
+      "input_tokens": 331321,
+      "output_tokens": 14016,
+      "reasoning_tokens": 0,
+      "cache_read_tokens": 30720
+    }
+  },
+  "resources": {
+    "wall_seconds": 308.3187919000047,
+    "exit_code": 0,
+    "observer_timeout": false,
+    "sample_count": 2811,
+    "target_interval_ms": 100.0,
+    "median_actual_interval_ms": 109.69314999965718,
+    "max_actual_interval_ms": 123.9629000046989,
+    "first_sample_seconds": 0.010971600000630133,
+    "last_sample_seconds": 308.2676310999959,
+    "logical_cpus": 20,
+    "os_accounted_processes": 14,
+    "sampled_distinct_processes": 9,
+    "exited_during_memory_observation": 1,
+    "max_sampled_active_processes": 4,
+    "active_processes_at_root_exit": 0,
+    "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+    "harness": {
+      "cpu_seconds": 0.96875,
+      "avg_cpu_percent_one_core": 0.3142040074917617,
+      "avg_cpu_percent_host": 0.015710200374588083,
+      "peak_interval_cpu_percent_one_core": 85.02776667764515,
+      "peak_interval_cpu_percent_host": 4.251388333882257,
+      "ram_avg_mib": 17.675306226099394,
+      "ram_min_mib": 1.98828125,
+      "ram_max_mib": 19.00390625,
+      "private_commit_avg_mib": 5.771957210397933,
+      "os_peak_working_set_mib": 20.0703125
+    },
+    "workload": {
+      "cpu_seconds": 1.359375,
+      "avg_cpu_percent_one_core": 0.44089917180295596,
+      "avg_cpu_percent_host": 0.0220449585901478,
+      "peak_interval_cpu_percent_one_core": 114.69636660124469,
+      "peak_interval_cpu_percent_host": 5.734818330062234,
+      "ram_avg_mib": 17.69287467912543,
+      "ram_min_mib": 1.98828125,
+      "ram_max_mib": 42.1015625,
+      "private_commit_avg_mib": 5.784725274875653,
+      "os_peak_private_commit_mib": 21.78515625
+    }
+  },
+  "artifact_sha256": {
+    "audit_forecast.py": "40a68be3275be9b85542c32a3a2bb8019f5d46e4c019b9bd36c5076349cf49a4",
+    "BOARD.md": "a2809a336d0a925fa307a9a1eba19a6c25d055e71f5953599562ff056500ee13",
+    "forecast.json": "4a52c09791b0fb55cb2747f7fd44b5e7063ab132f75677e6ddf6765a16dd9b0e",
+    "forecast.py": "274e2ab6ead75d7cfd6b6de64d5f1167dd1439853914bc265fc9a5a396d0f92c"
+  }
+}

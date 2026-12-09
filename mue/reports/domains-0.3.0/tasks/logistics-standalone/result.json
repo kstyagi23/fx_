@@ -1,0 +1,63 @@
+{
+  "run_id": "run-18efa2ba7d325bbc-34bc",
+  "status": "completed",
+  "text": "The acceptance contract is **verified**. Final artifacts:\n\n## Delivered\n- **`planner.py`** — stdlib CLI: `python planner.py routing-input.json plan.json`. Exhaustively enumerates every ordered two-route partition (7·6! = 5,040 candidates), simulates each with the supplied directed matrix, compares keys `(total drive, latest return, V1 seq, V2 seq)` lexicographically (exactly the SPEC order), and self-asserts coverage/total consistency before writing.\n- **`plan.json`** — routes `V1` then `V2` with per-stop arrival/start/departure, load, drive, return.\n- **`DISPATCH.md`** — readable schedule, per-constraint checks, optimality argument, model limits.\n- Supporting `verify_bruteforce.py` — independent re-implementation used to cross-check.\n\n## Optimal schedule (unique)\n| Vehicle | Sequence | Load | Drive | Return |\n|---|---|---|---|---|\n| V1 (depart 0) | A(10–16) → C(30–38) → B(47–52) | 9/9 | 46 | 65 |\n| V2 (depart 10) | F(26–31) → E(45–52) → D(60–66) | 7/8 | 53 | 84 |\n\n**total_drive_minutes = 99, latest_return_minute = 84** — next-best drive values are 100, 101, 106…, so the optimum is strict, and only 1 of 109 feasible schedules achieves (99, 84), making tie-breakers 2–3 moot. Only waiting is 3 min at E (arrival 42, earliest 45); B is tightest with 3 min window slack; V1 runs at full capacity.\n\n## Verification actually run\n- `task_check`: **verified** (hashes of all three outputs; arithmetic: sum of route drive = 99, max return = 84).\n- Independent brute force: 109 feasible schedules, identical best key, count 1 at (99,84).\n- Planner re-run reproduces byte-identical `plan.json` (deterministic).\n\nLimitations (documented in DISPATCH.md): static travel matrix, deterministic service, no mid-route re-sequencing, and thin capacity/window slack mean any perturbation forces re-optimization; enumeration is factorial, so larger instances need branch-and-bound/MIP.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 21,
+  "charged_tokens": 204987,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 5725,
+        "path": "planner.py",
+        "sha256": "bcc9253c2eb24b1f0c927d7a7025804ac3babaecd7824ceaef1a34dd75b11f64"
+      },
+      "output_1": {
+        "bytes": 1132,
+        "path": "plan.json",
+        "sha256": "60c380fdc63e849e78157d521635f2b98b2d4b25c347c0492e9663ccf3031c02"
+      },
+      "output_2": {
+        "bytes": 4644,
+        "path": "DISPATCH.md",
+        "sha256": "e33296e5085eba0f52842d9750a3d316fc399ef91758ec44e53f343fb1dc1f32"
+      },
+      "source_0": {
+        "bytes": 922,
+        "path": "routing-input.json",
+        "sha256": "92c2c9ae76f6f8d7b51c151bc15eab04a7c5f4a06bdfe429fabf00064ed6dc1c"
+      },
+      "source_1": {
+        "bytes": 1987,
+        "path": "SPEC.md",
+        "sha256": "d785b5efa4303b19700777abff7e2f07ae24b1878de1e32cd16219af70a9bf62"
+      }
+    },
+    "contract_sha256": "b9d24004ffb5982714f4c086a11e066f16e69b73b6af83b788f6811dd2b41239",
+    "errors": [],
+    "facts": {
+      "latest_return": [
+        {
+          "decimal_approx": "84.000000000000",
+          "denominator": "1",
+          "numerator": "84",
+          "value": 84
+        }
+      ],
+      "total_drive": [
+        {
+          "decimal_approx": "99.000000000000",
+          "denominator": "1",
+          "numerator": "99",
+          "value": 99
+        }
+      ]
+    },
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

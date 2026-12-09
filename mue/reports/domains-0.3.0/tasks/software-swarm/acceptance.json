@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "output_0",
+      "path": "billing.py",
+      "json": false
+    },
+    {
+      "id": "output_1",
+      "path": "test_billing.py",
+      "json": false
+    },
+    {
+      "id": "output_2",
+      "path": "NOTES.md",
+      "json": false
+    },
+    {
+      "id": "source_1",
+      "path": "SPEC.md",
+      "json": false,
+      "sha256": "fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa"
+    }
+  ],
+  "calculations": [],
+  "max_repairs": 2
+}

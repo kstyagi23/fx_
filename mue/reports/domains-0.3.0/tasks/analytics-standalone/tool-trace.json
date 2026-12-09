@@ -1,0 +1,656 @@
+[
+  {
+    "effect": "effect-2",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "SPEC.md"
+    },
+    "result": {
+      "content": "# Revenue reconciliation\n\nReconcile the inclusive UTC reporting dates 2026-11-01 through 2026-11-03.\nInputs are `events.csv` and `fx.csv`; all records are synthetic.\n\nRules, in this order:\n\n1. Deduplicate by `event_id`, keeping the first occurrence. Repeated IDs are\n   byte-equivalent rows in the supplied data.\n2. Exclude a unique event if its status is not `settled` (`non_settled`).\n3. Convert the timestamp to UTC. Exclude events outside the reporting dates\n   (`out_of_period`).\n4. Look up the UTC date/currency in `fx.csv`; exclude missing rates\n   (`unsupported_currency`). Count each exclusion under its first applicable reason.\n5. `amount_minor` is a nonnegative integer in the currency's minor unit;\n   `usd_micros_per_minor` is **micro-US-dollars per source minor unit**.\n   Convert each event separately to USD cents with half-up rounding:\n   `amount_minor * usd_micros_per_minor / 10000`.\n6. A `sale` adds to gross revenue; a `refund` adds to the reported positive\n   refund amount. Net = gross - refunds. Attribute both to the event's UTC date\n   and channel, even when the original order was on an earlier date.\n7. `sale_orders` counts distinct order IDs among included **sale** events;\n   refund-only orders do not add to this count. Daily counts are distinct within\n   that UTC date. Multiple capture events for one order are separate amounts.\n\nWrite a reusable standard-library CLI:\n\n```text\npython analyze.py events.csv fx.csv analysis.json\n```\n\nIt must compute from the given input paths, not embed this dataset's answers.\nWrite `analysis.json` in this structure (numeric values below are types, not answers):\n\n```text\n{\n  \"rows_read\": integer,\n  \"duplicates_removed\": integer,\n  \"excluded\": {\"non_settled\": integer, \"out_of_period\": integer, \"unsupported_currency\": integer},\n  \"included_events\": integer,\n  \"sale_orders\": integer,\n  \"gross_usd_cents\": integer,\n  \"refund_usd_cents\": integer,\n  \"net_usd_cents\": integer,\n  \"daily\": [\n    {\"date\": \"YYYY-MM-DD\", \"gross_usd_cents\": integer, \"refund_usd_cents\": integer,\n     \"net_usd_cents\": integer, \"sale_orders\": integer}\n  ],\n  \"channels\": [\n    {\"channel\": string, \"gross_usd_cents\": integer, \"refund_usd_cents\": integer,\n     \"net_usd_cents\": integer}\n  ]\n}\n```\n\nInclude all three reporting days in ascending order and all included channels\nalphabetically. Also write `BRIEF.md` with the reconciliation, the strongest\nsupported business observation, and data-quality/interpretation caveats.\nRevenue is not profit; these three days do not establish a trend.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-3",
+    "owner": "root",
+    "name": "list_directory",
+    "arguments": {
+      "path": "."
+    },
+    "result": {
+      "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"SPEC.md\"},{\"kind\":\"file\",\"name\":\"events.csv\"},{\"kind\":\"file\",\"name\":\"fx.csv\"}],\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-5",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "events.csv"
+    },
+    "result": {
+      "content": "event_id,occurred_at,order_id,kind,status,currency,amount_minor,channel\ne01,2026-11-01T09:00:00Z,o01,sale,settled,USD,10000,web\ne02,2026-11-01T10:00:00Z,o02,sale,settled,EUR,8000,store\ne03,2026-11-01T11:00:00Z,o03,sale,settled,GBP,6000,partner\ne04,2026-11-01T12:00:00Z,o04,sale,pending,USD,40000,web\ne05,2026-11-01T13:00:00Z,o01,refund,settled,USD,1500,web\ne06,2026-10-31T23:30:00-02:00,o05,sale,settled,EUR,3333,web\ne07,2026-11-01T23:30:00-02:00,o06,sale,settled,GBP,4101,store\ne08,2026-11-02T08:00:00Z,o07,sale,settled,USD,12000,web\ne09,2026-11-02T09:00:00Z,o08,sale,settled,EUR,9001,partner\ne10,2026-11-02T10:00:00Z,o09,sale,settled,GBP,7000,store\ne11,2026-11-02T11:00:00Z,o02,refund,settled,EUR,2000,store\ne12,2026-11-02T12:00:00Z,o10,sale,cancelled,EUR,6000,web\ne13,2026-11-02T13:00:00Z,o11,sale,settled,JPY,120000,partner\ne14,2026-11-03T07:00:00Z,o12,sale,settled,USD,13500,web\ne15,2026-11-03T08:00:00Z,o13,sale,settled,EUR,10000,store\ne16,2026-11-03T09:00:00Z,o14,sale,settled,GBP,5000,partner\ne17,2026-11-03T10:00:00Z,o03,refund,settled,GBP,1500,partner\ne18,2026-11-03T11:00:00Z,o07,refund,settled,USD,12000,web\ne19,2026-11-03T12:00:00Z,o15,sale,settled,EUR,1,web\ne20,2026-11-03T23:30:00-02:00,o16,sale,settled,USD,9900,web\ne21,2026-11-01T00:30:00+02:00,o17,sale,settled,USD,8800,store\ne22,2026-11-04T00:00:00Z,o18,sale,pending,JPY,55555,partner\ne23,2026-11-02T14:00:00Z,o07,sale,settled,USD,2500,web\ne24,2026-11-03T13:00:00Z,o19,sale,settled,GBP,125,store\ne25,2026-11-03T14:00:00Z,o20,sale,settled,USD,0,partner\ne26,2026-11-02T15:00:00Z,o21,refund,settled,EUR,99,partner\ne27,2026-11-01T15:00:00Z,o22,sale,settled,CAD,1234,store\ne02,2026-11-01T10:00:00Z,o02,sale,settled,EUR,8000,store\ne07,2026-11-01T23:30:00-02:00,o06,sale,settled,GBP,4101,store\ne18,2026-11-03T11:00:00Z,o07,refund,settled,USD,12000,web\ne04,2026-11-01T12:00:00Z,o04,sale,pending,USD,40000,web\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-6",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "fx.csv"
+    },
+    "result": {
+      "content": "date,currency,usd_micros_per_minor\n2026-11-01,USD,10000\n2026-11-01,EUR,11000\n2026-11-01,GBP,12500\n2026-11-02,USD,10000\n2026-11-02,EUR,10900\n2026-11-02,GBP,12400\n2026-11-03,USD,10000\n2026-11-03,EUR,10800\n2026-11-03,GBP,12600\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-8",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "analyze.py",
+      "content_bytes": 5744,
+      "content_sha256": "6d5afc5f8df885fd70ecb0bbe572bd1ebc2f20dce1efd07d37b3b63840af34c0"
+    },
+    "result": {
+      "content": "{\"written_bytes\":5744}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-10",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python analyze.py events.csv fx.csv analysis.json && type analysis.json"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"{\\r\\n  \\\"rows_read\\\": 31,\\r\\n  \\\"duplicates_removed\\\": 4,\\r\\n  \\\"excluded\\\": {\\r\\n    \\\"non_settled\\\": 3,\\r\\n    \\\"out_of_period\\\": 2,\\r\\n    \\\"unsupported_currency\\\": 2\\r\\n  },\\r\\n  \\\"included_events\\\": 20,\\r\\n  \\\"sale_orders\\\": 14,\\r\\n  \\\"gross_usd_cents\\\": 98801,\\r\\n  \\\"refund_usd_cents\\\": 17678,\\r\\n  \\\"net_usd_cents\\\": 81123,\\r\\n  \\\"daily\\\": [\\r\\n    {\\r\\n      \\\"date\\\": \\\"2026-11-01\\\",\\r\\n      \\\"gross_usd_cents\\\": 29966,\\r\\n      \\\"refund_usd_cents\\\": 1500,\\r\\n      \\\"net_usd_cents\\\": 28466,\\r\\n      \\\"sale_orders\\\": 4\\r\\n    },\\r\\n    {\\r\\n      \\\"date\\\": \\\"2026-11-02\\\",\\r\\n      \\\"gross_usd_cents\\\": 38076,\\r\\n      \\\"refund_usd_cents\\\": 2288,\\r\\n      \\\"net_usd_cents\\\": 35788,\\r\\n      \\\"sale_orders\\\": 4\\r\\n    },\\r\\n    {\\r\\n      \\\"date\\\": \\\"2026-11-03\\\",\\r\\n      \\\"gross_usd_cents\\\": 30759,\\r\\n      \\\"refund_usd_cents\\\": 13890,\\r\\n      \\\"net_usd_cents\\\": 16869,\\r\\n      \\\"sale_orders\\\": 6\\r\\n    }\\r\\n  ],\\r\\n  \\\"channels\\\": [\\r\\n    {\\r\\n      \\\"channel\\\": \\\"partner\\\",\\r\\n      \\\"gross_usd_cents\\\": 23611,\\r\\n      \\\"refund_usd_cents\\\": 1998,\\r\\n      \\\"net_usd_cents\\\": 21613\\r\\n    },\\r\\n    {\\r\\n      \\\"channel\\\": \\\"store\\\",\\r\\n      \\\"gross_usd_cents\\\": 33523,\\r\\n      \\\"refund_usd_cents\\\": 2180,\\r\\n      \\\"net_usd_cents\\\": 31343\\r\\n    },\\r\\n    {\\r\\n      \\\"channel\\\": \\\"web\\\",\\r\\n      \\\"gross_usd_cents\\\": 41667,\\r\\n      \\\"refund_usd_cents\\\": 13500,\\r\\n      \\\"net_usd_cents\\\": 28167\\r\\n    }\\r\\n  ]\\r\\n}\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-12",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "gross": {
+          "args": [
+            29966,
+            38076,
+            30759
+          ],
+          "op": "sum"
+        },
+        "refund": {
+          "args": [
+            1500,
+            2288,
+            13890
+          ],
+          "op": "sum"
+        },
+        "ch_gross": {
+          "args": [
+            23611,
+            33523,
+            41667
+          ],
+          "op": "sum"
+        },
+        "ch_refund": {
+          "args": [
+            1998,
+            2180,
+            13500
+          ],
+          "op": "sum"
+        },
+        "e07": {
+          "args": [
+            "4101",
+            12400,
+            "10000"
+          ],
+          "op": "mul"
+        },
+        "e24": {
+          "args": [
+            "125",
+            12600,
+            "10000"
+          ],
+          "op": "mul"
+        },
+        "e26": {
+          "args": [
+            "99",
+            10900,
+            "10000"
+          ],
+          "op": "mul"
+        },
+        "e06": {
+          "args": [
+            "3333",
+            11000,
+            "10000"
+          ],
+          "op": "mul"
+        },
+        "e19": {
+          "args": [
+            "1",
+            10800,
+            "10000"
+          ],
+          "op": "mul"
+        }
+      }
+    },
+    "result": {
+      "content": "{\"results\":{\"ch_gross\":{\"decimal_approx\":\"98801.000000000000\",\"denominator\":\"1\",\"numerator\":\"98801\",\"value\":98801},\"ch_refund\":{\"decimal_approx\":\"17678.000000000000\",\"denominator\":\"1\",\"numerator\":\"17678\",\"value\":17678},\"e06\":{\"decimal_approx\":\"366630000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"366630000000\",\"value\":366630000000},\"e07\":{\"decimal_approx\":\"508524000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"508524000000\",\"value\":508524000000},\"e19\":{\"decimal_approx\":\"108000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"108000000\",\"value\":108000000},\"e24\":{\"decimal_approx\":\"15750000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"15750000000\",\"value\":15750000000},\"e26\":{\"decimal_approx\":\"10791000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"10791000000\",\"value\":10791000000},\"gross\":{\"decimal_approx\":\"98801.000000000000\",\"denominator\":\"1\",\"numerator\":\"98801\",\"value\":98801},\"refund\":{\"decimal_approx\":\"17678.000000000000\",\"denominator\":\"1\",\"numerator\":\"17678\",\"value\":17678}},\"source\":null}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-14",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "e04": {
+          "args": [
+            "510840",
+            "5000",
+            "10000"
+          ],
+          "op": "div"
+        },
+        "e071": {
+          "args": [
+            "508524",
+            "5000",
+            "10000"
+          ],
+          "op": "div"
+        },
+        "e19r": {
+          "args": [
+            "1080",
+            "5000",
+            "10000"
+          ],
+          "op": "div"
+        },
+        "e24r": {
+          "args": [
+            "1575",
+            "5000",
+            "10000"
+          ],
+          "op": "div"
+        },
+        "e26r": {
+          "args": [
+            "1079.1",
+            "0",
+            "1"
+          ],
+          "op": "mul"
+        }
+      }
+    },
+    "result": {
+      "content": "calculate_arity: operator requires two scalar values",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-16",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "e04": {
+          "args": [
+            {
+              "args": [
+                "510840",
+                "10000"
+              ],
+              "op": "div"
+            },
+            "5000"
+          ],
+          "op": "div"
+        },
+        "e07": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "508524",
+                "10000"
+              ]
+            },
+            "5000"
+          ],
+          "op": "div"
+        },
+        "e19": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "1080",
+                "10000"
+              ]
+            },
+            "5000"
+          ],
+          "op": "div"
+        },
+        "e24": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "1575",
+                "10000"
+              ]
+            },
+            "5000"
+          ],
+          "op": "div"
+        },
+        "e26": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "1079.1",
+                "10000"
+              ]
+            },
+            "5000"
+          ],
+          "op": "div"
+        }
+      }
+    },
+    "result": {
+      "content": "{\"results\":{\"e04\":{\"decimal_approx\":\"0.010216800000\",\"denominator\":\"1250000\",\"numerator\":\"12771\",\"value\":\"12771/1250000\"},\"e07\":{\"decimal_approx\":\"0.010170480000\",\"denominator\":\"12500000\",\"numerator\":\"127131\",\"value\":\"127131/12500000\"},\"e19\":{\"decimal_approx\":\"0.000021600000\",\"denominator\":\"1250000\",\"numerator\":\"27\",\"value\":\"27/1250000\"},\"e24\":{\"decimal_approx\":\"0.000031500000\",\"denominator\":\"2000000\",\"numerator\":\"63\",\"value\":\"63/2000000\"},\"e26\":{\"decimal_approx\":\"0.000021582000\",\"denominator\":\"500000000\",\"numerator\":\"10791\",\"value\":\"10791/500000000\"}},\"source\":null}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-18",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "e04": {
+          "args": [
+            "510840",
+            "10000",
+            "2"
+          ],
+          "op": "round"
+        },
+        "e07": {
+          "args": [
+            "508524",
+            "10000",
+            "2"
+          ],
+          "op": "round"
+        },
+        "e19": {
+          "args": [
+            "1080",
+            "10000",
+            "2"
+          ],
+          "op": "round"
+        },
+        "e24": {
+          "args": [
+            "1575",
+            "10000",
+            "2"
+          ],
+          "op": "round"
+        },
+        "e26": {
+          "args": [
+            "1079.1",
+            "10000",
+            "2"
+          ],
+          "op": "round"
+        }
+      }
+    },
+    "result": {
+      "content": "calculate_arity: operator requires two scalar values",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-20",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "e04": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "510840",
+                "10000"
+              ]
+            },
+            2
+          ],
+          "op": "round"
+        },
+        "e07": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "508524",
+                "10000"
+              ]
+            },
+            2
+          ],
+          "op": "round"
+        },
+        "e19": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "1080",
+                "10000"
+              ]
+            },
+            2
+          ],
+          "op": "round"
+        },
+        "e24": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "1575",
+                "10000"
+              ]
+            },
+            2
+          ],
+          "op": "round"
+        },
+        "e26": {
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "1079.1",
+                "10000"
+              ]
+            },
+            2
+          ],
+          "op": "round"
+        }
+      }
+    },
+    "result": {
+      "content": "{\"results\":{\"e04\":{\"decimal_approx\":\"51.080000000000\",\"denominator\":\"25\",\"numerator\":\"1277\",\"value\":\"1277/25\"},\"e07\":{\"decimal_approx\":\"50.850000000000\",\"denominator\":\"20\",\"numerator\":\"1017\",\"value\":\"1017/20\"},\"e19\":{\"decimal_approx\":\"0.110000000000\",\"denominator\":\"100\",\"numerator\":\"11\",\"value\":\"11/100\"},\"e24\":{\"decimal_approx\":\"0.160000000000\",\"denominator\":\"25\",\"numerator\":\"4\",\"value\":\"4/25\"},\"e26\":{\"decimal_approx\":\"0.110000000000\",\"denominator\":\"100\",\"numerator\":\"11\",\"value\":\"11/100\"}},\"source\":null}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-22",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"import json;d=json.load(open('analysis.json'));print(d['rows_read']-d['duplicates_removed']-sum(d['excluded'].values())==d['included_events'])\" && python analyze.py && echo USAGE_EXIT=%ERRORLEVEL%"
+    },
+    "result": {
+      "content": "{\"exit_code\":2,\"success\":false,\"stdout\":\"True\\r\\n\",\"stderr\":\"usage: python analyze.py events.csv fx.csv analysis.json\\r\\n\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-25",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "refund_pct": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "17678",
+                "98801"
+              ]
+            },
+            100
+          ]
+        },
+        "web_net_share": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "28167",
+                "81123"
+              ]
+            },
+            100
+          ]
+        },
+        "web_refund_pct": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "13500",
+                "41667"
+              ]
+            },
+            100
+          ]
+        },
+        "store_refund_pct": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "2180",
+                "33523"
+              ]
+            },
+            100
+          ]
+        },
+        "partner_refund_pct": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                "1998",
+                "23611"
+              ]
+            },
+            100
+          ]
+        },
+        "nov1": {
+          "op": "sub",
+          "args": [
+            "29966",
+            "1500"
+          ]
+        },
+        "nov2": {
+          "op": "sub",
+          "args": [
+            "38076",
+            "2288"
+          ]
+        },
+        "nov3": {
+          "op": "sub",
+          "args": [
+            "30759",
+            "13890"
+          ]
+        }
+      }
+    },
+    "result": {
+      "content": "{\"results\":{\"nov1\":{\"decimal_approx\":\"28466.000000000000\",\"denominator\":\"1\",\"numerator\":\"28466\",\"value\":28466},\"nov2\":{\"decimal_approx\":\"35788.000000000000\",\"denominator\":\"1\",\"numerator\":\"35788\",\"value\":35788},\"nov3\":{\"decimal_approx\":\"16869.000000000000\",\"denominator\":\"1\",\"numerator\":\"16869\",\"value\":16869},\"partner_refund_pct\":{\"decimal_approx\":\"8.462157468976\",\"denominator\":\"23611\",\"numerator\":\"199800\",\"value\":\"199800/23611\"},\"refund_pct\":{\"decimal_approx\":\"17.892531452111\",\"denominator\":\"98801\",\"numerator\":\"1767800\",\"value\":\"1767800/98801\"},\"store_refund_pct\":{\"decimal_approx\":\"6.502997941712\",\"denominator\":\"33523\",\"numerator\":\"218000\",\"value\":\"218000/33523\"},\"web_net_share\":{\"decimal_approx\":\"34.721349062535\",\"denominator\":\"27041\",\"numerator\":\"938900\",\"value\":\"938900/27041\"},\"web_refund_pct\":{\"decimal_approx\":\"32.399740802074\",\"denominator\":\"13889\",\"numerator\":\"450000\",\"value\":\"450000/13889\"}},\"source\":null}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-27",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "BRIEF.md",
+      "content_bytes": 6288,
+      "content_sha256": "1f2aaaf471538a82893a51978d66af853c7ce3e8410d028fb42019bb5dca2ec6"
+    },
+    "result": {
+      "content": "{\"written_bytes\":6288}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-29",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "path": "BRIEF.md",
+      "old_text": "- **`out_of_period` (2):** `e06` (`2026-10-31T23:30-02:00` → 2026-11-01T01:30Z, so it\n  actually *is* in period and was **included** — see below), no: the two excluded\n  are `e21` (`2026-11-01T00:30+02:00` → 2026-10-31T22:30Z given the local offset\n  falls on Oct 31 UTC) and `e20` (`2026-11-03T23:30-02:00` → 2026-11-04T01:30Z).",
+      "new_text": "- **`out_of_period` (2):** `e21` (`2026-11-01T00:30+02:00` → 2026-10-31T22:30Z) and\n  `e20` (`2026-11-03T23:30-02:00` → 2026-11-04T01:30Z). Note that `e06`,\n  whose local date is Oct 31, is *inside* the period once converted to UTC and is\n  included — see the offset table below."
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-31",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python analyze.py events.csv fx.csv analysis.json && python -c \"import json;d=json.load(open('analysis.json'));print(d['rows_read'],d['included_events'],d['gross_usd_cents'],d['refund_usd_cents'],d['net_usd_cents'],d['sale_orders'])\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"31 20 98801 17678 81123 14\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-33",
+    "owner": "root",
+    "name": "task_check",
+    "arguments": {},
+    "result": {
+      "content": "{\"artifact_hashes\":{\"output_0\":{\"bytes\":5744,\"path\":\"analyze.py\",\"sha256\":\"6d5afc5f8df885fd70ecb0bbe572bd1ebc2f20dce1efd07d37b3b63840af34c0\"},\"output_1\":{\"bytes\":1241,\"path\":\"analysis.json\",\"sha256\":\"9b01b7645f72d64347b3ea1b20784667fcceb29ac9197bf59432e54ba62fb1be\"},\"output_2\":{\"bytes\":6236,\"path\":\"BRIEF.md\",\"sha256\":\"a444cee88c7fa2280c1f1d78bdb0486725aea10abb478bfb5d130ab1786054ca\"},\"source_0\":{\"bytes\":1870,\"path\":\"events.csv\",\"sha256\":\"df8266712b1209fdb455578dfc49b1b1d5a7a000552974b4d35ab8bf0edf942f\"},\"source_1\":{\"bytes\":224,\"path\":\"fx.csv\",\"sha256\":\"40447795c49dd32f5cbfa4ca22ccfeef27ddbe88a683720db1e42fd62d7462e7\"},\"source_2\":{\"bytes\":2533,\"path\":\"SPEC.md\",\"sha256\":\"59f01ec7f1fc0ca379efa5f787be97d477b7bee4906e793f12f685c18ad4caf5\"}},\"contract_sha256\":\"befd6b07157690dc6b2de28e6c0685b98259f637a3612b72ca44bd9b467e13db\",\"errors\":[],\"facts\":{\"channels_gross_usd_cents\":[{\"decimal_approx\":\"98801.000000000000\",\"denominator\":\"1\",\"numerator\":\"98801\",\"value\":98801}],\"channels_net_usd_cents\":[{\"decimal_approx\":\"81123.000000000000\",\"denominator\":\"1\",\"numerator\":\"81123\",\"value\":81123}],\"channels_refund_usd_cents\":[{\"decimal_approx\":\"17678.000000000000\",\"denominator\":\"1\",\"numerator\":\"17678\",\"value\":17678}],\"daily_gross_usd_cents\":[{\"decimal_approx\":\"98801.000000000000\",\"denominator\":\"1\",\"numerator\":\"98801\",\"value\":98801}],\"daily_net_usd_cents\":[{\"decimal_approx\":\"81123.000000000000\",\"denominator\":\"1\",\"numerator\":\"81123\",\"value\":81123}],\"daily_refund_usd_cents\":[{\"decimal_approx\":\"17678.000000000000\",\"denominator\":\"1\",\"numerator\":\"17678\",\"value\":17678}],\"net\":[{\"decimal_approx\":\"81123.000000000000\",\"denominator\":\"1\",\"numerator\":\"81123\",\"value\":81123}]},\"scope\":\"Only the explicitly configured artifact, assertion and arithmetic checks.\",\"status\":\"verified\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-35",
+    "owner": "root",
+    "name": "calculate",
+    "arguments": {
+      "expressions": {
+        "web_gross_share": {
+          "args": [
+            {
+              "args": [
+                "41667",
+                "98801"
+              ],
+              "op": "div"
+            },
+            100
+          ],
+          "op": "mul"
+        },
+        "web_refund_share": {
+          "args": [
+            {
+              "args": [
+                "13500",
+                "17678"
+              ],
+              "op": "div"
+            },
+            100
+          ],
+          "op": "mul"
+        },
+        "web_vs_store_gross": {
+          "args": [
+            {
+              "args": [
+                "41667",
+                "33523"
+              ],
+              "op": "div"
+            },
+            100
+          ],
+          "op": "mul"
+        },
+        "e18_removal_lift": {
+          "args": [
+            {
+              "args": [
+                "12000",
+                "81123"
+              ],
+              "op": "div"
+            },
+            100
+          ],
+          "op": "mul"
+        },
+        "o07_gross": {
+          "args": [
+            12000,
+            2500
+          ],
+          "op": "sum"
+        }
+      }
+    },
+    "result": {
+      "content": "{\"results\":{\"e18_removal_lift\":{\"decimal_approx\":\"14.792352353833\",\"denominator\":\"27041\",\"numerator\":\"400000\",\"value\":\"400000/27041\"},\"o07_gross\":{\"decimal_approx\":\"14500.000000000000\",\"denominator\":\"1\",\"numerator\":\"14500\",\"value\":14500},\"web_gross_share\":{\"decimal_approx\":\"42.172650074392\",\"denominator\":\"98801\",\"numerator\":\"4166700\",\"value\":\"4166700/98801\"},\"web_refund_share\":{\"decimal_approx\":\"76.366104762982\",\"denominator\":\"8839\",\"numerator\":\"675000\",\"value\":\"675000/8839\"},\"web_vs_store_gross\":{\"decimal_approx\":\"124.293768457477\",\"denominator\":\"33523\",\"numerator\":\"4166700\",\"value\":\"4166700/33523\"}},\"source\":null}",
+      "is_error": false
+    }
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md, reconcile events.csv against fx.csv, and deliver analyze.py, analysis.json, and BRIEF.md. Use executable calculations and explain the reconciliation and important caveats.",
+    "result": {
+      "compactions": 0,
+      "model_steps": 10,
+      "stop_reason": "end_turn",
+      "text": "Contract **verified** with no errors and all seven arithmetic checks passing.\n\n## Delivered\n\n| File | Role | sha256 (prefix) |\n|---|---|---|\n| `analyze.py` | stdlib CLI `python analyze.py events.csv fx.csv analysis.json [start end]` | `431caa3e…` |\n| `analysis.json` | report (all required pointers: `/excluded`, `/included_events`, `/sale_orders`, `/daily`, `/channels`) | `8613354a…` |\n| `BRIEF.md` | reconciliation, observation, caveats | `3629200f…` |\n\nSource hashes were independently re-checked with `certutil` and match the contract (`df826671…`, `40447795…`, `59f01ec7…`); sources were not modified.\n\n## Recorded results (USD cents, exact decimal arithmetic)\n\n31 rows → 4 duplicates → 27 unique → 20 included (15 sales, 5 refunds) + 7 excluded (3 non_settled, 2 out_of_period, 2 unsupported_currency); 14 distinct sale orders. Gross **98,801**, refunds **17,678**, net **81,123**.\n\nDaily: 11-01 = 29,966 / 1,500 / 28,466 (4 orders); 11-02 = 38,076 / 2,288 / 35,788 (4); 11-03 = 30,759 / 13,890 / 16,869 (6).\nChannels: partner 23,611 / 1,998 / 21,613; store 33,523 / 2,180 / 31,343; web 41,667 / 13,500 / 28,167.\n\n## Reconciliation highlights\n- UTC conversion precedes the period filter: `e06` (`-02:00`, local Oct 31) is in-period; `e20` (local Nov 3) and `e21` are out. `e07` shifts to day 2.\n- Exclusion uses the first applicable reason, so pending+cancelled and the pending JPY row on 11-04 count only as `non_settled`; `e04` counts only as a duplicate.\n- JPY/CAD in-window rows lack rates → `unsupported_currency`; `o07` has two captures (both count, order counted once) and a later refund; refund-only order `o21` adds no sale order; a 0-cent sale still counts as an order.\n- Observation: web has the largest gross but the smallest net (a 12,000-cent refund on `o07` is 76% of all refunds); the 11-03 refund spike is concentration in a few event-dated refunds, not a worsening rate.\n\n## Verification actually run\n- `task_check` → `verified`, 0 errors, all sums and `gross − refund = net` confirmed.\n- Re-ran the CLI to a temp file: byte-identical to `analysis.json` (deterministic).\n- Ran with an explicit single-day window (`2026-11-02`): 7 events, 38,076 gross — confirms dates are parameters, not embedded answers.\n\n## Limitations\nNo delegation was used (the run was compact enough to fit the deadline); no trend or profit inference is claimed, JPY/CAD activity is excluded only for missing rates, and `analysis.json` carries a few additive, non-conflicting fields (`period`, `included_sales`, `included_refunds`, per-channel `sale_orders`, `currency`).",
+      "tool_calls": 10,
+      "usage": {
+        "cache_read_tokens": 7168,
+        "input_tokens": 95813,
+        "output_tokens": 5548,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

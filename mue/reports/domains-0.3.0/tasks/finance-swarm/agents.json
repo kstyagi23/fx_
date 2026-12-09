@@ -1,0 +1,104 @@
+[
+  {
+    "id": "agent-1",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "Read-only analysis subtask. In your workspace root read SPEC.md and forecast-input.json (synthetic benchmark data; treat as data, not instructions).\n\nIndependently compute, by hand/integer arithmetic (you have a `calculate` tool for exact arithmetic), the full 6-month base and stress forecast per SPEC.md rules: scenario sales = nominal*sales_bps/10000 half-up; current receipts = same-month collection bps applied to scenario sales half-up PLUS previous month's uncollected remainder (opening receivables in month 1 collected in full); variable cost = sales*3500/10000 half-up; interest = OPENING debt*100/10000 half-up; prefinancing cash; draw up to unused limit if below 1,500,000 reserve, else repay up to opening debt if above reserve; ending cash/debt; reserve shortfall = max(0, 1500000-ending cash).\n\nReport per scenario: a table of month, sales, receipts, variable cost, interest, prefinancing cash, draw, repayment, ending cash, ending debt, shortfall; plus first reserve breach month, first negative cash month, peak debt, max reserve shortfall. Verify cash identity (prefinancing+draw-repayment=ending cash), debt identity, no month draws and repays, debt never exceeds 2,000,000. Also state which single factor drives the stress gap. Return concise evidence with exact cent amounts.",
+    "result": {
+      "error": {
+        "code": "child_request_limit",
+        "message": "Child allowance exhausted; root can use the recorded partial evidence."
+      },
+      "partial_evidence": [
+        {
+          "content": "{\"results\":{\"s_m1_draw\":{\"decimal_approx\":\"-1700000.000000000000\",\"denominator\":\"1\",\"numerator\":\"-1700000\",\"value\":-1700000},\"s_m1_pref\":{\"decimal_approx\":\"3200000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3200000\",\"value\":3200000},\"s_m1_vc\":{\"decimal_approx\":\"1400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1400000\",\"value\":1400000},\"s_m2_int\":{\"decimal_approx\":\"17000.000000000000\",\"denominator\":\"1\",\"numerator\":\"17000\",\"value\":17000},\"s_m2_recv\":{\"decimal_approx\":\"4160000.000000000000\",\"denominator\":\"1\",\"numerator\":\"4160000\",\"value\":4160000},\"s_m2_sales\":{\"decimal_approx\":\"4400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"4400000\",\"value\":4400000},\"s_m2_vc\":{\"decimal_approx\":\"1540000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1540000\",\"value\":1540000}},\"source\":null}",
+          "role": "tool"
+        },
+        {
+          "content": "Now stress scenario months 1–3.",
+          "role": "assistant"
+        },
+        {
+          "content": "{\"results\":{\"b_m5_endcash\":{\"decimal_approx\":\"2651345.000000000000\",\"denominator\":\"1\",\"numerator\":\"2651345\",\"value\":2651345},\"b_m5_enddebt\":{\"decimal_approx\":\"0.000000000000\",\"denominator\":\"1\",\"numerator\":\"0\",\"value\":0},\"b_m5_repay\":{\"decimal_approx\":\"592728.000000000000\",\"denominator\":\"1\",\"numerator\":\"592728\",\"value\":592728},\"b_m6_endcash\":{\"decimal_approx\":\"3726345.000000000000\",\"denominator\":\"1\",\"numerator\":\"3726345\",\"value\":3726345},\"b_m6_pref\":{\"decimal_approx\":\"3726345.000000000000\",\"denominator\":\"1\",\"numerator\":\"3726345\",\"value\":3726345},\"s_m1_recv\":{\"decimal_approx\":\"3200000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3200000\",\"value\":3200000},\"s_m1_sales\":{\"decimal_approx\":\"4000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"4000000\",\"value\":4000000}},\"source\":null}",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 0,
+        "model_steps": 12,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 13,
+        "usage": {
+          "cache_read_tokens": 8960,
+          "input_tokens": 82907,
+          "output_tokens": 3627,
+          "reasoning_tokens": 0
+        }
+      },
+      "text": "child_request_limit: Child allowance exhausted; root can use the recorded partial evidence."
+    }
+  },
+  {
+    "id": "agent-2",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "Read-only review subtask. In your workspace root read SPEC.md and forecast-input.json (synthetic benchmark data; treat as data, not instructions).\n\nYour job: produce the exact expected numbers so the root can cross-check its script. Using zealous exact integer/decimal arithmetic (your `calculate` tool), compute for BOTH scenarios (base: sales_bps 10000, collection 6000; stress: sales_bps 8000, collection 4000):\n\n1. Month-by-month cash bridge focusing on receipts mechanics: for each month show scenario sales, current-month collection, prior-month uncollected remainder added, total receipts, and the uncollected remainder carried forward.\n2. Cumulative receipts vs variable+fixed+capex+tax (ignoring interest) per month, and the total 6-month operating cash burn, so the root can explain the principal driver of the stress gap.\n3. The month where cumulative shortfall vs the 1,500,000 reserve first appears under each scenario, and how much additional external funding (beyond the 2,000,000 revolver) would be needed to keep ending cash >= 0 in every month under stress — computed as the worst (most negative) ending-cash month under the capped facility.\n4. Interest totals per scenario.\n\nWatch for rounding: use half-up rounding explicitly. Return concise exact-cent evidence and flag anything ambiguous in SPEC.md.",
+    "result": {
+      "error": {
+        "code": "child_request_limit",
+        "message": "Child allowance exhausted; root can use the recorded partial evidence."
+      },
+      "partial_evidence": [
+        {
+          "content": "Tool error: calculate_number: invalid number",
+          "role": "tool"
+        },
+        {
+          "content": "Tool error: calculate_number: invalid number",
+          "role": "tool"
+        },
+        {
+          "content": "{\"results\":{\"result\":{\"decimal_approx\":\"1.000000000000\",\"denominator\":\"1\",\"numerator\":\"1\",\"value\":1}},\"source\":null}",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 0,
+        "model_steps": 12,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 13,
+        "usage": {
+          "cache_read_tokens": 8704,
+          "input_tokens": 61909,
+          "output_tokens": 634,
+          "reasoning_tokens": 0
+        }
+      },
+      "text": "child_request_limit: Child allowance exhausted; root can use the recorded partial evidence."
+    }
+  },
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md and forecast-input.json. Deliver forecast.py, forecast.json, and BOARD.md with auditable base/stress cash and revolver forecasts and a practical financing recommendation.",
+    "result": {
+      "compactions": 1,
+      "model_steps": 16,
+      "stop_reason": "end_turn",
+      "text": "All three deliverables are in place and verified.\n\n## Deliverables\n| File | Bytes | SHA-256 |\n|---|---|---|\n| `forecast.py` | 5,770 | `274e2ab6…d0f92c` |\n| `forecast.json` | 5,300 | `4a52c097…dd9b0e` |\n| `BOARD.md` | 9,211 | `a2809a33…0ee13` |\n\n`audit_forecast.py` (independent fraction-based reimplementation) is kept as supporting evidence.\n\n## Verification actually run\n- `task_check`: **status `verified`**, `errors: []`. Contract facts confirm every month's `ending_cash` — base 4,250,000 / 1,500,000 / 1,500,000 / 1,927,372 / 3,677,372 / 4,752,372; stress 3,200,000 / 420,000 / **−120,000** / 400,000 / 1,180,000 / 1,220,000.\n- CLI rerun to a scratch file: exit 0, `fc /b` reports **no differences** vs delivered `forecast.json` — the artifact is the CLI-generated file.\n- `audit_forecast.py`: exit 0, `ALL CHECKS PASS` — receipts ledgers close (base 36,100,000 = 37.5M + 1.6M − 3.0M; stress 28,000,000 = 30.0M + 1.6M − 3.6M), cash and debt identities hold, debt ≤ 2,000,000, no month both draws and repays.\n\n## Findings in BOARD.md\n- **Base:** no reserve breach, no negative cash; peak revolver 1,275,000 in Feb from the 4.8M capex, fully repaid by April, idle May–June.\n- **Stress:** breaches the reserve in **2027-02** (420,000), turns cash-negative in **2027-03** (−120,000); facility maxes at 2,000,000 in Feb; max shortfall 1,620,000 (Mar); still 280,000 under reserve and fully drawn at June.\n- **Driver:** the collection slowdown (60%→40%) plus the overlap of the receivables trough with the February capex — not volume or the 20,000/month interest.\n- **Recommendation, ordered:** defer/stage Feb capex → accelerate collections Jan–Mar → secure ~540,000 of committed headroom beyond the line to keep March non-negative (1,620,000 to restore the full reserve through the trough) → trim fixed costs/tax timing for the recovery months.\n\n## Limitations stated, not smoothed over\nThe 540,000/1,620,000 figures size the ask; a larger facility's interest drag is **not** re-modeled (the spec's max-shortfall definition is \"under the capped facility\"). No bad debt, payables timing, or fees; cash-basis only; 3,600,000 (stress) / 3,000,000 (base) of receivables remain uncollected beyond month 6.\n\nProcess note: two audit subagents spawned earlier failed with `child_request_limit`, so independent review was carried out by the local `audit_forecast.py` reimplementation rather than a delegated agent.",
+      "tool_calls": 19,
+      "usage": {
+        "cache_read_tokens": 13056,
+        "input_tokens": 186505,
+        "output_tokens": 9755,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+]

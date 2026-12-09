@@ -1,0 +1,85 @@
+{
+  "id": "research-standalone",
+  "domain": "Research synthesis",
+  "mode": "standalone",
+  "status": "paused",
+  "exit_code": 130,
+  "mode_valid": true,
+  "inputs_preserved": true,
+  "checks_passed": 14,
+  "checks_total": 15,
+  "checks_all_passed": false,
+  "model_requests": 35,
+  "charged_tokens": 396263,
+  "evidence": {
+    "agents": [
+      {
+        "id": "root",
+        "parent": null,
+        "level": 1,
+        "status": "ready"
+      }
+    ],
+    "tool_calls": 41,
+    "tool_errors": 2,
+    "completed_children": 0,
+    "max_agent_level": 1,
+    "model_errors": 1,
+    "provider_reported_usage": {
+      "input_tokens": 364465,
+      "output_tokens": 20048,
+      "reasoning_tokens": 0,
+      "cache_read_tokens": 21504
+    }
+  },
+  "resources": {
+    "wall_seconds": 420.09667620000255,
+    "exit_code": 130,
+    "observer_timeout": false,
+    "sample_count": 3836,
+    "target_interval_ms": 100.0,
+    "median_actual_interval_ms": 109.49289999553002,
+    "max_actual_interval_ms": 112.68539998854976,
+    "first_sample_seconds": 0.008261399998445995,
+    "last_sample_seconds": 420.0029125000001,
+    "logical_cpus": 20,
+    "os_accounted_processes": 25,
+    "sampled_distinct_processes": 20,
+    "exited_during_memory_observation": 0,
+    "max_sampled_active_processes": 3,
+    "active_processes_at_root_exit": 0,
+    "cpu_accounting": "Windows Job Object (family) and GetProcessTimes (root), including final counters",
+    "harness": {
+      "cpu_seconds": 1.375,
+      "avg_cpu_percent_one_core": 0.32730561270743797,
+      "avg_cpu_percent_host": 0.016365280635371897,
+      "peak_interval_cpu_percent_one_core": 58.290439340013876,
+      "peak_interval_cpu_percent_host": 2.914521967000694,
+      "ram_avg_mib": 16.960504278498856,
+      "ram_min_mib": 1.98828125,
+      "ram_max_mib": 18.62890625,
+      "private_commit_avg_mib": 5.208222126622256,
+      "os_peak_working_set_mib": 19.4375
+    },
+    "workload": {
+      "cpu_seconds": 2.03125,
+      "avg_cpu_percent_one_core": 0.4835196551359879,
+      "avg_cpu_percent_host": 0.024175982756799393,
+      "peak_interval_cpu_percent_one_core": 102.0082688450243,
+      "peak_interval_cpu_percent_host": 5.100413442251215,
+      "ram_avg_mib": 16.99303501519857,
+      "ram_min_mib": 1.98828125,
+      "ram_max_mib": 35.484375,
+      "private_commit_avg_mib": 5.231910057483509,
+      "os_peak_private_commit_mib": 18.78125
+    }
+  },
+  "artifact_sha256": {
+    "_trim.py": "d9c0662b3875598711a323fdaee6883cda3c2dec4b73dda6667716d995ebf21e",
+    "_trim2.py": "db47385ec81ba0dfc17ea3da54d906c921ff0dfa1394b0dfd2219809c5125467",
+    "_trim3.py": "2671499e843eb38398bca029f45727a2aa8fdaf27ee49b88d72f3cc1e46fce9f",
+    "_trim4.py": "c054e758a9d7ce59caa41506d356a953203fb3cbb65931fdfc4ed1d446ee2242",
+    "evidence.json": "0a955314bab0bee804404060fb4b41110a1167378b003112efebdcc2dd436e1f",
+    "REPORT.md": "96831df5eab67e342840711ab017ba60e0cf6bd8d51e4a034720fee2d7ad2f1d"
+  }
+}

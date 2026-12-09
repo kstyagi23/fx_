@@ -1,0 +1,108 @@
+{
+  "run_id": "run-18efa203a4cd4554-aff0",
+  "status": "completed",
+  "text": "All quoted percentages check out (42.17 %, 76.37 %, 124.29 %, 14.79 %). Deliverables are complete and verified.\n\n## Summary\n\n**Deliverables** (all in workspace root): `analyze.py`, `analysis.json`, `BRIEF.md`. Sources `events.csv`, `fx.csv`, `SPEC.md` were left untouched (hashes match the contract).\n\n**`analyze.py`** — standard-library CLI `python analyze.py events.csv fx.csv analysis.json`. Computes everything from the input paths (no embedded answers), validates negative amounts/unknown kinds/conflicting FX rates, and does all money math in exact integer/`Fraction` arithmetic with explicit half-up rounding per event.\n\n**Reconciliation** (31 rows → 20 included):\n- 4 byte-identical duplicate rows dropped (`e02`, `e04`, `e07`, `e18` kept first)\n- 3 `non_settled` (`e04` pending, `e12` cancelled, `e22` pending) — tested before any date/currency rule\n- 2 `out_of_period` (`e21` → Oct 31 22:30Z, `e20` → Nov 4 01:30Z); `e06`'s local Oct 31 date converts to Nov 1 and is **included**\n- 2 `unsupported_currency` (`e13` JPY, `e27` CAD — settled and in period, but absent from `fx.csv`)\n\n**Results (USD cents, computed):** gross 98,801; refunds 17,678; net 81,123; 14 distinct sale orders. Daily: Nov 1 29,966/1,500/28,466 (4 orders); Nov 2 38,076/2,288/35,788 (4); Nov 3 30,759/13,890/16,869 (6). Channels: partner 23,611/1,998/21,613; store 33,523/2,180/31,343; web 41,667/13,500/28,167.\n\n**Strongest observation:** web carries the most gross (42.2 %) but the worst net, because it absorbs 76.4 % of all refunds — a 32.40 % refund rate vs 6.50 % (store) and 8.46 % (partner).\n\n**Verification actually run:** `task_check` → `verified`, no errors, all 7 arithmetic identities (daily and channel sums against totals, gross − refunds = net) and all source hashes confirmed; the CLI was re-run end-to-end; rounding ties cross-checked independently (`e07` 50.85→51, `e24` 1.575→2, `e26` 1.0791→1, `e19` 1.08→0) and the funnel identity 31−4−3−2−2=20 checked.\n\n**Limitations:** 20 included events is far too small for any channel percentage to be statistically meaningful, and three days establish no trend; revenue is not profit (no costs/fees/taxes); excluded JPY/CAD revenue is real but uncounted, so partner/store totals are floored; per-event half-up rounding can differ by a cent from rounding aggregates; deduplication assumes repeated IDs are identical.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 18,
+  "charged_tokens": 210058,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 5744,
+        "path": "analyze.py",
+        "sha256": "6d5afc5f8df885fd70ecb0bbe572bd1ebc2f20dce1efd07d37b3b63840af34c0"
+      },
+      "output_1": {
+        "bytes": 1241,
+        "path": "analysis.json",
+        "sha256": "9b01b7645f72d64347b3ea1b20784667fcceb29ac9197bf59432e54ba62fb1be"
+      },
+      "output_2": {
+        "bytes": 6236,
+        "path": "BRIEF.md",
+        "sha256": "a444cee88c7fa2280c1f1d78bdb0486725aea10abb478bfb5d130ab1786054ca"
+      },
+      "source_0": {
+        "bytes": 1870,
+        "path": "events.csv",
+        "sha256": "df8266712b1209fdb455578dfc49b1b1d5a7a000552974b4d35ab8bf0edf942f"
+      },
+      "source_1": {
+        "bytes": 224,
+        "path": "fx.csv",
+        "sha256": "40447795c49dd32f5cbfa4ca22ccfeef27ddbe88a683720db1e42fd62d7462e7"
+      },
+      "source_2": {
+        "bytes": 2533,
+        "path": "SPEC.md",
+        "sha256": "59f01ec7f1fc0ca379efa5f787be97d477b7bee4906e793f12f685c18ad4caf5"
+      }
+    },
+    "contract_sha256": "befd6b07157690dc6b2de28e6c0685b98259f637a3612b72ca44bd9b467e13db",
+    "errors": [],
+    "facts": {
+      "channels_gross_usd_cents": [
+        {
+          "decimal_approx": "98801.000000000000",
+          "denominator": "1",
+          "numerator": "98801",
+          "value": 98801
+        }
+      ],
+      "channels_net_usd_cents": [
+        {
+          "decimal_approx": "81123.000000000000",
+          "denominator": "1",
+          "numerator": "81123",
+          "value": 81123
+        }
+      ],
+      "channels_refund_usd_cents": [
+        {
+          "decimal_approx": "17678.000000000000",
+          "denominator": "1",
+          "numerator": "17678",
+          "value": 17678
+        }
+      ],
+      "daily_gross_usd_cents": [
+        {
+          "decimal_approx": "98801.000000000000",
+          "denominator": "1",
+          "numerator": "98801",
+          "value": 98801
+        }
+      ],
+      "daily_net_usd_cents": [
+        {
+          "decimal_approx": "81123.000000000000",
+          "denominator": "1",
+          "numerator": "81123",
+          "value": 81123
+        }
+      ],
+      "daily_refund_usd_cents": [
+        {
+          "decimal_approx": "17678.000000000000",
+          "denominator": "1",
+          "numerator": "17678",
+          "value": 17678
+        }
+      ],
+      "net": [
+        {
+          "decimal_approx": "81123.000000000000",
+          "denominator": "1",
+          "numerator": "81123",
+          "value": 81123
+        }
+      ]
+    },
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

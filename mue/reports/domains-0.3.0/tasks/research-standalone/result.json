@@ -1,0 +1,17 @@
+{
+  "run_id": "run-18efa2ea99706848-bb64",
+  "status": "paused",
+  "text": "Partial work is preserved. Run Paused; 35 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 35,
+  "charged_tokens": 396263,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [
+    "root"
+  ],
+  "verification": {
+    "status": "pending"
+  }
+}

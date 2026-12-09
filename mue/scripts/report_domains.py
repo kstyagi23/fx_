@@ -31,6 +31,7 @@ def render(output):
         f"CPU is local user + kernel time. Host-normalized percentages use {logical_cpus} logical CPUs.",
         "RAM is resident working set in MiB. Lower/upper values are sampled extrema including startup.",
         "See [methodology](METHODOLOGY.md) for accounting, sampling, and review definitions.",
+        "Mode labels are requested modes. The execution table identifies runs that did not satisfy the delegation protocol.",
         "",
         "## Harness plus tool processes",
         "",
@@ -64,14 +65,14 @@ def render(output):
         "Provider-reported token totals include repeated context across requests. Cached input is a subset of input.",
         "Charged admission tokens are recorded separately in JSON/CSV and are not a monetary bill.",
         "",
-        "| Domain | Mode | Agents | Completed children | Requests | Input tokens | Output tokens | Cache-read tokens | Tool calls / errors | Independent checks |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Domain | Mode | Native status | Mode valid | Agents | Completed children | Requests | Input tokens | Output tokens | Cache-read tokens | Tool calls / errors | Independent checks |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for task in tasks:
         e = task["evidence"]
         u = e["provider_reported_usage"]
         lines.append(
-            f"| {task['domain']} | {task['mode']} | {len(e['agents'])} | {e.get('completed_children', 0)} | "
+            f"| {task['domain']} | {task['mode']} | {task['status']} | {task['mode_valid']} | {len(e['agents'])} | {e.get('completed_children', 0)} | "
             f"{task['model_requests']} | {u['input_tokens']} | {u['output_tokens']} | {u['cache_read_tokens']} | "
             f"{e['tool_calls']} / {e['tool_errors']} | {task['checks_passed']} / {task['checks_total']} |"
         )
@@ -93,6 +94,7 @@ def render(output):
         "", "## Mode totals and averages", "",
         "CPU and RAM here are weighted by each task's wall time. Quality is the arithmetic mean of task scores.",
         "These are aggregates of the observed runs, not estimates of repeated-run performance.",
+        "They include paused and mode-noncompliant attempts; a nominal swarm-group average is not a clean swarm-performance estimate.",
         "",
         "| Mode | Tasks | Total wall s | Total CPU s | Avg CPU, host % | Avg workload RAM MiB | Requests | Mean score / 10 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",

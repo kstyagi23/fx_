@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import zipfile
 
 
 def digest(path):
@@ -16,7 +17,27 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def audit(output):
+def measured_binary(metadata, binary=None):
+    root = Path(__file__).resolve().parents[1]
+    candidate = binary or root / "target/release" / metadata["binary"]
+    if candidate.is_file() and digest(candidate) == metadata["binary_sha256"]:
+        return str(candidate)
+    if binary is not None:
+        raise AssertionError("selected binary does not match the measured hash")
+    for archive in sorted((root / "artifacts").rglob("*.zip")):
+        with zipfile.ZipFile(archive) as package:
+            try:
+                entry = package.getinfo(metadata["binary"])
+            except KeyError:
+                continue
+            if entry.file_size != metadata["binary_bytes"] or entry.file_size > 64 * 1024 * 1024:
+                continue
+            if hashlib.sha256(package.read(entry)).hexdigest() == metadata["binary_sha256"]:
+                return str(archive) + "::" + metadata["binary"]
+    raise AssertionError("measured binary unavailable; supply --binary with the original executable")
+
+
+def audit(output, binary=None):
     report = load(output / "results.json")
     tasks = report["tasks"]
     expected = {f"{domain}-{mode}" for domain in ("software", "analytics", "finance", "logistics", "research")
@@ -25,7 +46,7 @@ def audit(output):
     root = Path(__file__).resolve().parents[1]
     for name, value in report["metadata"]["suite_files_sha256"].items():
         assert digest(root / "benchmarks/domains-v1" / name) == value, f"suite changed: {name}"
-    assert digest(root / "target/release/mue.exe") == report["metadata"]["binary_sha256"], "measured binary changed"
+    binary_evidence = measured_binary(report["metadata"], binary)
     configurations = {}
     sample_total = 0
     for task in tasks:
@@ -94,6 +115,7 @@ def audit(output):
         assert left["prompt"] == right["prompt"], f"unpaired task prompts: {domain}"
     summary = {
         "audit_passed": True, "tasks": len(tasks), "raw_samples_reconciled": sample_total,
+        "binary_evidence": binary_evidence,
         "checks": [
             "exactly five paired domains / ten tasks", "frozen suite and binary hashes",
             "paired input and task-prompt identities", "all archived artifact hashes",
@@ -111,4 +133,6 @@ def audit(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    audit(parser.parse_args().output.resolve())
+    parser.add_argument("--binary", type=Path)
+    args = parser.parse_args()
+    audit(args.output.resolve(), args.binary.resolve() if args.binary else None)

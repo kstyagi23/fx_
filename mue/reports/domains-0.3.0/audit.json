@@ -1,0 +1,20 @@
+{
+  "audit_passed": true,
+  "tasks": 10,
+  "raw_samples_reconciled": 21645,
+  "binary_evidence": "C:\\VAULT\\fx_\\mue\\target\\release\\mue.exe",
+  "checks": [
+    "exactly five paired domains / ten tasks",
+    "frozen suite and binary hashes",
+    "paired input and task-prompt identities",
+    "all archived artifact hashes",
+    "preserved input fixtures",
+    "outcome/check/agent evidence consistency",
+    "four-level bound and real swarm completion flags",
+    "no observer timeout or orphan tool process",
+    "monotonic raw CPU counters and final-accounting bounds",
+    "independently recomputed time-weighted RAM and sampled extrema",
+    "CPU average definitions and host normalization",
+    "review arithmetic and evidence paths"
+  ]
+}
