@@ -1,0 +1,24 @@
+{
+  "nodes": ["DEPOT", "A", "B", "C", "D", "E", "F"],
+  "travel_minutes": [
+    [0, 10, 14, 20, 18, 25, 16],
+    [11, 0, 8, 14, 19, 24, 12],
+    [13, 7, 0, 10, 16, 20, 15],
+    [19, 14, 9, 0, 8, 12, 18],
+    [18, 20, 15, 7, 0, 9, 13],
+    [24, 23, 19, 11, 8, 0, 12],
+    [15, 12, 15, 18, 12, 11, 0]
+  ],
+  "vehicles": [
+    {"id": "V1", "capacity": 9, "departure": 0, "deadline": 125},
+    {"id": "V2", "capacity": 8, "departure": 10, "deadline": 130}
+  ],
+  "customers": [
+    {"id": "A", "demand": 3, "earliest": 0, "latest": 35, "service": 6},
+    {"id": "B", "demand": 2, "earliest": 10, "latest": 50, "service": 5},
+    {"id": "C", "demand": 4, "earliest": 20, "latest": 65, "service": 8},
+    {"id": "D", "demand": 2, "earliest": 35, "latest": 85, "service": 6},
+    {"id": "E", "demand": 3, "earliest": 45, "latest": 100, "service": 7},
+    {"id": "F", "demand": 2, "earliest": 0, "latest": 90, "service": 5}
+  ]
+}

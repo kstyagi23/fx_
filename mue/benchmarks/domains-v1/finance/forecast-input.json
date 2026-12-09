@@ -1,0 +1,21 @@
+{
+  "opening_cash_cents": 4000000,
+  "opening_receivables_cents": 1600000,
+  "opening_debt_cents": 0,
+  "minimum_reserve_cents": 1500000,
+  "credit_limit_cents": 2000000,
+  "monthly_interest_bps": 100,
+  "variable_cost_bps": 3500,
+  "scenarios": {
+    "base": {"sales_bps": 10000, "same_month_collection_bps": 6000},
+    "stress": {"sales_bps": 8000, "same_month_collection_bps": 4000}
+  },
+  "months": [
+    {"month": "2027-01", "sales_cents": 5000000, "fixed_cost_cents": 2600000, "capex_cents": 0, "tax_cents": 0},
+    {"month": "2027-02", "sales_cents": 5500000, "fixed_cost_cents": 2600000, "capex_cents": 4800000, "tax_cents": 0},
+    {"month": "2027-03", "sales_cents": 6000000, "fixed_cost_cents": 2600000, "capex_cents": 0, "tax_cents": 800000},
+    {"month": "2027-04", "sales_cents": 6500000, "fixed_cost_cents": 2600000, "capex_cents": 0, "tax_cents": 0},
+    {"month": "2027-05", "sales_cents": 7000000, "fixed_cost_cents": 2600000, "capex_cents": 0, "tax_cents": 0},
+    {"month": "2027-06", "sales_cents": 7500000, "fixed_cost_cents": 2600000, "capex_cents": 0, "tax_cents": 1000000}
+  ]
+}

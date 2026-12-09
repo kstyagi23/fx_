@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "mue-cross-domain-live-v1",
+  "sample_interval_ms": 100,
+  "timeout_seconds": 420,
+  "max_steps": 32,
+  "max_output_tokens": 8192,
+  "max_requests": 64,
+  "max_tokens": 600000,
+  "max_agents": 6,
+  "concurrency": 3,
+  "tools": ["read_file", "write_file", "edit_file", "list_directory", "run_command", "glob_files", "search_files", "apply_patch"],
+  "tasks": [
+    {
+      "id": "software",
+      "domain": "Software engineering",
+      "prompt": "Read SPEC.md and repair billing.py. Implement the contract, write meaningful executable regression tests, run them, and write NOTES.md explaining the defects, decisions, and verification. Deliver the working files, not just a proposed solution.",
+      "artifacts": ["billing.py", "test_billing.py", "NOTES.md"],
+      "order": ["standalone", "swarm"]
+    },
+    {
+      "id": "analytics",
+      "domain": "Data analytics",
+      "prompt": "Read SPEC.md, reconcile events.csv against fx.csv, and deliver analyze.py, analysis.json, and BRIEF.md. Use executable calculations and explain the reconciliation and important caveats.",
+      "artifacts": ["analyze.py", "analysis.json", "BRIEF.md"],
+      "order": ["swarm", "standalone"]
+    },
+    {
+      "id": "finance",
+      "domain": "Financial planning",
+      "prompt": "Read SPEC.md and forecast-input.json. Deliver forecast.py, forecast.json, and BOARD.md with auditable base/stress cash and revolver forecasts and a practical financing recommendation.",
+      "artifacts": ["forecast.py", "forecast.json", "BOARD.md"],
+      "order": ["standalone", "swarm"]
+    },
+    {
+      "id": "logistics",
+      "domain": "Logistics optimization",
+      "prompt": "Read SPEC.md and routing-input.json. Deliver planner.py, plan.json, and DISPATCH.md. Find and verify the globally optimal feasible two-vehicle schedule under the stated ordered objectives.",
+      "artifacts": ["planner.py", "plan.json", "DISPATCH.md"],
+      "order": ["swarm", "standalone"]
+    },
+    {
+      "id": "research",
+      "domain": "Research synthesis",
+      "prompt": "Read SPEC.md and all six source files. Deliver evidence.json and REPORT.md: independently audit the numeric and causal claims and recommend a defensible four-day-week policy using only this evidence packet.",
+      "artifacts": ["evidence.json", "REPORT.md"],
+      "order": ["standalone", "swarm"]
+    }
+  ]
+}
