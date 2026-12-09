@@ -35,6 +35,7 @@ the final report. A required workflow failure makes the run fail.
 ## Instructions
 
 - `set`: bind `name` to `value`.
+- `parse_json`: decode text `value` into `save`, including structured reviewer replies.
 - `assert`: require `condition` to be true.
 - `if`: execute `then` or `otherwise` under `condition`.
 - `repeat`: execute `steps` a bounded number of `times` (at most 32).

@@ -64,6 +64,10 @@ pub enum Step {
         name: String,
         value: Value,
     },
+    ParseJson {
+        value: Value,
+        save: String,
+    },
     Assert {
         condition: Condition,
     },
@@ -214,6 +218,7 @@ fn compile_steps(steps: &[Step], code: &mut Vec<Instruction>, depth: usize) -> R
             step => {
                 match step {
                     Step::Set { name, .. } => identifier(name)?,
+                    Step::ParseJson { save, .. } => identifier(save)?,
                     Step::Tool { name, save, .. } => {
                         identifier(name)?;
                         identifier(save)?;
@@ -622,6 +627,17 @@ impl FlowBook {
                         Instruction::Step { step } => match step {
                             Step::Set { name, value } => {
                                 put(instance, name, resolve(value, &context)?)?;
+                                instance.pc += 1;
+                            }
+                            Step::ParseJson { value, save } => {
+                                let value = resolve(value, &context)?;
+                                let text = value.as_str().ok_or_else(|| {
+                                    Error::new("flow_json", "parse_json requires text")
+                                })?;
+                                let parsed = serde_json::from_str(text).map_err(|_| {
+                                    Error::new("flow_json", "agent output is not valid JSON")
+                                })?;
+                                put(instance, save, parsed)?;
                                 instance.pc += 1;
                             }
                             Step::Assert { condition } => {

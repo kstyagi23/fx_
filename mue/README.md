@@ -76,6 +76,8 @@ mue run --swarm --flow examples/flows/finish.json "Complete this task."
 ```
 
 See [Flow syntax, triggers, and recovery](docs/FLOWS.md).
+The [Git workflow](docs/GIT_WORKFLOWS.md) adds semantic milestone commits,
+commit-bound verification, a deferred finisher, and guarded publication.
 
 Command toolkits are installed through explicit versioned manifests:
 

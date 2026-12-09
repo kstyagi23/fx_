@@ -3,6 +3,8 @@
 mod agent_tools;
 mod config;
 mod flows;
+mod git;
+mod git_runtime;
 mod managed;
 mod process;
 mod provider;
@@ -17,6 +19,7 @@ mod tools;
 pub use agent_tools::agent_definitions;
 pub use config::{Environment, ProviderConfig};
 pub use flows::{flow_definitions, flow_schema};
+pub use git::{CheckCommand, GitBinding, GitPolicy, GitService};
 pub use managed::{ManagedConfig, ManagedReport, ManagedRun};
 pub use provider::{ModelFuture, ModelProvider, OpenAiProvider, ProviderFailure};
 pub use run_store::{Commit as RunCommit, EffectRecord, EffectState, RunStore, StoredRun};

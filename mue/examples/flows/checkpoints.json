@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "meaningful-checkpoints",
+  "required": false,
+  "max_activations": 24,
+  "on": { "type": "event", "kind": "milestone.ready" },
+  "steps": [
+    {
+      "op": "invoke",
+      "prompt": {
+        "task": "Review this frozen milestone. Decide whether the diff is cohesive and meaningful enough to commit. Return ONLY JSON: {\"commit\":true,\"message\":\"a meaningful commit message\"} or {\"commit\":false,\"reason\":\"what needs to improve\"}.",
+        "milestone": { "ref": "event.payload" }
+      },
+      "save": "review"
+    },
+    { "op": "parse_json", "value": { "ref": "vars.review.text" }, "save": "decision" },
+    {
+      "op": "if",
+      "condition": { "op": "eq", "left": { "ref": "vars.decision.commit" }, "right": true },
+      "then": [
+        {
+          "op": "tool",
+          "name": "git_checkpoint",
+          "arguments": {
+            "workspace": { "ref": "event.payload.workspace" },
+            "expected_parent": { "ref": "event.payload.parent" },
+            "expected_tree": { "ref": "event.payload.tree" },
+            "message": { "ref": "vars.decision.message" },
+            "milestone": { "ref": "event.payload.id" }
+          },
+          "save": "commit"
+        },
+        { "op": "assert", "condition": { "op": "eq", "left": { "ref": "vars.commit.ok" }, "right": true } }
+      ],
+      "otherwise": [
+        {
+          "op": "emit",
+          "kind": "signal.milestone_rejected",
+          "payload": { "id": { "ref": "event.payload.id" }, "reason": { "ref": "vars.decision.reason" } }
+        }
+      ]
+    }
+  ]
+}

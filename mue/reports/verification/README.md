@@ -40,6 +40,18 @@ syntax/fuel bounds, reserved event namespaces, and frozen delegation scope.
 The release executable ran a native file check and invoked a deferred finisher
 with exactly two model requests total (root plus finisher).
 
+## Milestone 5: verified Git workflows
+
+Formatting, warning-free Clippy, 57 Rust tests, release build, and 26
+executable/C checks passed on Windows x64. Native Git tests exercise actual
+worktrees and local bare remotes, stale snapshots/evidence, failed checks,
+idempotent commits, and a lost push acknowledgment.
+
+The executable scenario parks a worker at a milestone, invokes a commit
+reviewer, commits, verifies the exact candidate, and invokes a deferred
+finisher. A hard termination during that finisher recovers and publishes one
+new commit. The remote stays unchanged until verification/finalization.
+
 Release validation uses:
 
 ```sh

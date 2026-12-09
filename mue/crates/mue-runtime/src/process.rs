@@ -38,6 +38,66 @@ pub(crate) async fn run_process(
     deadline: Duration,
     cancel: &CancellationToken,
 ) -> Result<ProcessOutput> {
+    run_configured(ProcessInvocation {
+        program,
+        args,
+        workspace,
+        input,
+        output_limit,
+        deadline,
+        cancel,
+        environment: &[],
+        isolated_environment: false,
+    })
+    .await
+}
+
+pub(crate) async fn run_process_with_env(
+    program: &str,
+    args: &[String],
+    workspace: &Path,
+    input: Option<Vec<u8>>,
+    environment: &[(String, String)],
+    context: &crate::ToolContext,
+) -> Result<ProcessOutput> {
+    run_configured(ProcessInvocation {
+        program,
+        args,
+        workspace,
+        input,
+        output_limit: context.max_output_bytes,
+        deadline: context.timeout,
+        cancel: &context.cancel,
+        environment,
+        isolated_environment: true,
+    })
+    .await
+}
+
+struct ProcessInvocation<'a> {
+    program: &'a str,
+    args: &'a [String],
+    workspace: &'a Path,
+    input: Option<Vec<u8>>,
+    output_limit: usize,
+    deadline: Duration,
+    cancel: &'a CancellationToken,
+    environment: &'a [(String, String)],
+    isolated_environment: bool,
+}
+
+async fn run_configured(invocation: ProcessInvocation<'_>) -> Result<ProcessOutput> {
+    let ProcessInvocation {
+        program,
+        args,
+        workspace,
+        input,
+        output_limit,
+        deadline,
+        cancel,
+        environment,
+        isolated_environment,
+    } = invocation;
     if cancel.is_cancelled() {
         return Err(Error::new(
             "cancelled",
@@ -46,13 +106,42 @@ pub(crate) async fn run_process(
     }
     let mut command = CommandWrap::with_new(program, |command| {
         command
-            .args(args)
+            .args(args.iter().map(|arg| {
+                if program == "git" {
+                    git_argument(arg)
+                } else {
+                    arg.clone()
+                }
+            }))
             .current_dir(workspace)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         for key in PROVIDER_ENV_KEYS {
             command.env_remove(key);
+        }
+        if program == "git" || isolated_environment {
+            for key in [
+                "GIT_DIR",
+                "GIT_WORK_TREE",
+                "GIT_INDEX_FILE",
+                "GIT_COMMON_DIR",
+                "GIT_OBJECT_DIRECTORY",
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+            ] {
+                command.env_remove(key);
+            }
+            command.env("GIT_TERMINAL_PROMPT", "0");
+        }
+        for (key, value) in environment {
+            command.env(
+                key,
+                if key == "GIT_INDEX_FILE" {
+                    git_argument(value)
+                } else {
+                    value.clone()
+                },
+            );
         }
     });
     command.wrap(KillOnDrop);
@@ -121,6 +210,19 @@ pub(crate) async fn run_process(
             .map_err(|error| io_error("reap command group", error))?;
     }
     result
+}
+
+fn git_argument(value: &str) -> String {
+    #[cfg(windows)]
+    {
+        if let Some(rest) = value.strip_prefix(r"\\?\UNC\") {
+            return format!(r"\\{rest}");
+        }
+        if let Some(rest) = value.strip_prefix(r"\\?\") {
+            return rest.to_owned();
+        }
+    }
+    value.to_owned()
 }
 
 async fn read_limited(reader: impl AsyncRead + Unpin, limit: usize) -> io::Result<Vec<u8>> {

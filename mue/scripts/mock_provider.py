@@ -80,6 +80,39 @@ def handler_for(scenario):
                     raise AssertionError("wrong fixture authorization")
                 if handle_model_fixture(self, scenario, request, number):
                     return
+                if scenario.mode.startswith("git-flow"):
+                    instruction = request["messages"][0]["content"]
+                    if "Your agent ID is root," in instruction:
+                        results = [m for m in request["messages"] if m["role"] == "tool"]
+                        if not results:
+                            self.sse([response(calls=[call("write_file", {"path": "result.txt", "content": "VERIFIED_CHANGE\n"}, "write")])])
+                        elif "written_bytes" in results[-1]["content"]:
+                            self.sse([response(calls=[call("milestone", {"summary": "Added the required result artifact."}, "checkpoint")])])
+                        else:
+                            assert "commit" in results[-1]["content"], results[-1]["content"]
+                            self.sse([response("Implementation completed.")])
+                    elif any("Review this frozen milestone" in str(m.get("content", "")) for m in request["messages"]):
+                        self.sse([response(json.dumps({"commit": True, "message": "feat: add verified result artifact"}))])
+                    else:
+                        if scenario.mode == "git-flow-recover" and not scenario.state.get("held_final"):
+                            scenario.state["held_final"] = True
+                            self.send_response(200)
+                            self.send_header("Content-Type", "text/event-stream")
+                            self.send_header("Connection", "close")
+                            self.end_headers()
+                            self.wfile.write(b": deferred finisher held\n\n")
+                            self.wfile.flush()
+                            scenario.started.set()
+                            self.connection.settimeout(15)
+                            try:
+                                if self.connection.recv(1) == b"":
+                                    scenario.disconnected.set()
+                            except (ConnectionResetError, ConnectionAbortedError):
+                                scenario.disconnected.set()
+                            self.close_connection = True
+                        else:
+                            self.sse([response("Added the result artifact and passed the required verification.")])
+                    return
                 if scenario.mode == "swarm":
                     results = [m for m in request["messages"] if m["role"] == "tool"]
                     if not results:

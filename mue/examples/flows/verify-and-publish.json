@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "verify-and-publish",
+  "report": true,
+  "max_activations": 4,
+  "on": { "type": "event", "kind": "agent.completed", "source": "root" },
+  "steps": [
+    { "op": "tool", "name": "git_snapshot", "arguments": {}, "save": "snapshot" },
+    {
+      "op": "tool",
+      "name": "git_verify",
+      "arguments": { "commit": { "ref": "vars.snapshot.value.parent" } },
+      "save": "verification"
+    },
+    {
+      "op": "if",
+      "condition": { "op": "eq", "left": { "ref": "vars.verification.value.evidence.passed" }, "right": true },
+      "then": [
+        {
+          "op": "invoke",
+          "prompt": {
+            "task": "Write a meaningful final summary of the verified changes and checks. Publication will follow; describe the work and verification without claiming a push has already happened.",
+            "verification": { "ref": "vars.verification.value" }
+          },
+          "save": "summary"
+        },
+        {
+          "op": "tool",
+          "name": "git_publish",
+          "arguments": {
+            "commit": { "ref": "vars.verification.value.evidence.candidate.commit" },
+            "evidence": { "ref": "vars.verification.value.evidence.id" }
+          },
+          "save": "publication"
+        },
+        { "op": "assert", "condition": { "op": "eq", "left": { "ref": "vars.publication.ok" }, "right": true } },
+        { "op": "return", "value": { "ref": "vars.summary.text" } }
+      ],
+      "otherwise": [
+        {
+          "op": "wake",
+          "agent": "root",
+          "message": {
+            "task": "Verification did not pass. Inspect these results, repair the work, integrate child commits, and submit meaningful milestones before finishing again.",
+            "verification": { "ref": "vars.verification" }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -108,6 +108,10 @@ impl Engine {
         &self.tools
     }
 
+    pub fn has_queued_tools(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
     /// Hosts may revise a capability view only between complete exchanges.
     /// A pending model request or tool group keeps its original contracts.
     pub fn replace_tools_at_boundary(&mut self, tools: Vec<ToolDefinition>) -> Result<bool> {

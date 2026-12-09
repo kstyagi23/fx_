@@ -29,6 +29,12 @@ pub struct ToolContext {
     pub max_output_bytes: usize,
     pub timeout: Duration,
     pub cancel: CancellationToken,
+    pub actor: String,
+    pub operation_namespace: String,
+    pub owned_workspaces: Arc<Vec<PathBuf>>,
+    pub mutation_revision: u64,
+    pub workset: String,
+    pub publish_ready: bool,
 }
 
 impl ToolContext {
@@ -40,11 +46,17 @@ impl ToolContext {
             return Err(Error::new("workspace", "workspace must be a directory"));
         }
         Ok(Self {
+            owned_workspaces: Arc::new(vec![workspace.clone()]),
             workspace: Arc::new(workspace),
             allow_system_paths: false,
             max_output_bytes: 64 * 1024,
             timeout: Duration::from_secs(30),
             cancel,
+            actor: "standalone".into(),
+            operation_namespace: "standalone".into(),
+            mutation_revision: 0,
+            workset: String::new(),
+            publish_ready: false,
         })
     }
 

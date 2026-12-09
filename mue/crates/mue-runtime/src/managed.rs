@@ -35,6 +35,7 @@ pub struct ManagedConfig {
     pub engine: EngineConfig,
     pub swarm: bool,
     pub limits: RunLimits,
+    pub git: Option<Arc<crate::GitService>>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -50,6 +51,14 @@ pub(crate) struct ManagedMetadata {
     pub swarm_authorized: bool,
     #[serde(default)]
     pub flows: mue_control::FlowBook,
+    #[serde(default)]
+    pub git_binding: Option<crate::GitBinding>,
+    #[serde(default)]
+    pub mutation_revision: u64,
+    #[serde(default)]
+    pub milestones: BTreeMap<String, crate::git_runtime::Milestone>,
+    #[serde(default)]
+    pub publication: Option<Value>,
 }
 
 pub(crate) enum EffectResult {
@@ -75,6 +84,7 @@ pub struct ManagedReport {
     pub model_requests: u32,
     pub charged_tokens: u64,
     pub run_file: Option<PathBuf>,
+    pub publication: Option<Value>,
 }
 
 pub struct ManagedRun {
@@ -82,6 +92,7 @@ pub struct ManagedRun {
     pub(crate) metadata: ManagedMetadata,
     pub(crate) engines: BTreeMap<String, Engine>,
     pub(crate) tools: Arc<ToolRegistry>,
+    pub(crate) git: Option<Arc<crate::GitService>>,
     provider: Arc<dyn ModelProvider>,
     pub(crate) context: ToolContext,
     store: Option<RunStore>,
@@ -164,6 +175,10 @@ impl ManagedRun {
                 receipts: BTreeMap::new(),
                 swarm_authorized: config.swarm,
                 flows: mue_control::FlowBook::default(),
+                git_binding: config.git.as_ref().map(|g| g.binding().clone()),
+                mutation_revision: 0,
+                milestones: BTreeMap::new(),
+                publication: None,
             };
             let mut engine = make_engine(&metadata.template, &state, ROOT, &tools)?;
             engine.submit(&config.prompt)?;
@@ -180,6 +195,7 @@ impl ManagedRun {
             metadata,
             engines,
             tools: Arc::new(tools),
+            git: config.git,
             provider,
             context,
             store,
@@ -193,6 +209,12 @@ impl ManagedRun {
             stream_receiver,
             stream_lagged: Arc::new(AtomicBool::new(false)),
         };
+        if run.metadata.git_binding.is_some() != run.git.is_some() {
+            return Err(Error::new(
+                "git_host",
+                "restore the saved Git service before resuming this run",
+            ));
+        }
         for (id, agent) in &run.state.agents {
             let engine = run
                 .engines
@@ -229,6 +251,7 @@ impl ManagedRun {
                     let instance = effect.request["instance"].as_str().unwrap_or("");
                     if let Some(flow) = run.metadata.flows.instances.get_mut(instance)
                         && !flow.status.terminal()
+                        && matches!(&flow.wait, Some(mue_control::FlowWait::Effect { id, .. }) if id == &effect.id)
                     {
                         if effect.idempotent {
                             flow.status = mue_control::FlowStatus::Ready;
@@ -309,6 +332,7 @@ impl ManagedRun {
             model_requests: self.state.model_requests,
             charged_tokens: self.state.charged_tokens,
             run_file: self.store.as_ref().map(|s| s.path().to_owned()),
+            publication: self.metadata.publication.clone(),
         }
     }
 
@@ -365,8 +389,10 @@ impl ManagedRun {
                 && (!self.metadata.flows.pending_required()
                     || self.metadata.flows.failed_required())
             {
+                let git_complete = self.finish_git_run().await?;
                 self.state.status = if self.state.agents[ROOT].status == AgentStatus::Completed
                     && !self.metadata.flows.failed_required()
+                    && git_complete
                 {
                     RunStatus::Completed
                 } else {
@@ -509,6 +535,9 @@ impl ManagedRun {
             return Ok(());
         }
         let effect_id = self.state.next_effect()?;
+        if let Action::Tool { call } = &action {
+            self.bump_mutation(&call.name);
+        }
         let idempotent = match &action {
             Action::Model { .. } => true,
             Action::Tool { call } => self.engines[id]
@@ -547,6 +576,7 @@ impl ManagedRun {
         for effect in effects {
             if effect.request["type"] == "flow_tool" {
                 if processes < self.state.limits.max_processes
+                    && !self.write_slot_busy(crate::git_runtime::effect_name(&effect))
                     && self.dispatch_flow_effect(effect).await?
                 {
                     processes += 1;
@@ -638,10 +668,12 @@ impl ManagedRun {
                     }));
                 }
                 Action::Tool { call } => {
-                    if processes >= self.state.limits.max_processes {
+                    if processes >= self.state.limits.max_processes
+                        || self.write_slot_busy(&call.name)
+                    {
                         continue;
                     }
-                    let mut context = self.context_for(&effect.owner)?;
+                    let mut context = self.effect_context(&effect, &effect.owner)?;
                     context.cancel = self.cancellations[&effect.owner].clone();
                     let tools = self.tools.clone();
                     let permitted = self.state.agents[&effect.owner].tools.contains(&call.name);
@@ -811,6 +843,7 @@ impl ManagedRun {
         call: &ToolCall,
         output: ToolOutput,
     ) -> Result<()> {
+        self.git_result(&effect.owner, &call.name, &output).await?;
         let receipt = json!(output);
         self.engines
             .get_mut(&effect.owner)
@@ -868,6 +901,7 @@ impl ManagedRun {
                 .ok_or_else(|| Error::new("workspace", "missing agent workspace"))?
                 .clone(),
         );
+        self.populate_scope(agent, &mut context);
         Ok(context)
     }
 
@@ -916,6 +950,10 @@ impl ManagedRun {
             return Ok(Some(output));
         }
         let value = match call.name.as_str() {
+            "milestone" => {
+                self.begin_milestone(effect, call, &input).await?;
+                return Ok(None);
+            }
             "agent_spawn" => {
                 let prompt = argument_text(&input, "prompt")?;
                 let read_only = input
@@ -1039,11 +1077,12 @@ impl ManagedRun {
                     .ok_or_else(|| Error::new("task_missing", "unknown task"))?
                     .owner
                     .clone();
-                if self
-                    .pending
-                    .values()
-                    .any(|e| e.owner == source || e.owner == target)
-                {
+                if self.pending.values().any(|e| {
+                    e.owner == source
+                        || e.owner == target
+                        || e.request["creator"] == source
+                        || e.request["creator"] == target
+                }) {
                     return Err(Error::new(
                         "task_busy",
                         "pending source/recipient effects must settle before handoff",
@@ -1174,11 +1213,12 @@ impl ManagedRun {
             let agent = self.state.agents.get_mut(&id).expect("owned agent");
             agent.status = AgentStatus::Ready;
             agent.reported = false;
-            self.state
-                .tasks
-                .get_mut(&agent.task)
-                .expect("owned task")
-                .status = TaskStatus::Running;
+            let task = self.state.tasks.get_mut(&agent.task).expect("owned task");
+            task.status = TaskStatus::Running;
+            task.generation += 1;
+            if !agent.read_only {
+                self.metadata.mutation_revision += 1;
+            }
             self.state.emit("agent.woken", &id, json!({}))?;
             changed = true;
         }

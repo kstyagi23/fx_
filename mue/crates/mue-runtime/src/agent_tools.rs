@@ -17,6 +17,8 @@ pub fn agent_definitions() -> Vec<ToolDefinition> {
          json!({"task":{"type":"string"},"agent":{"type":"string"}}), vec!["task","agent"]),
         ("swarm_set", "Root only: enable delegation or stop admitting new agents while existing agents drain.",
          json!({"enabled":{"type":"boolean"}}), vec!["enabled"]),
+        ("milestone", "With a Git policy and milestone workflow installed: freeze your workspace for semantic commit review, then park until the commit or revision feedback arrives.",
+         json!({"summary":{"type":"string"}}), vec!["summary"]),
     ].into_iter().map(|(name, description, properties, required)| ToolDefinition {
         name: name.into(), description: description.into(),
         input_schema: json!({"type":"object","properties":properties,"required":required,"additionalProperties":false}),
@@ -34,6 +36,7 @@ pub(crate) fn is_agent_tool(name: &str) -> bool {
             | "agent_cancel"
             | "task_handoff"
             | "swarm_set"
+            | "milestone"
     )
 }
 

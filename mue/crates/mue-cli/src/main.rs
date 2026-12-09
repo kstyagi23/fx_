@@ -179,6 +179,7 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
         || options.run_file.is_some()
         || options.swarm
         || !options.flows.is_empty()
+        || options.git_policy.is_some()
     {
         return managed_once(options, config, provider_config, tools, context, cancel).await;
     }
@@ -271,8 +272,8 @@ async fn managed_once(
     options: Options,
     config: EngineConfig,
     provider_config: ProviderConfig,
-    tools: ToolRegistry,
-    context: ToolContext,
+    mut tools: ToolRegistry,
+    mut context: ToolContext,
     cancel: CancellationToken,
 ) -> Result<u8> {
     let resume = matches!(options.command, Command::Resume);
@@ -308,6 +309,40 @@ async fn managed_once(
                 .join("run.sqlite")
         }))
     };
+    let saved_binding = if resume {
+        path.as_ref()
+            .map(|p| mue_runtime::RunStore::inspect(p))
+            .transpose()?
+            .flatten()
+            .and_then(|saved| saved.extension.get("git_binding").cloned())
+            .filter(|value| !value.is_null())
+            .map(serde_json::from_value::<mue_runtime::GitBinding>)
+            .transpose()
+            .map_err(|_| Error::new("git_binding", "invalid saved Git binding"))?
+    } else {
+        None
+    };
+    let git = if let Some(binding) = saved_binding {
+        if options.git_policy.is_some() {
+            return Err(Error::new(
+                "git_policy",
+                "resume uses its pinned Git policy; omit --git-policy",
+            ));
+        }
+        Some(mue_runtime::GitService::resume(&binding).await?)
+    } else if let Some(policy_path) = &options.git_policy {
+        let policy: mue_runtime::GitPolicy =
+            serde_json::from_str(&read_bounded(policy_path, 64 * 1024)?)
+                .map_err(|error| Error::new("git_policy", error.to_string()))?;
+        Some(mue_runtime::GitService::create(&context.workspace, &id, policy, &context).await?)
+    } else {
+        None
+    };
+    if let Some(service) = &git {
+        service.install(&mut tools)?;
+        context.workspace = std::sync::Arc::new(service.binding().workspace.clone());
+        context.owned_workspaces = std::sync::Arc::new(vec![service.binding().workspace.clone()]);
+    }
     let mut run = mue_runtime::ManagedRun::open(
         mue_runtime::ManagedConfig {
             id,
@@ -315,6 +350,7 @@ async fn managed_once(
             engine: config,
             swarm: options.swarm,
             limits: options.run_limits,
+            git,
         },
         std::sync::Arc::new(OpenAiProvider::new(provider_config)?),
         tools,

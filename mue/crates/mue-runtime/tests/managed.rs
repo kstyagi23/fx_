@@ -98,6 +98,7 @@ fn config(swarm: bool) -> ManagedConfig {
             max_models: 1,
             ..RunLimits::default()
         },
+        git: None,
     }
 }
 

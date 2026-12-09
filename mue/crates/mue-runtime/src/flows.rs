@@ -210,6 +210,37 @@ impl ManagedRun {
                     .emit("flow.failed", ROOT, json!({"instance_id":id,"error":error}))?;
             }
         }
+        let failed_milestones: Vec<_> = self
+            .metadata
+            .flows
+            .instances
+            .values()
+            .filter(|i| {
+                matches!(i.status, FlowStatus::Failed | FlowStatus::Cancelled)
+                    && i.event["kind"] == "milestone.ready"
+            })
+            .filter_map(|i| {
+                i.event["payload"]["id"]
+                    .as_str()
+                    .map(|id| (id.to_owned(), i.error.clone()))
+            })
+            .collect();
+        for (id, error) in failed_milestones {
+            if self
+                .metadata
+                .milestones
+                .get(&id)
+                .is_some_and(|m| !m.resolved)
+            {
+                self.release_milestone(
+                    &id,
+                    ToolOutput::failure(
+                        error.unwrap_or_else(|| "Milestone review was cancelled.".into()),
+                    ),
+                )
+                .await?;
+            }
+        }
         self.metadata.flows.validate(&self.state.limits)?;
         self.persist().await
     }
@@ -253,6 +284,7 @@ impl ManagedRun {
                     ));
                 }
                 let effect_id = self.state.next_effect()?;
+                self.bump_mutation(&name);
                 let effect = EffectRecord {
                     id: effect_id.clone(),
                     owner: format!("flow:{id}"),
@@ -416,6 +448,26 @@ impl ManagedRun {
                 self.metadata.flows.accept(id, "", Value::Null)?;
             }
             Step::Emit { kind, payload } => {
+                if kind == "signal.milestone_rejected" {
+                    let milestone = payload["id"].as_str().ok_or_else(|| {
+                        Error::new("milestone_signal", "rejection requires milestone ID")
+                    })?;
+                    let owner = self
+                        .metadata
+                        .milestones
+                        .get(milestone)
+                        .ok_or_else(|| Error::new("milestone_missing", "unknown milestone"))?
+                        .agent
+                        .clone();
+                    if !self.state.owns(&scope.creator, &owner) {
+                        return Err(Error::new(
+                            "capability_denied",
+                            "milestone is outside workflow scope",
+                        ));
+                    }
+                    self.release_milestone(milestone, ToolOutput::failure(payload.to_string()))
+                        .await?;
+                }
                 self.state.emit(&kind, &scope.creator, payload)?;
                 self.metadata.flows.accept(id, "", Value::Null)?;
             }
@@ -448,7 +500,7 @@ impl ManagedRun {
         let creator = request["creator"]
             .as_str()
             .ok_or_else(|| Error::new("flow_effect", "missing creator"))?;
-        let mut context = self.context_for(creator)?;
+        let mut context = self.effect_context(&effect, creator)?;
         context.cancel = self
             .cancellations
             .entry(effect.owner.clone())
@@ -462,7 +514,7 @@ impl ManagedRun {
         let tools = self.tools.clone();
         self.active.insert(effect.id.clone());
         self.running.push(Box::pin(async move {
-            let result = tools.execute(&name, &effect.id, &arguments, &context).await;
+            let result = tools.execute(&name, "step", &arguments, &context).await;
             Finished {
                 effect: effect.id,
                 result: EffectResult::FlowTool(result),
@@ -492,6 +544,9 @@ impl ManagedRun {
             );
         } else {
             let output = result.unwrap_or_else(|e| ToolOutput::failure(e.to_string()));
+            let creator = effect.request["creator"].as_str().unwrap_or("");
+            let name = effect.request["name"].as_str().unwrap_or("");
+            self.git_result(creator, name, &output).await?;
             let value = json!({"ok":!output.is_error,"value":serde_json::from_str::<Value>(&output.content).unwrap_or(json!(output.content))});
             if let Err(error) = self.metadata.flows.accept(instance, save, value) {
                 self.metadata.flows.fail(instance, &error.to_string());

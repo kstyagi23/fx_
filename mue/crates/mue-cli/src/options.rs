@@ -58,6 +58,7 @@ Options:
   --max-tokens <n>           Run-wide token admission budget (default 1000000)
   --tree                    Show the agent tree in status output
   --flow <path>             Install a Flow program in this run; repeatable
+  --git-policy <path>       Pinned checks and publication target; isolated Git run
 
 Provider variables: MUE_BASE_URL, MUE_API_KEY, MUE_MODEL, MUE_CONTEXT_WINDOW.
 Legacy CE_*, LLM_* and OPENAI_* aliases remain supported.
@@ -127,6 +128,7 @@ pub struct Options {
     pub run_limits: mue_control::RunLimits,
     pub tree: bool,
     pub flows: Vec<PathBuf>,
+    pub git_policy: Option<PathBuf>,
 }
 
 impl Options {
@@ -170,6 +172,7 @@ impl Options {
             run_limits: mue_control::RunLimits::default(),
             tree: false,
             flows: Vec::new(),
+            git_policy: None,
         };
         let mut args = args.peekable();
         let name = if args.peek().is_some_and(|arg| !arg.starts_with('-')) {
@@ -243,6 +246,7 @@ impl Options {
                 "--max-tokens" => options.run_limits.max_tokens = number(&mut args, &arg)?,
                 "--tree" => options.tree = true,
                 "--flow" => options.flows.push(next(&mut args, &arg)?.into()),
+                "--git-policy" => options.git_policy = Some(next(&mut args, &arg)?.into()),
                 "-" => positional.push(arg),
                 value if value.starts_with('-') => {
                     return Err(Error::new("usage", format!("unknown option: {value}")));
@@ -328,6 +332,9 @@ impl Options {
         }
         if options.ephemeral && options.run_file.is_some() {
             return Err(Error::new("usage", "--ephemeral cannot select a saved run"));
+        }
+        if options.ephemeral && options.git_policy.is_some() {
+            return Err(Error::new("usage", "Git workflows require a durable run"));
         }
         Ok(options)
     }

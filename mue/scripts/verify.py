@@ -153,6 +153,65 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(len(scenario.requests), 2)
             self.assertEqual(scenario.errors, [])
 
+    def test_git_milestone_verification_and_deferred_publication_recover_after_kill(self):
+        repo = self.root / "project"
+        repo.mkdir()
+        remote = self.root / "remote.git"
+        def git(cwd, *args):
+            completed = subprocess.run(["git", *map(str, args)], cwd=cwd, capture_output=True,
+                                       text=True, encoding="utf-8", timeout=20)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            return completed.stdout.strip()
+        git(repo, "init", "--initial-branch=main")
+        git(repo, "config", "user.name", "Mue fixture")
+        git(repo, "config", "user.email", "fixture@example.test")
+        (repo / "README.md").write_text("Initial fixture\n", encoding="utf-8")
+        git(repo, "add", "README.md")
+        git(repo, "commit", "-m", "Initial fixture")
+        initial = git(repo, "rev-parse", "HEAD")
+        git(self.root, "init", "--bare", remote)
+        git(repo, "remote", "add", "origin", remote)
+        git(repo, "push", "origin", "main")
+        policy = self.root / "git-policy.json"
+        policy.write_text(json.dumps({
+            "checks": [{"name": "artifact", "program": "git",
+                        "args": ["cat-file", "-e", "HEAD:result.txt"], "replay_safe": True}],
+            "remote": "origin", "branch": "main", "publish": True,
+        }), encoding="utf-8")
+        checkpoint = self.root / "git-run.sqlite"
+        with provider("git-flow-recover") as (scenario, base):
+            command = self.args(
+                "run", base, "--workspace", str(repo), "--swarm", "--run-file", str(checkpoint),
+                "--git-policy", str(policy),
+                "--flow", str(ROOT / "examples/flows/checkpoints.json"),
+                "--flow", str(ROOT / "examples/flows/verify-and-publish.json"),
+                "--json", "Implement and submit a meaningful milestone, then finish.",
+            )
+            process = subprocess.Popen(command, cwd=self.root, env=child_env(), stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE, text=True, encoding="utf-8")
+            try:
+                self.assertTrue(scenario.started.wait(timeout=20), scenario.errors)
+                self.assertEqual(git(remote, "rev-parse", "refs/heads/main"), initial)
+                process.kill()
+                process.communicate(timeout=10)
+                resumed = subprocess.run(
+                    self.args("resume", base, "--workspace", str(repo), "--run-file", str(checkpoint), "--json"),
+                    cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=30,
+                )
+                self.assertEqual(resumed.returncode, 0, resumed.stderr + resumed.stdout)
+                report = json.loads(resumed.stdout)
+                self.assertEqual(report["status"], "completed")
+                self.assertTrue(report["publication"]["published"])
+                self.assertEqual(git(remote, "rev-list", "--count", "refs/heads/main"), "2")
+                self.assertEqual(git(remote, "show", "main:result.txt"), "VERIFIED_CHANGE")
+                self.assertFalse((repo / "result.txt").exists())
+                self.assertEqual(git(repo, "rev-parse", "HEAD"), initial)
+                self.assertEqual(scenario.errors, [])
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.communicate(timeout=10)
+
     def test_supervised_kill_restores_original_input(self):
         checkpoint = self.root / "recover.sqlite"
         with provider("recover") as (scenario, base):

@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "name": "format",
+      "program": "cargo",
+      "args": ["fmt", "--all", "--", "--check"],
+      "timeout_seconds": 120,
+      "replay_safe": true
+    },
+    {
+      "name": "tests",
+      "program": "cargo",
+      "args": ["test", "--workspace", "--locked"],
+      "timeout_seconds": 300,
+      "replay_safe": true
+    }
+  ],
+  "remote": "origin",
+  "branch": "main",
+  "publish": true
+}
