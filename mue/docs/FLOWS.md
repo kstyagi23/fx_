@@ -56,7 +56,9 @@ relabel its creator or obtain a fresh resource budget.
 References have the exact form `{"ref":"vars.binding.field"}`. Available roots
 are `vars`, `event`, `run`, `agents`, and `tasks`. Arguments can contain nested
 references. Conditions are `eq`/`ne` (`left`,`right`), `exists` (`value`),
-`all`/`any` (`conditions`), and `not` (`condition`).
+`all`/`any` (`conditions`), and `not` (`condition`). Numeric comparisons are
+`gt`, `ge`, `lt`, and `le` with `left`/`right`; `contains` takes a string/array
+`collection` and an `item`. Integer comparisons preserve full integer precision.
 
 A native tool result is `{ "ok": boolean, "value": parsed-json-or-text }`.
 Check `ok` and the actual result fields. An invoked agent returns its recorded

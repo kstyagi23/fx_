@@ -1,8 +1,4 @@
-use crate::{
-    io_error,
-    process::{run_process, shell_command},
-    store::atomic_write,
-};
+use crate::{io_error, process::shell_command, store::atomic_write};
 use futures_util::StreamExt;
 use mue_core::{Error, Result, ToolDefinition, ToolOutput};
 use serde::Deserialize;
@@ -35,6 +31,8 @@ pub struct ToolContext {
     pub mutation_revision: u64,
     pub workset: String,
     pub publish_ready: bool,
+    pub run_directory: Option<PathBuf>,
+    pub run_id: Option<String>,
 }
 
 impl ToolContext {
@@ -57,6 +55,8 @@ impl ToolContext {
             mutation_revision: 0,
             workset: String::new(),
             publish_ready: false,
+            run_directory: None,
+            run_id: None,
         })
     }
 
@@ -118,6 +118,7 @@ impl ToolRegistry {
         for kind in BuiltinKind::ALL {
             self.register(Builtin { kind })?;
         }
+        crate::file_tools::install(self)?;
         Ok(())
     }
 
@@ -201,6 +202,7 @@ pub fn builtin_definitions() -> Vec<ToolDefinition> {
     BuiltinKind::ALL
         .iter()
         .map(|&kind| Builtin { kind }.definition())
+        .chain(crate::file_tools::definitions())
         .collect()
 }
 
@@ -473,14 +475,15 @@ async fn run_command(input: Value, context: &ToolContext) -> Result<ToolOutput> 
         return Err(Error::new("tool_arguments", "command must not be empty"));
     }
     let (program, arguments) = shell_command(&args.command);
-    let output = run_process(
+    let mut bounded = context.clone();
+    bounded.max_output_bytes = context.max_output_bytes / 2;
+    let output = crate::process::run_process_with_env(
         &program,
         &arguments,
         &context.workspace,
         None,
-        context.max_output_bytes / 2,
-        context.timeout,
-        &context.cancel,
+        &[],
+        &bounded,
     )
     .await?;
     let is_error = !output.success;

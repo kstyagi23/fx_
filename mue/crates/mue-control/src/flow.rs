@@ -51,6 +51,11 @@ pub enum Trigger {
 pub enum Condition {
     Eq { left: Value, right: Value },
     Ne { left: Value, right: Value },
+    Gt { left: Value, right: Value },
+    Ge { left: Value, right: Value },
+    Lt { left: Value, right: Value },
+    Le { left: Value, right: Value },
+    Contains { collection: Value, item: Value },
     Exists { value: Value },
     All { conditions: Vec<Condition> },
     Any { conditions: Vec<Condition> },
@@ -226,6 +231,15 @@ fn compile_steps(steps: &[Step], code: &mut Vec<Instruction>, depth: usize) -> R
                     Step::Invoke { save, .. }
                     | Step::Spawn { save, .. }
                     | Step::Join { save, .. } => identifier(save)?,
+                    Step::Wait {
+                        timeout_ms: Some(ms),
+                        ..
+                    } if *ms == 0 || *ms > 365 * 24 * 60 * 60 * 1000 => {
+                        return Err(Error::new(
+                            "flow_timer",
+                            "condition timeout must fit within one year",
+                        ));
+                    }
                     Step::Assert { condition } | Step::Wait { condition, .. } => {
                         condition.validate(0)?
                     }
@@ -283,6 +297,34 @@ impl Condition {
         Ok(match self {
             Self::Eq { left, right } => resolve(left, context)? == resolve(right, context)?,
             Self::Ne { left, right } => resolve(left, context)? != resolve(right, context)?,
+            Self::Gt { left, right }
+            | Self::Ge { left, right }
+            | Self::Lt { left, right }
+            | Self::Le { left, right } => {
+                let left = resolve(left, context)?;
+                let right = resolve(right, context)?;
+                let order = number_order(&left, &right)?;
+                match self {
+                    Self::Gt { .. } => order.is_gt(),
+                    Self::Ge { .. } => !order.is_lt(),
+                    Self::Lt { .. } => order.is_lt(),
+                    _ => !order.is_gt(),
+                }
+            }
+            Self::Contains { collection, item } => {
+                let collection = resolve(collection, context)?;
+                let item = resolve(item, context)?;
+                match collection {
+                    Value::Array(items) => items.contains(&item),
+                    Value::String(text) => item.as_str().is_some_and(|s| text.contains(s)),
+                    _ => {
+                        return Err(Error::new(
+                            "flow_contains",
+                            "contains requires a string or array",
+                        ));
+                    }
+                }
+            }
             Self::Exists { value } => !resolve(value, context)?.is_null(),
             Self::All { conditions } => {
                 let mut result = true;
@@ -301,6 +343,25 @@ impl Condition {
             Self::Not { condition } => !condition.evaluate(context)?,
         })
     }
+}
+
+fn number_order(left: &Value, right: &Value) -> Result<std::cmp::Ordering> {
+    if let (Some(a), Some(b)) = (left.as_i64(), right.as_i64()) {
+        return Ok(a.cmp(&b));
+    }
+    if let (Some(a), Some(b)) = (left.as_u64(), right.as_u64()) {
+        return Ok(a.cmp(&b));
+    }
+    if left.as_i64().is_some_and(|n| n < 0) && right.as_u64().is_some() {
+        return Ok(std::cmp::Ordering::Less);
+    }
+    if right.as_i64().is_some_and(|n| n < 0) && left.as_u64().is_some() {
+        return Ok(std::cmp::Ordering::Greater);
+    }
+    left.as_f64()
+        .zip(right.as_f64())
+        .and_then(|(a, b)| a.partial_cmp(&b))
+        .ok_or_else(|| Error::new("flow_compare", "numeric comparison requires finite numbers"))
 }
 
 /// A reference is exactly {"ref":"vars.name.field"}. Other objects are resolved
@@ -409,9 +470,10 @@ pub struct FlowInstance {
     pub ordinal: u32,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
 pub struct FlowCommand {
     pub instance: String,
+    pub pc: usize,
     pub scope: FlowScope,
     pub step: Step,
 }
@@ -588,6 +650,9 @@ impl FlowBook {
             if instance.status.terminal() {
                 continue;
             }
+            if instance.status == FlowStatus::Waiting && instance.wait.is_none() {
+                continue;
+            }
             let definition = &self.programs[&instance.program];
             match instance.wait.clone() {
                 Some(FlowWait::Effect { .. } | FlowWait::Agents { .. }) => continue,
@@ -683,6 +748,7 @@ impl FlowBook {
                                 let resolved = resolve_step(step, &context)?;
                                 commands.push(FlowCommand {
                                     instance: instance.id.clone(),
+                                    pc: instance.pc,
                                     scope: definition.scope.clone(),
                                     step: resolved,
                                 });

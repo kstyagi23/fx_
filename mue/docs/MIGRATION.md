@@ -14,3 +14,7 @@
 
 The supervisor's run storage and Flow programs have their own version numbers.
 An unsupported future format is rejected without overwriting it.
+
+Version 0.2 uses control state/database version 2 and Flow language version 1.
+Version-1 run state migrates on reopen. Missing old effect dispatch markers are
+interpreted conservatively. Agent snapshot versions remain 1/2.

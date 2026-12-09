@@ -5,10 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 import platform
+import tomllib
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
 
 
 def main():
@@ -23,6 +25,7 @@ def main():
         "Darwin": ["mue", "libmue_ffi.dylib"],
     }
     selected = names[system]
+    selected += ["ce.exe" if system == "Windows" else "ce"]
     files = {}
     for index, name in enumerate(selected):
         path = args.build_dir / name
@@ -39,12 +42,19 @@ def main():
     files["docs/MODELS.md"] = ROOT / "docs" / "MODELS.md"
     files["docs/COMPACTION.md"] = ROOT / "docs" / "COMPACTION.md"
     files["docs/MIGRATION.md"] = ROOT / "docs" / "MIGRATION.md"
+    for name in ("RUNS", "SWARM", "FLOWS", "GIT_WORKFLOWS", "WORKBENCH", "CONTROL_API"):
+        files[f"docs/{name}.md"] = ROOT / "docs" / f"{name}.md"
+    for path in (ROOT / "examples" / "flows").glob("*.json"):
+        files[f"examples/flows/{path.name}"] = path
+    files["examples/git-policy.json"] = ROOT / "examples/git-policy.json"
     files["reports/verification/README.md"] = ROOT / "reports" / "verification" / "README.md"
     files["reports/verification/model-check.json"] = ROOT / "reports" / "verification" / "model-check.json"
     files["reports/verification/compaction-model-check.json"] = ROOT / "reports" / "verification" / "compaction-model-check.json"
+    files["reports/native-0.2.0/README.md"] = ROOT / "reports/native-0.2.0/README.md"
+    files["reports/native-0.2.0/results.json"] = ROOT / "reports/native-0.2.0/results.json"
     manifest = {
         "product": "μe",
-        "version": "0.1.0",
+        "version": VERSION,
         "os": system,
         "architecture": platform.machine(),
         "files": [
@@ -55,7 +65,7 @@ def main():
     }
     executable = "mue.exe" if system == "Windows" else "mue"
     readme = (
-        "μe 0.1.0 native agent\n\n"
+        f"μe {VERSION} native agent\n\n"
         "Create a .env file using .env.example and configure your model.\n"
         "Supply its context window in tokens; see docs/MODELS.md for reasoning and API settings.\n"
         f"Run: ./{executable} ask --env-file .env \"Complete this task.\"\n"
@@ -65,7 +75,7 @@ def main():
         "This package contains no credentials or model weights.\n"
     )
     args.output.mkdir(parents=True, exist_ok=True)
-    destination = args.output / f"mue-0.1.0-{system.lower()}-{platform.machine().lower()}.zip"
+    destination = args.output / f"mue-{VERSION}-{system.lower()}-{platform.machine().lower()}.zip"
     if destination.exists():
         raise RuntimeError("output archive already exists; choose a new output directory")
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:

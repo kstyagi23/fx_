@@ -1,4 +1,4 @@
-"""Check effect-recovery invariants and require both planted bugs to fail."""
+"""Check recovery/supervision invariants and require every planted defect to fail."""
 
 import argparse
 import hashlib
@@ -36,18 +36,24 @@ def main():
         raise RuntimeError("TLC jar checksum mismatch")
     results = []
     cases = [
-        ("correct", None),
-        ("mutant-replay", "NoAutomaticWriteReplay"),
-        ("mutant-barrier", "NoEffectBeforeBarrier"),
+        ("correct", None, "EffectRecovery"),
+        ("mutant-replay", "NoAutomaticWriteReplay", "EffectRecovery"),
+        ("mutant-barrier", "NoEffectBeforeBarrier", "EffectRecovery"),
+        ("supervision", None, "Supervision"),
+        ("mutant-depth", "MaxDepth", "Supervision"),
+        ("mutant-dedup", "OneActivation", "Supervision"),
+        ("mutant-gate", "VerifiedPublication", "Supervision"),
+        ("mutant-owner", "OneWriter", "Supervision"),
     ]
-    with tempfile.TemporaryDirectory(prefix="ce-tla-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="mue-tla-") as temporary:
         work = Path(temporary)
         shutil.copyfile(HERE / "EffectRecovery.tla", work / "EffectRecovery.tla")
-        for name, invariant in cases:
+        shutil.copyfile(HERE / "Supervision.tla", work / "Supervision.tla")
+        for name, invariant, model in cases:
             shutil.copyfile(HERE / f"{name}.cfg", work / f"{name}.cfg")
             process = subprocess.run(
                 ["java", "-XX:+UseParallelGC", "-cp", str(args.jar.resolve()), "tlc2.TLC",
-                 "-workers", "1", "-config", f"{name}.cfg", "EffectRecovery.tla"],
+                  "-workers", "1", "-config", f"{name}.cfg", f"{model}.tla"],
                 cwd=work, capture_output=True, text=True, encoding="utf-8", timeout=60,
             )
             output = process.stdout + process.stderr
@@ -65,10 +71,10 @@ def main():
             print(json.dumps({key: value for key, value in record.items() if key != "output"}))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({
-        "model": "EffectRecovery.tla",
+        "models": ["EffectRecovery.tla", "Supervision.tla"],
         "tlc_version": "1.8.0",
         "jar_sha256": JAR_SHA256,
-        "scope": "Abstract write-ahead effect boundary and non-idempotent recovery policy; runtime coverage is supplied by core and desktop tests.",
+        "scope": "Abstract effect recovery, four-level delegation, event deduplication, revision-bound publication, and quiescent ownership transfer. Runtime coverage is supplied by executable and Rust tests; these models do not prove the whole implementation.",
         "cases": results,
     }, indent=2), encoding="utf-8")
     return 0 if all(result["passed"] for result in results) else 1

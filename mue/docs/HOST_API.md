@@ -2,15 +2,17 @@
 
 The C API exposes the same state machine used by the Rust CLI. The host owns
 model transport, tool execution, authorization, storage, and its user interface.
-The interface is declared in [include/ce.h](../include/ce.h).
+The interface is declared in [include/mue.h](../include/mue.h). Legacy `ce_*`
+exports remain compatible aliases. The separate supervisor/Flow interface is
+documented in [CONTROL_API.md](CONTROL_API.md).
 
 ## Lifetime and results
 
-`ce_create(data, len)` accepts UTF-8 JSON and returns an opaque handle.
-The handle may contain a configuration error; inspect `ce_status` and
-`ce_output`, and free it even when creation failed.
+`mue_create(data, len)` accepts UTF-8 JSON and returns an opaque handle.
+The handle may contain a configuration error; inspect `mue_status` and
+`mue_output`, and free it even when creation failed.
 
-`ce_apply(handle, data, len)` applies one JSON operation. Its status is:
+`mue_apply(handle, data, len)` applies one JSON operation. Its status is:
 
 | Status | Meaning |
 | --- | --- |
@@ -22,8 +24,8 @@ The handle may contain a configuration error; inspect `ce_status` and
 Status 0 describes the API operation, not necessarily a successful agent task.
 A terminal task result has its own `stop_reason`.
 
-`ce_output(handle)` returns borrowed bytes and a length. Decode or copy them
-before the next `ce_apply` or `ce_free`. They are not NUL-terminated and must
+`mue_output(handle)` returns borrowed bytes and a length. Decode or copy them
+before the next `mue_apply` or `mue_free`. They are not NUL-terminated and must
 not be freed by the caller. Serialize access to each handle.
 
 Responses use one of these envelopes:
@@ -36,7 +38,7 @@ Responses use one of these envelopes:
 {"ok":false,"error":{"code":"pending_result","message":"the previous action needs a result"}}
 ```
 
-Call `ce_free` once when finished. After a status-3 error, discard the handle
+Call `mue_free` once when finished. After a status-3 error, discard the handle
 and restore from the last host-owned checkpoint.
 
 ## Create an engine
@@ -71,7 +73,7 @@ The model name is required. Supply the model's actual token capacity through
 `model_options.context_window`. Legacy hosts omitting `model_options` use Chat
 Completions, no explicit reasoning, and a 32768-token compatibility default.
 Instructions default to an empty string. Omitted
-limits use `ce_core::Limits::default()`. Tool names must be unique, at most
+limits use `mue_core::Limits::default()`. Tool names must be unique, at most
 64 ASCII letters, digits, underscores, or hyphens.
 
 Tool contracts describe capabilities supplied by the host. Validate arguments
@@ -196,4 +198,4 @@ It does not undo effects already performed by the host.
 The ABI accepts at most 16 MiB of JSON per operation. The engine also checks
 the configured prompt, output, tool-call, context, history, and step limits.
 Snapshot format version 2 and C ABI version 1 are separate version numbers;
-`ce_abi_version()` returns the latter.
+`mue_abi_version()` returns the latter.

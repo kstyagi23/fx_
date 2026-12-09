@@ -15,8 +15,13 @@ external effects remain distinct from completed effects.
 
 `RunStore::inspect` takes a consistent read-only transaction while a supervisor
 is active. Snapshots retain the existing engine format and remain
-credential-free. The database format is version 1; unknown future versions
+credential-free. The database format is version 2; version-1 state migrates and unknown future versions
 are rejected.
+
+Dispatch markers distinguish queued work from potentially dispatched work.
+Legacy effects default to potentially dispatched. Changed engine checkpoints
+are saved by local revision; identical control snapshots and transient text
+deltas do not force database writes.
 
 The aggregate persisted agent-history limit is 64 MiB. Records are bounded to
 16 MiB and the database worker queue to 16 requests. Control events and model

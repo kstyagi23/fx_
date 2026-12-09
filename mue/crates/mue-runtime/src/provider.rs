@@ -53,6 +53,7 @@ pub trait ModelProvider: Send + Sync {
     ) -> ModelFuture<'a>;
 }
 
+#[derive(Clone)]
 pub struct OpenAiProvider {
     config: ProviderConfig,
     client: reqwest::Client,

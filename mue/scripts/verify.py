@@ -238,6 +238,58 @@ class DesktopTests(unittest.TestCase):
                     process.kill()
                     process.communicate(timeout=10)
 
+    def test_detached_run_acknowledges_pause_and_resumes_from_checkpoint(self):
+        checkpoint = self.root / "detached.sqlite"
+        with provider("recover") as (scenario, base):
+            launched = subprocess.run(
+                self.args("run", base, "--detach", "--run-file", str(checkpoint), "--tools", "none",
+                          "--json", "Finish the detached fixture."),
+                cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(launched.returncode, 0, launched.stderr)
+            info = json.loads(launched.stdout)
+            pid = info["pid"]
+            try:
+                self.assertTrue(scenario.started.wait(timeout=10))
+                paused = subprocess.run(
+                    [str(BINARY), "pause", "--run-file", str(checkpoint), "--json"],
+                    cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=20,
+                )
+                log = Path(info["log"]).read_text(encoding="utf-8")
+                self.assertEqual(paused.returncode, 0, paused.stderr + log)
+                self.assertEqual(json.loads(paused.stdout)["status"], "paused")
+                try:
+                    psutil.Process(pid).wait(timeout=10)
+                except psutil.NoSuchProcess:
+                    pass
+                resumed = subprocess.run(
+                    self.args("resume", base, "--run-file", str(checkpoint), "--tools", "none", "--json"),
+                    cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=30,
+                )
+                self.assertEqual(resumed.returncode, 0, resumed.stderr)
+                self.assertEqual(json.loads(resumed.stdout)["status"], "completed")
+            finally:
+                try:
+                    child = psutil.Process(pid)
+                    if child.is_running():
+                        child.kill()
+                        child.wait(timeout=10)
+                except psutil.NoSuchProcess:
+                    pass
+
+    def test_interactive_swarm_toggle_keeps_conversation_context(self):
+        with provider("text") as (scenario, base):
+            result = subprocess.run(
+                self.args("chat", base, "--ephemeral", "--tools", "none", "--json"),
+                input="/swarm on\nFirst conversational goal.\nSecond conversational goal.\n/quit\n",
+                cwd=self.root, env=child_env(), capture_output=True, text=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(scenario.requests), 2)
+            messages = scenario.requests[-1]["messages"]
+            self.assertTrue(any(m.get("content") == "First conversational goal." for m in messages))
+            self.assertTrue(any(m.get("content") == "Second conversational goal." for m in messages))
+
     def test_full_tool_loop_persists_and_reopens_history(self):
         checkpoint = self.root / "session.json"
         with provider("tools") as (scenario, base):
@@ -473,6 +525,7 @@ class DesktopTests(unittest.TestCase):
         lib.ce_free.argtypes = [ctypes.c_void_p]
         lib.ce_free.restype = None
         self.assertEqual(lib.ce_abi_version(), 1)
+        self.assertEqual(lib.mue_abi_version(), 1)
         config = json.dumps({"config": {"model": "fixture-model"}, "tools": []}).encode()
         handle = lib.ce_create(config, len(config))
         self.assertTrue(handle)
@@ -494,6 +547,52 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(result["result"]["text"], "native-ok")
         finally:
             lib.ce_free(handle)
+
+    def test_native_control_abi_enforces_depth_and_restores_flow_state(self):
+        library = BINARY.parent / ("mue_ffi.dll" if os.name == "nt" else
+                                  "libmue_ffi.dylib" if sys.platform == "darwin" else "libmue_ffi.so")
+        lib = ctypes.CDLL(str(library))
+        class Bytes(ctypes.Structure):
+            _fields_ = [("data", ctypes.c_void_p), ("len", ctypes.c_size_t)]
+        lib.mue_control_create.argtypes = [ctypes.c_char_p, ctypes.c_size_t]
+        lib.mue_control_create.restype = ctypes.c_void_p
+        lib.mue_control_apply.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t]
+        lib.mue_control_apply.restype = ctypes.c_int32
+        lib.mue_control_output.argtypes = [ctypes.c_void_p]
+        lib.mue_control_output.restype = Bytes
+        lib.mue_control_free.argtypes = [ctypes.c_void_p]
+        self.assertEqual(lib.mue_control_abi_version(), 1)
+        source = json.dumps({"id": "c-host", "prompt": "Do the task.", "swarm": True}).encode()
+        handle = lib.mue_control_create(source, len(source))
+        self.assertTrue(handle)
+        def apply(value, expected=0):
+            data = json.dumps(value).encode()
+            code = lib.mue_control_apply(handle, data, len(data))
+            span = lib.mue_control_output(handle)
+            reply = json.loads(ctypes.string_at(span.data, span.len))
+            self.assertEqual(code, expected, reply)
+            return reply
+        try:
+            caller = "root"
+            for level in (2, 3, 4):
+                result = apply({"op": "spawn", "caller": caller, "key": str(level),
+                                "prompt": "Subtask", "read_only": True})["value"]
+                self.assertEqual(result["level"], level)
+                caller = result["agent_id"]
+            rejected = apply({"op": "spawn", "caller": caller, "key": "5",
+                              "prompt": "Too deep", "read_only": True}, expected=1)
+            self.assertEqual(rejected["error"]["code"], "delegation_depth")
+            apply({"op": "flow_install", "caller": "root", "now_ms": 100, "program": {
+                "version": 1, "id": "timer", "on": {"type": "after", "milliseconds": 10},
+                "steps": [{"op": "return", "value": "native-flow"}],
+            }})
+            snapshot = apply({"op": "snapshot"})["value"]
+            apply({"op": "restore", "snapshot": snapshot})
+            self.assertEqual(apply({"op": "advance", "now_ms": 110})["value"], [])
+            snapshot = apply({"op": "snapshot"})["value"]
+            self.assertEqual(snapshot["flows"]["instances"]["timer-1"]["result"], "native-flow")
+        finally:
+            lib.mue_control_free(handle)
 
     def test_chat_reasoning_configuration_streaming_and_tool_replay(self):
         checkpoint = self.root / "reasoning.json"

@@ -11,7 +11,7 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio_util::sync::CancellationToken;
 
 const STOP_TIMEOUT: Duration = Duration::from_secs(5);
-const PROVIDER_ENV_KEYS: &[&str] = &[
+pub(crate) const PROVIDER_ENV_KEYS: &[&str] = &[
     "LLM_API_KEY",
     "CE_API_KEY",
     "MUE_API_KEY",
@@ -48,6 +48,7 @@ pub(crate) async fn run_process(
         cancel,
         environment: &[],
         isolated_environment: false,
+        guard_lock: None,
     })
     .await
 }
@@ -60,6 +61,11 @@ pub(crate) async fn run_process_with_env(
     environment: &[(String, String)],
     context: &crate::ToolContext,
 ) -> Result<ProcessOutput> {
+    let mut environment = environment.to_vec();
+    if let Some(run) = &context.run_id {
+        environment.push(("MUE_MANAGED_RUN".into(), run.clone()));
+        environment.push(("MUE_MANAGED_AGENT".into(), context.actor.clone()));
+    }
     run_configured(ProcessInvocation {
         program,
         args,
@@ -68,8 +74,13 @@ pub(crate) async fn run_process_with_env(
         output_limit: context.max_output_bytes,
         deadline: context.timeout,
         cancel: &context.cancel,
-        environment,
+        environment: &environment,
         isolated_environment: true,
+        guard_lock: context.run_directory.as_ref().map(|p| {
+            p.join("processes")
+                .join(crate::git::digest(context.operation_namespace.as_bytes()))
+                .with_extension("lock")
+        }),
     })
     .await
 }
@@ -84,6 +95,7 @@ struct ProcessInvocation<'a> {
     cancel: &'a CancellationToken,
     environment: &'a [(String, String)],
     isolated_environment: bool,
+    guard_lock: Option<std::path::PathBuf>,
 }
 
 async fn run_configured(invocation: ProcessInvocation<'_>) -> Result<ProcessOutput> {
@@ -97,7 +109,28 @@ async fn run_configured(invocation: ProcessInvocation<'_>) -> Result<ProcessOutp
         cancel,
         environment,
         isolated_environment,
+        guard_lock,
     } = invocation;
+    #[cfg(unix)]
+    if let Some(guard) = crate::process_guard::executable() {
+        return crate::process_guard::run(
+            guard,
+            crate::process_guard::Request {
+                program: program.into(),
+                args: args.to_vec(),
+                workspace: workspace.to_owned(),
+                input,
+                environment: environment.to_vec(),
+                limit: output_limit,
+                timeout_ms: deadline.as_millis().min(u64::MAX as u128) as u64,
+                lock: guard_lock,
+            },
+            cancel,
+        )
+        .await;
+    }
+    #[cfg(not(unix))]
+    let _ = guard_lock;
     if cancel.is_cancelled() {
         return Err(Error::new(
             "cancelled",

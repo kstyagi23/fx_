@@ -1,4 +1,4 @@
-# Effect recovery model
+# Recovery and supervision models
 
 `EffectRecovery.tla` models one accepted non-idempotent tool call. It checks
 that the host saves the pending action before executing it, automatic recovery
@@ -20,6 +20,12 @@ counterexamples:
 
 - Automatically replay an ambiguous write: `NoAutomaticWriteReplay`.
 - Execute before saving the pending action: `NoEffectBeforeBarrier`.
+
+`Supervision.tla` adds a finite abstract model for direct/deferred delegation,
+duplicate event delivery, revision-bound publication, and quiescent task
+ownership transfer. Its correct model passes; four additional planted defects
+must violate `MaxDepth`, `OneActivation`, `VerifiedPublication`, and `OneWriter`.
+The combined checker runs two correct cases and six mutants.
 
 Transition mapping:
 

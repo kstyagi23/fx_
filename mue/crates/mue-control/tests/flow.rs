@@ -121,3 +121,12 @@ fn programs_cannot_emit_host_facts_expand_unboundedly_or_delegate_past_scope() {
         .is_err()
     );
 }
+
+#[test]
+fn integer_conditions_do_not_round_large_identifiers() {
+    let condition: mue_control::Condition = serde_json::from_value(json!({
+        "op":"gt","left":18446744073709551615u64,"right":18446744073709551614u64
+    }))
+    .unwrap();
+    assert!(condition.evaluate(&json!({})).unwrap());
+}

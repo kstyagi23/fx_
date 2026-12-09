@@ -1,4 +1,4 @@
-use crate::{Tool, ToolContext, io_error, process::run_process, tools::ToolFuture};
+use crate::{Tool, ToolContext, io_error, process::run_process_with_env, tools::ToolFuture};
 use mue_core::{Error, Result, ToolDefinition, ToolOutput};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -109,14 +109,13 @@ impl Tool for CommandTool {
             }))
             .map_err(|_| Error::new("toolkit_request", "could not encode toolkit request"))?;
             request.push(b'\n');
-            let output = run_process(
+            let output = run_process_with_env(
                 &self.command,
                 &self.args,
                 &context.workspace,
                 Some(request),
-                context.max_output_bytes,
-                context.timeout,
-                &context.cancel,
+                &[],
+                context,
             )
             .await?;
             if !output.success {

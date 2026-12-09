@@ -12,7 +12,7 @@ use std::{
 };
 use tokio::sync::{mpsc, oneshot};
 
-const SCHEMA: u32 = 1;
+const SCHEMA: u32 = 2;
 const MAX_CHECKPOINT: usize = 16 * 1024 * 1024;
 const MAX_RESIDENT_HISTORY: i64 = 64 * 1024 * 1024;
 
@@ -32,6 +32,9 @@ pub struct EffectRecord {
     pub generation: u64,
     pub state: EffectState,
     pub idempotent: bool,
+    /// Missing in earlier databases: conservatively assume dispatch occurred.
+    #[serde(default = "legacy_dispatched")]
+    pub started: bool,
     pub request: Value,
     pub result: Option<Value>,
 }
@@ -43,6 +46,17 @@ pub struct StoredRun {
     pub snapshots: Vec<(String, Vec<u8>)>,
     pub effects: Vec<EffectRecord>,
     pub extension: Value,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct RunSummary {
+    pub revision: u64,
+    pub state: Supervisor,
+    pub extension: Value,
+}
+
+fn legacy_dispatched() -> bool {
+    true
 }
 
 pub struct Commit {
@@ -141,6 +155,13 @@ impl RunStore {
         check_schema(&db)?;
         load(&db)
     }
+
+    pub fn summary(path: &Path) -> Result<Option<RunSummary>> {
+        let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .map_err(db_error)?;
+        check_schema(&db)?;
+        summary(&db)
+    }
 }
 
 impl Drop for RunStore {
@@ -204,6 +225,20 @@ fn open_writer(path: &Path) -> Result<(Connection, File)> {
         .map_err(|e| crate::io_error("open run lock", e))?;
     lock.try_lock()
         .map_err(|_| Error::new("run_busy", "another supervisor owns this run"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        match OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .mode(0o600)
+            .open(path)
+        {
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(crate::io_error("create private run database", error)),
+        }
+    }
     let db = Connection::open(path).map_err(db_error)?;
     let version = check_schema(&db)?;
     db.execute_batch(
@@ -227,8 +262,12 @@ fn open_writer(path: &Path) -> Result<(Connection, File)> {
             CREATE TABLE agents (id TEXT PRIMARY KEY, snapshot BLOB NOT NULL);
             CREATE TABLE effects (id TEXT PRIMARY KEY, record BLOB NOT NULL);
             CREATE TABLE events (sequence INTEGER PRIMARY KEY, record BLOB NOT NULL);
-            PRAGMA user_version=1;
+            PRAGMA user_version=2;
             COMMIT;").map_err(db_error)?;
+    }
+    if version == 1 {
+        db.execute_batch("BEGIN IMMEDIATE; PRAGMA user_version=2; COMMIT;")
+            .map_err(db_error)?;
     }
     Ok((db, lock))
 }
@@ -239,6 +278,18 @@ fn load(db: &Connection) -> Result<Option<StoredRun>> {
 }
 
 fn load_consistent(db: &Connection) -> Result<Option<StoredRun>> {
+    let Some(RunSummary {
+        revision,
+        state,
+        extension,
+    }) = summary(db)?
+    else {
+        return Ok(None);
+    };
+    load_details(db, revision, state, extension)
+}
+
+fn summary(db: &Connection) -> Result<Option<RunSummary>> {
     let row = db
         .query_row(
             "SELECT revision,state,extension FROM checkpoint WHERE id=1",
@@ -258,8 +309,21 @@ fn load_consistent(db: &Connection) -> Result<Option<StoredRun>> {
     };
     let revision =
         u64::try_from(revision).map_err(|_| Error::new("run_snapshot", "negative revision"))?;
-    let state: Supervisor = decode(&state)?;
-    state.validate()?;
+    let mut state: Supervisor = decode(&state)?;
+    state.upgrade()?;
+    Ok(Some(RunSummary {
+        revision,
+        state,
+        extension: decode(&extension)?,
+    }))
+}
+
+fn load_details(
+    db: &Connection,
+    revision: u64,
+    state: Supervisor,
+    extension: Value,
+) -> Result<Option<StoredRun>> {
     let snapshots = db
         .prepare("SELECT id,snapshot FROM agents ORDER BY id")
         .map_err(db_error)?
@@ -285,7 +349,7 @@ fn load_consistent(db: &Connection) -> Result<Option<StoredRun>> {
         state,
         snapshots,
         effects,
-        extension: decode(&extension)?,
+        extension,
     }))
 }
 
@@ -369,6 +433,7 @@ fn commit_batch(db: &mut Connection, batch: Commit) -> Result<u64> {
                 || previous.generation != effect.generation
                 || previous.request != effect.request
                 || previous.idempotent != effect.idempotent
+                || (previous.started && !effect.started)
                 || (previous.state != EffectState::Pending
                     && (previous.state != effect.state || previous.result != effect.result))
             {
@@ -460,6 +525,7 @@ mod tests {
             generation: 1,
             state: EffectState::Pending,
             idempotent: false,
+            started: false,
             request: json!({"op":"write"}),
             result: None,
         });
@@ -494,6 +560,7 @@ mod tests {
             generation: 1,
             state: EffectState::Completed,
             idempotent: true,
+            started: true,
             request: json!({}),
             result: Some(json!("original")),
         };
@@ -508,5 +575,63 @@ mod tests {
         let saved = RunStore::inspect(&path).unwrap().unwrap();
         assert_eq!(saved.revision, 1);
         assert_eq!(saved.effects[0].result, Some(json!("original")));
+    }
+
+    #[tokio::test]
+    async fn legacy_database_migrates_without_assuming_pending_effects_are_unstarted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("legacy.sqlite");
+        let (store, _) = RunStore::open(&path).await.unwrap();
+        let state = Supervisor::new(
+            "legacy".into(),
+            "Keep this goal.".into(),
+            BTreeSet::new(),
+            false,
+            RunLimits::default(),
+        )
+        .unwrap();
+        let mut first = batch(&state, 0);
+        first.effects.push(EffectRecord {
+            id: "effect".into(),
+            owner: ROOT.into(),
+            generation: 1,
+            state: EffectState::Pending,
+            idempotent: false,
+            started: true,
+            request: json!({"op":"write"}),
+            result: None,
+        });
+        store.commit(first).await.unwrap();
+        drop(store);
+        let db = Connection::open(&path).unwrap();
+        let mut old = serde_json::to_value(&state).unwrap();
+        old["version"] = json!(1);
+        old["agents"]["root"]
+            .as_object_mut()
+            .unwrap()
+            .remove("user_mailbox");
+        db.execute(
+            "UPDATE checkpoint SET state=?1",
+            params![serde_json::to_vec(&old).unwrap()],
+        )
+        .unwrap();
+        let bytes: Vec<u8> = db
+            .query_row("SELECT record FROM effects", [], |row| row.get(0))
+            .unwrap();
+        let mut effect: Value = serde_json::from_slice(&bytes).unwrap();
+        effect.as_object_mut().unwrap().remove("started");
+        db.execute(
+            "UPDATE effects SET record=?1",
+            params![serde_json::to_vec(&effect).unwrap()],
+        )
+        .unwrap();
+        db.pragma_update(None, "user_version", 1).unwrap();
+        drop(db);
+        let (_store, saved) = RunStore::open(&path).await.unwrap();
+        let saved = saved.unwrap();
+        assert_eq!(saved.state.version, mue_control::CONTROL_VERSION);
+        assert_eq!(saved.state.tasks["task-1"].prompt, "Keep this goal.");
+        assert!(saved.effects[0].started);
+        assert_eq!(saved.effects[0].state, EffectState::Pending);
     }
 }

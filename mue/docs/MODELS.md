@@ -11,10 +11,10 @@ Model names are opaque identifiers; μe does not guess capabilities from them.
 LLM_BASE_URL=https://your-provider.example/v1
 LLM_API_KEY=your-key
 LLM_MODEL_ID=your-model
-CE_API=chat_completions
-CE_CONTEXT_WINDOW=131072
+MUE_API=chat_completions
+MUE_CONTEXT_WINDOW=131072
 # Optional, only if this model supports this value:
-CE_REASONING=medium
+MUE_REASONING=medium
 ```
 
 Replace `131072` with the model's documented **total token capacity**, including
@@ -24,8 +24,8 @@ it must leave space for input and a safety margin. It is not a separate allowanc
 for final-answer tokens.
 
 ```sh
-ce ask --env-file settings.env "Inspect this project and run its tests."
-ce ask --api responses --context-window 131072 --reasoning low "Explain this code."
+mue ask --env-file settings.env "Inspect this project and run its tests."
+mue ask --api responses --context-window 131072 --reasoning low "Explain this code."
 ```
 
 `--api-key` accepts a key directly. `--model-id` is an alias for `--model`.
@@ -61,20 +61,21 @@ nonempty alias in each row wins:
 
 | Setting | Environment variables | CLI |
 | --- | --- | --- |
-| Base URL | `CE_BASE_URL`, `LLM_BASE_URL`, `OPENAI_BASE_URL` | `--base-url` |
-| API key | `CE_API_KEY`, `LLM_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY` | `--api-key` |
-| Model | `CE_MODEL`, `CE_MODEL_ID`, `LLM_MODEL_ID`, `LLM_MODEL`, `OPENAI_MODEL` | `--model` / `--model-id` |
-| Protocol | `CE_API`, `LLM_API` | `--api` |
-| Context capacity | `CE_CONTEXT_WINDOW`, `LLM_CONTEXT_WINDOW` | `--context-window` |
-| Reasoning effort | `CE_REASONING`, `LLM_REASONING` | `--reasoning` |
-| Reasoning summary | `CE_REASONING_SUMMARY` | `--reasoning-summary` |
-| Reasoning mode | `CE_REASONING_MODE` | `--reasoning-mode` |
-| Reasoning context | `CE_REASONING_CONTEXT` | `--reasoning-context` |
-| Thinking extension | `CE_THINKING` | `--thinking` |
-| Chat output-limit key | `CE_OUTPUT_LIMIT_FIELD` | `--output-limit-field` |
-| Temperature | `CE_TEMPERATURE` | profile / environment |
+| Base URL | `MUE_BASE_URL`, `LLM_BASE_URL`, `OPENAI_BASE_URL` | `--base-url` |
+| API key | `MUE_API_KEY`, `LLM_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY` | `--api-key` |
+| Model | `MUE_MODEL`, `MUE_MODEL_ID`, `LLM_MODEL_ID`, `LLM_MODEL`, `OPENAI_MODEL` | `--model` / `--model-id` |
+| Protocol | `MUE_API`, `LLM_API` | `--api` |
+| Context capacity | `MUE_CONTEXT_WINDOW`, `LLM_CONTEXT_WINDOW` | `--context-window` |
+| Reasoning effort | `MUE_REASONING`, `LLM_REASONING` | `--reasoning` |
+| Reasoning summary | `MUE_REASONING_SUMMARY` | `--reasoning-summary` |
+| Reasoning mode | `MUE_REASONING_MODE` | `--reasoning-mode` |
+| Reasoning context | `MUE_REASONING_CONTEXT` | `--reasoning-context` |
+| Thinking extension | `MUE_THINKING` | `--thinking` |
+| Chat output-limit key | `MUE_OUTPUT_LIMIT_FIELD` | `--output-limit-field` |
+| Temperature | `MUE_TEMPERATURE` | profile / environment |
 
-`CE_API` is a protocol selector; `CE_API_KEY` is the credential.
+`MUE_API` is a protocol selector; `MUE_API_KEY` is the credential.
+Corresponding legacy `CE_*` aliases are also accepted, below `MUE_*`.
 
 ## Reasoning parameters
 
@@ -103,7 +104,7 @@ For a Chat-compatible server that documents a thinking toggle and the legacy
 output key, for example:
 
 ```sh
-ce ask --thinking enabled --reasoning high --output-limit-field max_tokens \
+mue ask --thinking enabled --reasoning high --output-limit-field max_tokens \
   "Find and explain the failing test."
 ```
 

@@ -105,6 +105,10 @@ pub struct ManagedRun {
     stream_sender: mpsc::Sender<Value>,
     stream_receiver: mpsc::Receiver<Value>,
     stream_lagged: Arc<AtomicBool>,
+    checkpoint_revisions: BTreeMap<String, u64>,
+    control_fingerprint: String,
+    controls: Option<mpsc::Receiver<crate::control_server::ControlMessage>>,
+    views: Option<tokio::sync::watch::Sender<Value>>,
 }
 
 impl ManagedRun {
@@ -208,6 +212,10 @@ impl ManagedRun {
             stream_sender,
             stream_receiver,
             stream_lagged: Arc::new(AtomicBool::new(false)),
+            checkpoint_revisions: BTreeMap::new(),
+            control_fingerprint: String::new(),
+            controls: None,
+            views: None,
         };
         if run.metadata.git_binding.is_some() != run.git.is_some() {
             return Err(Error::new(
@@ -238,6 +246,7 @@ impl ManagedRun {
                 .insert(id.clone(), run.context.cancel.child_token());
         }
         run.metadata.flows.validate(&run.state.limits)?;
+        let cancelling = run.state.status == RunStatus::Cancelling;
         if resume && !run.state.terminal() {
             run.state.status = RunStatus::Running;
             if config.swarm {
@@ -245,6 +254,17 @@ impl ManagedRun {
                 run.state.swarm = true;
             }
             for mut effect in effects {
+                if effect.state == EffectState::Pending && effect.started {
+                    let creator = effect.request["creator"].as_str().unwrap_or(&effect.owner);
+                    if run.state.agents.contains_key(creator) {
+                        let context = run.effect_context(&effect, creator)?;
+                        crate::process_guard::reconcile(&context).await?;
+                    }
+                }
+                if effect.state == EffectState::Pending && !effect.started {
+                    run.pending.insert(effect.id.clone(), effect);
+                    continue;
+                }
                 if effect.request["type"] == "flow_tool"
                     && matches!(effect.state, EffectState::Pending | EffectState::Uncertain)
                 {
@@ -282,12 +302,18 @@ impl ManagedRun {
             }
             for (id, engine) in &mut run.engines {
                 let agent = run.state.agents.get_mut(id).expect("validated agent");
-                if !agent.status.terminal() && agent.status != AgentStatus::Waiting {
+                if !agent.status.terminal()
+                    && agent.status != AgentStatus::Waiting
+                    && !run.pending.values().any(|e| e.owner == *id)
+                {
                     engine.recover()?;
                     agent.status = AgentStatus::Ready;
                 }
             }
             run.state.emit("run.resumed", ROOT, json!({}))?;
+        }
+        if cancelling {
+            run.cancel_run().await?;
         }
         run.persist().await?;
         Ok(run)
@@ -295,6 +321,80 @@ impl ManagedRun {
 
     pub fn state(&self) -> &Supervisor {
         &self.state
+    }
+
+    pub fn attach_control(&mut self, server: &mut crate::ControlServer) {
+        self.controls = server.receiver.take();
+        self.views = Some(server.views.clone());
+    }
+
+    pub fn root_engine(&self) -> &Engine {
+        &self.engines[ROOT]
+    }
+
+    pub async fn adopt_conversation(&mut self, mut engine: Engine, prompt: &str) -> Result<()> {
+        if engine.is_active() {
+            return Err(Error::new(
+                "busy",
+                "finish or cancel the prior conversation turn",
+            ));
+        }
+        let mut instructions = self.metadata.template.instructions.clone();
+        instructions.push_str(INSTRUCTIONS);
+        instructions.push_str(&format!(
+            "\nNew supervised run {}. Your agent ID is root, level 1 of 4.",
+            self.state.id
+        ));
+        engine.replace_tools_at_boundary(definitions(&self.tools, &self.state.agents[ROOT]))?;
+        engine.replace_instructions_at_boundary(instructions)?;
+        engine.submit(prompt)?;
+        self.engines.insert(ROOT.into(), engine);
+        self.checkpoint_revisions.remove(ROOT);
+        self.persist().await
+    }
+
+    pub fn live_view(&self) -> Value {
+        json!({
+            "run_id":self.state.id,"status":self.state.status,"terminal":self.state.terminal(),
+            "swarm":self.state.swarm,"model_requests":self.state.model_requests,
+            "charged_tokens":self.state.charged_tokens,"active_effects":self.active.len(),
+            "agents":self.state.agents.values().map(|a|json!({
+                "id":a.id,"parent":a.parent,"level":a.level,"status":a.status,"task":a.task,
+                "waiting":a.wait,"inbox":a.mailbox.len()+a.user_mailbox.len()
+            })).collect::<Vec<_>>(),
+            "flows":self.metadata.flows.instances.values().map(|i|json!({
+                "id":i.id,"status":i.status,"pc":i.pc,"wait":i.wait,"error":i.error
+            })).collect::<Vec<_>>(),
+            "armed_flows":self.metadata.flows.programs.values().filter(|p|!p.disabled && p.activations<p.program.max_activations).count(),
+            "publication":self.metadata.publication
+        })
+    }
+
+    async fn command(&mut self, command: crate::ControlCommand) -> Result<Value> {
+        match command {
+            crate::ControlCommand::Pause => self.pause().await?,
+            crate::ControlCommand::Cancel => self.cancel_run().await?,
+            crate::ControlCommand::Swarm { enabled } => {
+                self.metadata.swarm_authorized = enabled;
+                self.state.swarm = enabled;
+                self.state
+                    .emit("user.swarm", ROOT, json!({"enabled":enabled}))?;
+                self.persist().await?;
+            }
+            crate::ControlCommand::Message { text } => {
+                mue_control::bounded_text(&text)?;
+                let root = self.state.agents.get_mut(ROOT).expect("root agent");
+                if root.user_mailbox.len() >= self.state.limits.max_mailbox {
+                    return Err(Error::new("mailbox_full", "user input queue is full"));
+                }
+                root.user_mailbox.push(text);
+                self.state
+                    .emit("user.message", ROOT, json!({"queued":true}))?;
+                self.persist().await?;
+            }
+            crate::ControlCommand::Status | crate::ControlCommand::Watch => {}
+        }
+        Ok(self.live_view())
     }
 
     pub fn report(&self) -> ManagedReport {
@@ -345,6 +445,13 @@ impl ManagedRun {
         let deadline = tokio::time::Instant::now() + timeout;
         self.persist().await?;
         while !self.state.terminal() {
+            if let Some(message) = self.controls.as_mut().and_then(|r| r.try_recv().ok()) {
+                let response = self.command(message.command).await;
+                let _ = message.reply.send(response);
+                if self.state.status != RunStatus::Running {
+                    break;
+                }
+            }
             if cancel.is_cancelled() || tokio::time::Instant::now() >= deadline {
                 self.pause().await?;
                 break;
@@ -442,6 +549,11 @@ impl ManagedRun {
                 biased;
                 _ = cancel.cancelled() => { self.pause().await?; break; }
                 _ = tokio::time::sleep_until(deadline) => { self.pause().await?; break; }
+                Some(message) = next_control(&mut self.controls) => {
+                    let response = self.command(message.command).await;
+                    let _ = message.reply.send(response);
+                    if self.state.status != RunStatus::Running { break; }
+                }
                 Some(finished) = self.running.next(), if !self.running.is_empty() => self.finish(finished).await?,
                 Some(event) = self.stream_receiver.recv() => emit(event),
                 _ = tokio::time::sleep(timer), if wake.is_some() => {},
@@ -456,11 +568,29 @@ impl ManagedRun {
         self.metadata
             .flows
             .observe(&self.state, &self.state.events, now_ms());
+        let fingerprint = crate::git::digest(
+            &serde_json::to_vec(&(&self.state, &self.metadata))
+                .map_err(|_| Error::new("run_encode", "control checkpoint encoding failed"))?,
+        );
+        let changed: Vec<_> = self
+            .engines
+            .iter()
+            .filter(|(id, e)| {
+                self.checkpoint_revisions.get(*id).copied() != Some(e.local_revision())
+            })
+            .map(|(id, _)| id.clone())
+            .collect();
+        if fingerprint == self.control_fingerprint
+            && changed.is_empty()
+            && self.dirty_effects.is_empty()
+            && self.state.events.is_empty()
+        {
+            return Ok(());
+        }
         if let Some(store) = &self.store {
-            let snapshots = self
-                .engines
+            let snapshots = changed
                 .iter()
-                .map(|(id, e)| Ok((id.clone(), e.snapshot()?)))
+                .map(|id| Ok((id.clone(), self.engines[id].snapshot()?)))
                 .collect::<Result<Vec<_>>>()?;
             self.revision = store
                 .commit(RunCommit {
@@ -473,6 +603,14 @@ impl ManagedRun {
                         .map_err(|_| Error::new("run_encode", "metadata encoding failed"))?,
                 })
                 .await?;
+        }
+        for id in changed {
+            self.checkpoint_revisions
+                .insert(id.clone(), self.engines[&id].local_revision());
+        }
+        self.control_fingerprint = fingerprint;
+        if let Some(views) = &self.views {
+            views.send_replace(self.live_view());
         }
         for event in &self.state.events {
             if self
@@ -535,7 +673,9 @@ impl ManagedRun {
             return Ok(());
         }
         let effect_id = self.state.next_effect()?;
-        if let Action::Tool { call } = &action {
+        if let Action::Tool { call } = &action
+            && self.state.agents[id].tools.contains(&call.name)
+        {
             self.bump_mutation(&call.name);
         }
         let idempotent = match &action {
@@ -553,6 +693,7 @@ impl ManagedRun {
             generation: self.state.tasks[&self.state.agents[id].task].generation,
             state: EffectState::Pending,
             idempotent,
+            started: false,
             request: json!(action),
             result: None,
         };
@@ -573,7 +714,7 @@ impl ManagedRun {
             .active
             .len()
             .saturating_sub(self.state.reservations.len());
-        for effect in effects {
+        for mut effect in effects {
             if effect.request["type"] == "flow_tool" {
                 if processes < self.state.limits.max_processes
                     && !self.write_slot_busy(crate::git_runtime::effect_name(&effect))
@@ -591,6 +732,8 @@ impl ManagedRun {
                 .map_err(|_| Error::new("effect_decode", "invalid pending action"))?;
             match action {
                 Action::Tool { call } if is_agent_tool(&call.name) || is_flow_tool(&call.name) => {
+                    self.mark_started(&mut effect);
+                    self.persist().await?;
                     let before = self.state.clone();
                     let metadata = self.metadata.clone();
                     match self.control(&effect, &call).await {
@@ -630,6 +773,7 @@ impl ManagedRun {
                         &effect.owner,
                         json!({"effect_id":effect.id}),
                     )?;
+                    self.mark_started(&mut effect);
                     self.persist().await?;
                     let provider = self.provider.clone();
                     let cancel = self.cancellations[&effect.owner].clone();
@@ -683,6 +827,7 @@ impl ManagedRun {
                         &owner,
                         json!({"effect_id":effect.id,"name":call.name}),
                     )?;
+                    self.mark_started(&mut effect);
                     self.persist().await?;
                     self.active.insert(effect.id.clone());
                     processes += 1;
@@ -763,7 +908,10 @@ impl ManagedRun {
             }
             EffectResult::Model(Err(failure)) => {
                 self.state.settle_model(&effect.id, None);
-                if self.state.status == RunStatus::Paused {
+                if matches!(
+                    self.state.status,
+                    RunStatus::Paused | RunStatus::Pausing | RunStatus::Cancelling
+                ) {
                     self.close_effect(
                         &effect,
                         EffectState::Uncertain,
@@ -815,8 +963,10 @@ impl ManagedRun {
                         "tool result for another effect",
                     ));
                 };
-                if self.state.status == RunStatus::Paused
-                    && result.as_ref().is_err_and(|e| e.code == "cancelled")
+                if matches!(
+                    self.state.status,
+                    RunStatus::Paused | RunStatus::Pausing | RunStatus::Cancelling
+                ) && result.as_ref().is_err_and(|e| e.code == "cancelled")
                 {
                     self.close_effect(
                         &effect,
@@ -878,6 +1028,14 @@ impl ManagedRun {
         self.pending.remove(&effect.id);
     }
 
+    pub(crate) fn mark_started(&mut self, effect: &mut EffectRecord) {
+        if !effect.started {
+            effect.started = true;
+            self.pending.insert(effect.id.clone(), effect.clone());
+            self.dirty_effects.push(effect.clone());
+        }
+    }
+
     fn fail_agent(&mut self, id: &str, error: Error) -> Result<()> {
         let result = self.engines.get_mut(id).expect("owned engine").cancel()?;
         let agent = self.state.agents.get_mut(id).expect("owned agent");
@@ -902,6 +1060,10 @@ impl ManagedRun {
                 .clone(),
         );
         self.populate_scope(agent, &mut context);
+        context.run_directory = self
+            .store
+            .as_ref()
+            .and_then(|s| s.path().parent().map(Path::to_owned));
         Ok(context)
     }
 
@@ -1018,6 +1180,40 @@ impl ManagedRun {
                 return Ok(None);
             }
             "agent_status" => self.agent_status(owner),
+            "agent_result" => {
+                let target = argument_text(&input, "agent")?;
+                if !self.state.owns(owner, &target) {
+                    return Err(Error::new(
+                        "capability_denied",
+                        "result is outside the owned subtree",
+                    ));
+                }
+                let agent = self
+                    .state
+                    .agents
+                    .get(&target)
+                    .ok_or_else(|| Error::new("agent_missing", "unknown agent"))?;
+                if let Some(result) = &agent.result {
+                    let text = result.to_string();
+                    let offset =
+                        input["offset"].as_u64().unwrap_or(0).min(usize::MAX as u64) as usize;
+                    let limit =
+                        input["max_bytes"].as_u64().unwrap_or(8192).clamp(1, 16384) as usize;
+                    if offset > text.len() || !text.is_char_boundary(offset) {
+                        return Err(Error::new(
+                            "result_offset",
+                            "offset must be a UTF-8 boundary within the result",
+                        ));
+                    }
+                    let mut end = offset.saturating_add(limit).min(text.len());
+                    while !text.is_char_boundary(end) {
+                        end -= 1;
+                    }
+                    json!({"ready":true,"content":&text[offset..end],"next_offset":end,"total_bytes":text.len()})
+                } else {
+                    json!({"ready":false,"status":agent.status})
+                }
+            }
             "agent_send" => {
                 let target = argument_text(&input, "agent")?;
                 self.state
@@ -1178,6 +1374,27 @@ impl ManagedRun {
         let ids: Vec<_> = self.state.agents.keys().cloned().collect();
         let mut changed = false;
         for id in ids {
+            if let Some(text) = self.state.agents[&id].user_mailbox.first().cloned()
+                && self
+                    .engines
+                    .get_mut(&id)
+                    .expect("owned engine")
+                    .steer(&text)?
+            {
+                let agent = self.state.agents.get_mut(&id).expect("owned agent");
+                agent.user_mailbox.remove(0);
+                agent.status = AgentStatus::Ready;
+                agent.reported = false;
+                let task = self.state.tasks.get_mut(&agent.task).expect("owned task");
+                task.prompt = text;
+                task.generation += 1;
+                task.status = TaskStatus::Running;
+                if !agent.read_only {
+                    self.metadata.mutation_revision += 1;
+                }
+                self.state.emit("user.message_delivered", &id, json!({}))?;
+                changed = true;
+            }
             if self.state.agents[&id].status != AgentStatus::Completed {
                 continue;
             }
@@ -1229,14 +1446,59 @@ impl ManagedRun {
     }
 
     async fn pause(&mut self) -> Result<()> {
-        self.state.status = RunStatus::Paused;
+        self.state.status = RunStatus::Pausing;
+        self.state.emit("run.pause_requested", ROOT, json!({}))?;
+        self.persist().await?;
         for token in self.cancellations.values() {
             token.cancel();
         }
         while let Some(finished) = self.running.next().await {
             self.finish(finished).await?;
         }
+        self.state.status = RunStatus::Paused;
         self.state.emit("run.paused", ROOT, json!({}))?;
+        self.persist().await
+    }
+
+    async fn cancel_run(&mut self) -> Result<()> {
+        self.state.status = RunStatus::Cancelling;
+        self.state.emit("run.cancel_requested", ROOT, json!({}))?;
+        self.persist().await?;
+        for token in self.cancellations.values() {
+            token.cancel();
+        }
+        while let Some(finished) = self.running.next().await {
+            self.finish(finished).await?;
+        }
+        for (id, engine) in &mut self.engines {
+            let agent = self.state.agents.get_mut(id).expect("owned agent");
+            if !agent.status.terminal() {
+                let result = engine.cancel()?;
+                agent.status = AgentStatus::Cancelled;
+                agent.wait = None;
+                agent.result = Some(json!(result));
+                self.state
+                    .tasks
+                    .get_mut(&agent.task)
+                    .expect("owned task")
+                    .status = TaskStatus::Cancelled;
+            }
+        }
+        let pending: Vec<_> = self.pending.values().cloned().collect();
+        for effect in pending {
+            self.close_effect(&effect, EffectState::Completed, json!({"cancelled":true}));
+        }
+        for flow in self.metadata.flows.instances.values_mut() {
+            if !flow.status.terminal() {
+                flow.status = mue_control::FlowStatus::Cancelled;
+                flow.wait = None;
+            }
+        }
+        for flow in self.metadata.flows.programs.values_mut() {
+            flow.disabled = true;
+        }
+        self.state.status = RunStatus::Cancelled;
+        self.state.emit("run.cancelled", ROOT, json!({}))?;
         self.persist().await
     }
 
@@ -1315,6 +1577,15 @@ impl ManagedRun {
             return Err(Error::new("git", output.stderr.trim()));
         }
         Ok(output.stdout.trim().to_owned())
+    }
+}
+
+async fn next_control(
+    receiver: &mut Option<mpsc::Receiver<crate::control_server::ControlMessage>>,
+) -> Option<crate::control_server::ControlMessage> {
+    match receiver {
+        Some(receiver) => receiver.recv().await,
+        None => std::future::pending().await,
     }
 }
 

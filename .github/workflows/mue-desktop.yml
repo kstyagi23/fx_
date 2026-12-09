@@ -41,6 +41,7 @@ jobs:
       - run: python scripts/verify.py
       - run: python tests/tla/check.py --download
         if: runner.os == 'Linux'
+      - run: python scripts/package.py --output artifacts/ci
       - uses: actions/upload-artifact@v4
         with:
           name: mue-${{ runner.os }}-${{ runner.arch }}
@@ -53,3 +54,4 @@ jobs:
             mue/include/*.h
             mue/NOTICE
             mue/LICENSE
+            mue/artifacts/ci/*.zip

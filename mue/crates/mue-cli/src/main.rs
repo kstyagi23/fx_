@@ -1,5 +1,7 @@
+mod background;
 mod options;
 mod output;
+mod workbench;
 mod worker;
 
 use mue_core::{CompactionConfig, Engine, EngineConfig, Error, Limits, Result, StopReason};
@@ -20,7 +22,17 @@ const DEFAULT_INSTRUCTIONS: &str = "You are μe (Mew-ee), a native agent. Comple
 const MAX_STDIN_BYTES: u64 = 64 * 1024;
 
 fn main() -> ExitCode {
-    let options = match Options::parse(std::env::args().skip(1)) {
+    let arguments: Vec<_> = std::env::args().skip(1).collect();
+    if arguments
+        .first()
+        .is_some_and(|arg| arg == "__mue_process_guard")
+    {
+        return ExitCode::from(mue_runtime::process_guard_main());
+    }
+    if let Ok(executable) = std::env::current_exe() {
+        mue_runtime::configure_process_guard(executable);
+    }
+    let options = match Options::parse(arguments.clone().into_iter()) {
         Ok(options) => options,
         Err(error) => {
             eprintln!("{error}");
@@ -34,6 +46,39 @@ fn main() -> ExitCode {
     if matches!(options.command, Command::Version) {
         println!("mue {} (native Rust, ABI 1)", env!("CARGO_PKG_VERSION"));
         return ExitCode::SUCCESS;
+    }
+    if std::env::var_os("MUE_MANAGED_RUN").is_some()
+        && matches!(
+            options.command,
+            Command::Chat
+                | Command::Ask { .. }
+                | Command::Run { .. }
+                | Command::Resume
+                | Command::Worker
+                | Command::Swarm { .. }
+                | Command::Pause
+                | Command::Cancel
+                | Command::Message { .. }
+        )
+    {
+        eprintln!(
+            "managed_run: use the current supervisor's agent tools; nested CLI runs cannot reset delegation limits"
+        );
+        return ExitCode::from(2);
+    }
+    if options.detach {
+        let path = options.run_file.clone().unwrap_or_else(|| {
+            run_directory(&options)
+                .join(fresh_run_id())
+                .join("run.sqlite")
+        });
+        return match background::launch(arguments, &options, &path) {
+            Ok(code) => ExitCode::from(code),
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::FAILURE
+            }
+        };
     }
     let runtime = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -79,6 +124,81 @@ struct Host {
 }
 
 async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
+    match &options.command {
+        Command::Pause | Command::Cancel | Command::Swarm { .. } | Command::Message { .. } => {
+            let command = match &options.command {
+                Command::Pause => mue_runtime::ControlCommand::Pause,
+                Command::Cancel => mue_runtime::ControlCommand::Cancel,
+                Command::Swarm { enabled } => {
+                    mue_runtime::ControlCommand::Swarm { enabled: *enabled }
+                }
+                Command::Message { text } => {
+                    mue_runtime::ControlCommand::Message { text: text.clone() }
+                }
+                _ => unreachable!(),
+            };
+            let reply = mue_runtime::control_request(
+                options.run_file.as_ref().expect("validated path"),
+                command,
+            )
+            .await?;
+            if options.json {
+                write_json(&reply)?;
+            } else {
+                println!("μe · {}", reply["status"].as_str().unwrap_or("accepted"));
+            }
+            return Ok(0);
+        }
+        Command::Status if options.watch => {
+            let screen = workbench::Screen::open(options.json);
+            let mut output_error = None;
+            mue_runtime::watch_run(
+                options.run_file.as_ref().expect("validated path"),
+                cancel.clone(),
+                &mut |view| {
+                    if let Err(error) = screen.render(&view, options.json) {
+                        output_error = Some(error);
+                        cancel.cancel();
+                    }
+                },
+            )
+            .await?;
+            if let Some(error) = output_error {
+                return Err(error);
+            }
+            return Ok(0);
+        }
+        Command::Explain { target } => {
+            let run =
+                mue_runtime::RunStore::summary(options.run_file.as_ref().expect("validated path"))?
+                    .ok_or_else(|| Error::new("run_missing", "no saved run"))?;
+            let flows = &run.extension["flows"];
+            let value = if target.is_empty() {
+                serde_json::json!({"agents":run.state.agents,"flows":flows,"publication":run.extension["publication"]})
+            } else if let Some(agent) = run.state.agents.get(target) {
+                serde_json::json!({"agent":agent,"task":run.state.tasks.get(&agent.task)})
+            } else {
+                serde_json::json!({"program":flows["programs"].get(target),"instance":flows["instances"].get(target)})
+            };
+            write_json(&value)?;
+            return Ok(0);
+        }
+        Command::Runs => {
+            let directory = run_directory(&options);
+            let mut rows = Vec::new();
+            if let Ok(entries) = std::fs::read_dir(directory) {
+                for entry in entries.take(1024).flatten() {
+                    let path = entry.path().join("run.sqlite");
+                    if let Ok(Some(run)) = mue_runtime::RunStore::summary(&path) {
+                        rows.push(serde_json::json!({"run_id":run.state.id,"status":run.state.status,"run_file":path}));
+                    }
+                }
+            }
+            write_json(&rows)?;
+            return Ok(0);
+        }
+        _ => {}
+    }
     if let Command::Flow { action, path } = &options.command {
         if action == "schema" {
             write_json(&mue_runtime::flow_schema())?;
@@ -92,7 +212,7 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
     }
     if matches!(options.command, Command::Status) {
         let run =
-            mue_runtime::RunStore::inspect(options.run_file.as_ref().expect("validated run path"))?
+            mue_runtime::RunStore::summary(options.run_file.as_ref().expect("validated run path"))?
                 .ok_or_else(|| Error::new("run_missing", "no saved run exists"))?;
         if options.json {
             write_json(&serde_json::json!({"run":run.state,"revision":run.revision}))?;
@@ -148,7 +268,7 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
     env.override_value("CE_THINKING", options.thinking.clone());
     env.override_value("CE_OUTPUT_LIMIT_FIELD", options.output_limit_field.clone());
     let provider_config = ProviderConfig::from_sources(&env, options.config_file.as_deref())?;
-    let instructions = if let Some(path) = &options.instructions_file {
+    let mut instructions = if let Some(path) = &options.instructions_file {
         read_bounded(path, 64 * 1024)?
     } else {
         options
@@ -156,6 +276,36 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
             .clone()
             .unwrap_or_else(|| DEFAULT_INSTRUCTIONS.into())
     };
+    let mut directories = vec![context.workspace.as_ref().clone()];
+    let mut parent = if context.workspace.join(".git").exists() {
+        None
+    } else {
+        context.workspace.parent()
+    };
+    while let Some(path) = parent {
+        if path.join(".git").exists() {
+            directories.push(path.to_owned());
+            break;
+        }
+        if directories.len() >= 16 {
+            break;
+        }
+        directories.push(path.to_owned());
+        parent = path.parent();
+    }
+    if !directories.iter().any(|p| p.join(".git").exists()) {
+        directories.truncate(1);
+    }
+    for directory in directories.into_iter().rev() {
+        let path = directory.join("AGENTS.md");
+        if path.is_file() {
+            let text = read_bounded(&path, 32 * 1024)?;
+            instructions.push_str(&format!(
+                "\n\nWorkspace instructions from {}:\n{text}",
+                path.display()
+            ));
+        }
+    }
     let limits = Limits {
         max_steps: options.max_steps,
         max_output_tokens: options.max_output_tokens,
@@ -175,6 +325,12 @@ async fn execute(options: Options, cancel: CancellationToken) -> Result<u8> {
             ..CompactionConfig::default()
         },
     };
+    if matches!(options.command, Command::Chat)
+        && options.session.is_none()
+        && options.session_file.is_none()
+    {
+        return interactive_managed(options, config, provider_config, tools, context, cancel).await;
+    }
     if matches!(options.command, Command::Run { .. })
         || options.run_file.is_some()
         || options.swarm
@@ -272,10 +428,32 @@ async fn managed_once(
     options: Options,
     config: EngineConfig,
     provider_config: ProviderConfig,
+    tools: ToolRegistry,
+    context: ToolContext,
+    cancel: CancellationToken,
+) -> Result<u8> {
+    managed_with_history(
+        options,
+        config,
+        provider_config,
+        tools,
+        context,
+        cancel,
+        None,
+    )
+    .await
+    .map(|(code, _)| code)
+}
+
+async fn managed_with_history(
+    options: Options,
+    config: EngineConfig,
+    provider_config: ProviderConfig,
     mut tools: ToolRegistry,
     mut context: ToolContext,
     cancel: CancellationToken,
-) -> Result<u8> {
+    history: Option<Engine>,
+) -> Result<(u8, Option<Engine>)> {
     let resume = matches!(options.command, Command::Resume);
     let prompt = match &options.command {
         Command::Run { prompt } | Command::Ask { prompt } if prompt == "-" => read_prompt_stdin()?,
@@ -288,30 +466,20 @@ async fn managed_once(
             ));
         }
     };
-    let id = format!(
-        "run-{:x}-{:x}",
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(|_| Error::new("clock", "invalid system clock"))?
-            .as_nanos(),
-        std::process::id()
-    );
+    let id = fresh_run_id();
     let path = if options.ephemeral {
         None
     } else {
-        Some(options.run_file.clone().unwrap_or_else(|| {
+        Some(
             options
-                .state_dir
+                .run_file
                 .clone()
-                .unwrap_or_else(default_state_directory)
-                .join("runs")
-                .join(&id)
-                .join("run.sqlite")
-        }))
+                .unwrap_or_else(|| run_directory(&options).join(&id).join("run.sqlite")),
+        )
     };
     let saved_binding = if resume {
         path.as_ref()
-            .map(|p| mue_runtime::RunStore::inspect(p))
+            .map(|p| mue_runtime::RunStore::summary(p))
             .transpose()?
             .flatten()
             .and_then(|saved| saved.extension.get("git_binding").cloned())
@@ -346,7 +514,7 @@ async fn managed_once(
     let mut run = mue_runtime::ManagedRun::open(
         mue_runtime::ManagedConfig {
             id,
-            prompt,
+            prompt: prompt.clone(),
             engine: config,
             swarm: options.swarm,
             limits: options.run_limits,
@@ -359,11 +527,31 @@ async fn managed_once(
         resume,
     )
     .await?;
+    if let Some(history) = history {
+        run.adopt_conversation(history, &prompt).await?;
+    }
     for path in &options.flows {
         let source = read_bounded(path, 64 * 1024)?;
         let program = serde_json::from_str(&source)
             .map_err(|error| Error::new("flow_program", format!("{error}")))?;
         run.install_flow(mue_control::ROOT, program)?;
+    }
+    let mut control = if let Some(path) = &path {
+        let mut server = mue_runtime::ControlServer::open(path, run.live_view()).await?;
+        run.attach_control(&mut server);
+        Some(server)
+    } else {
+        None
+    };
+    let mut background_log = options
+        .background_log
+        .as_ref()
+        .map(|path| background::Log::open(path))
+        .transpose()?;
+    if options.background_log.is_some() {
+        write_json(
+            &serde_json::json!({"type":"run_ready","run_id":run.state().id,"run_file":path,"pid":std::process::id()}),
+        )?;
     }
     if !options.json
         && !options.events
@@ -377,29 +565,122 @@ async fn managed_once(
             cancel.clone(),
             Duration::from_secs(options.timeout_seconds),
             &mut |event| {
-                if options.events
+                if let Some(log) = background_log.as_mut() {
+                    if let Err(error) = log.event(&event) {
+                        output_error = Some(error);
+                        cancel.cancel();
+                    }
+                } else if options.events
                     && output_error.is_none()
                     && let Err(error) = write_json(&event)
                 {
                     output_error = Some(error);
                     cancel.cancel();
+                } else if !options.json && !options.events {
+                    workbench::activity(&event);
                 }
             },
         )
-        .await?;
+        .await;
+    if let Some(control) = &mut control {
+        control.close().await;
+    }
+    let report = report?;
     if let Some(error) = output_error {
         return Err(error);
     }
     if options.json {
         write_json(&report)?;
     } else if !options.events {
-        println!("{}", report.text);
+        println!("{}", workbench::safe(&report.text));
+        if let Some(publication) = &report.publication {
+            eprintln!("Git: {}", workbench::safe(&publication.to_string()));
+        }
+        eprintln!(
+            "μe · {:?} · {} model requests · {} charged tokens",
+            report.status, report.model_requests, report.charged_tokens
+        );
     }
-    Ok(match report.status {
+    let code = match report.status {
         mue_control::RunStatus::Completed => 0,
         mue_control::RunStatus::Paused | mue_control::RunStatus::Cancelled => 130,
         _ => 3,
-    })
+    };
+    let history = if !run.root_engine().is_active() {
+        Some(run.root_engine().clone())
+    } else {
+        None
+    };
+    Ok((code, history))
+}
+
+async fn interactive_managed(
+    mut options: Options,
+    config: EngineConfig,
+    provider: ProviderConfig,
+    tools: ToolRegistry,
+    context: ToolContext,
+    cancel: CancellationToken,
+) -> Result<u8> {
+    if options.run_file.is_some() || options.git_policy.is_some() {
+        return Err(Error::new(
+            "usage",
+            "use run for an explicit run file or Git workflow",
+        ));
+    }
+    eprintln!(
+        "μe {} · /swarm on|off · /new · /quit",
+        env!("CARGO_PKG_VERSION")
+    );
+    let mut reader = tokio::io::BufReader::new(tokio::io::stdin());
+    let mut history = None;
+    loop {
+        eprint!("{} › ", if options.swarm { "swarm" } else { "solo" });
+        let line = tokio::select! {
+            _=cancel.cancelled()=>return Ok(0),
+            line=worker::read_line(&mut reader)=>line?,
+        };
+        let Some(line) = line else { return Ok(0) };
+        let prompt = line.trim();
+        match prompt {
+            "" => continue,
+            "/quit" => return Ok(0),
+            "/new" => {
+                history = None;
+                continue;
+            }
+            "/swarm on" => {
+                options.swarm = true;
+                eprintln!("Swarm enabled · maximum level 4");
+                continue;
+            }
+            "/swarm off" => {
+                options.swarm = false;
+                eprintln!("Solo mode");
+                continue;
+            }
+            _ => {}
+        }
+        let mut turn = options.clone();
+        turn.command = Command::Run {
+            prompt: prompt.into(),
+        };
+        let result = managed_with_history(
+            turn,
+            config.clone(),
+            provider.clone(),
+            tools.clone(),
+            context.clone(),
+            cancel.clone(),
+            history.clone(),
+        )
+        .await;
+        match result {
+            Ok((130, _)) => return Ok(130),
+            Ok((_, next)) => history = next,
+            Err(error) => eprintln!("{}", workbench::safe(&error.to_string())),
+        }
+    }
 }
 
 async fn run_once(host: &mut Host, mode: OutputMode) -> Result<u8> {
@@ -553,6 +834,30 @@ fn default_state_directory() -> PathBuf {
     PathBuf::from(".mue/sessions")
 }
 
+fn run_directory(options: &Options) -> PathBuf {
+    options
+        .state_dir
+        .clone()
+        .unwrap_or_else(|| {
+            default_state_directory()
+                .parent()
+                .unwrap_or(Path::new(".mue"))
+                .to_owned()
+        })
+        .join("runs")
+}
+
+fn fresh_run_id() -> String {
+    format!(
+        "run-{:x}-{:x}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos(),
+        std::process::id()
+    )
+}
+
 async fn wait_for_signal() {
     #[cfg(unix)]
     {
@@ -566,5 +871,7 @@ async fn wait_for_signal() {
             return;
         }
     }
-    let _ = tokio::signal::ctrl_c().await;
+    if tokio::signal::ctrl_c().await.is_err() {
+        std::future::pending::<()>().await;
+    }
 }

@@ -9,6 +9,8 @@ pub fn agent_definitions() -> Vec<ToolDefinition> {
          json!({"agents":{"type":"array","items":{"type":"string"},"minItems":1}}), vec!["agents"]),
         ("agent_status", "Inspect this agent and its descendants. Results are recorded by the supervisor.",
          json!({}), vec![]),
+        ("agent_result", "Read a bounded byte page of a recorded owned agent result; use agent_wait for completion notifications.",
+         json!({"agent":{"type":"string"},"offset":{"type":"integer","minimum":0},"max_bytes":{"type":"integer","minimum":1,"maximum":16384}}), vec!["agent"]),
         ("agent_send", "Send an owned agent bounded guidance, delivered at its next safe turn boundary.",
          json!({"agent":{"type":"string"},"message":{"type":"string"}}), vec!["agent","message"]),
         ("agent_cancel", "Cancel an owned descendant and its subtree, including managed tool processes.",
@@ -30,6 +32,7 @@ pub(crate) fn is_agent_tool(name: &str) -> bool {
     matches!(
         name,
         "agent_spawn"
+            | "agent_result"
             | "agent_wait"
             | "agent_status"
             | "agent_send"

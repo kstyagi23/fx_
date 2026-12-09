@@ -32,6 +32,8 @@ enum Phase {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Engine {
+    #[serde(skip)]
+    local_revision: u64,
     version: u32,
     config: EngineConfig,
     tools: Vec<ToolDefinition>,
@@ -75,6 +77,7 @@ impl Engine {
     pub fn new(config: EngineConfig, tools: Vec<ToolDefinition>) -> Result<Self> {
         validate_config(&config, &tools)?;
         Ok(Self {
+            local_revision: 0,
             version: SNAPSHOT_VERSION,
             config,
             tools,
@@ -104,6 +107,48 @@ impl Engine {
         &self.config
     }
 
+    pub fn local_revision(&self) -> u64 {
+        self.local_revision
+    }
+
+    fn changed(&mut self) {
+        self.local_revision = self.local_revision.wrapping_add(1);
+    }
+
+    pub fn steer(&mut self, prompt: &str) -> Result<bool> {
+        if !self.is_active() {
+            self.submit(prompt)?;
+            return Ok(true);
+        }
+        if !matches!(self.phase, Phase::Ready) || !self.pending.is_empty() {
+            return Ok(false);
+        }
+        if prompt.trim().is_empty() || prompt.len() > self.config.limits.max_prompt_bytes {
+            return Err(Error::new(
+                "prompt_limit",
+                "steering input exceeds the prompt bound",
+            ));
+        }
+        let message = Message::text(Role::User, prompt);
+        self.ensure_capacity(std::slice::from_ref(&message))?;
+        self.turn_start = self.messages.len();
+        self.messages.push(message);
+        self.changed();
+        Ok(true)
+    }
+
+    pub fn replace_instructions_at_boundary(&mut self, instructions: String) -> Result<bool> {
+        if self.is_active() {
+            return Ok(false);
+        }
+        let mut config = self.config.clone();
+        config.instructions = instructions;
+        validate_config(&config, &self.tools)?;
+        self.config = config;
+        self.changed();
+        Ok(true)
+    }
+
     pub fn tools(&self) -> &[ToolDefinition] {
         &self.tools
     }
@@ -122,8 +167,12 @@ impl Engine {
         {
             return Ok(false);
         }
+        if serde_json::to_value(&self.tools).ok() == serde_json::to_value(&tools).ok() {
+            return Ok(false);
+        }
         validate_config(&self.config, &tools)?;
         self.tools = tools;
+        self.changed();
         Ok(true)
     }
 
@@ -142,6 +191,7 @@ impl Engine {
     /// The context window may be corrected on reopen; the reasoning protocol
     /// must stay compatible with the saved wire items.
     pub fn set_model_options(&mut self, options: ModelOptions) -> Result<()> {
+        self.changed();
         options.validate(self.config.limits.max_output_tokens)?;
         if options.api != self.config.model_options.api
             || options.reasoning != self.config.model_options.reasoning
@@ -163,6 +213,7 @@ impl Engine {
     }
 
     pub fn submit(&mut self, prompt: &str) -> Result<()> {
+        self.changed();
         if self.is_active() {
             return Err(Error::new("busy", "resume or cancel the active turn first"));
         }
@@ -193,6 +244,7 @@ impl Engine {
 
     /// The host must persist the returned pending action before executing it.
     pub fn next_action(&mut self) -> Result<Action> {
+        self.changed();
         match &self.phase {
             Phase::Finished { result } => {
                 return Ok(Action::Done {
@@ -244,6 +296,7 @@ impl Engine {
     }
 
     pub fn accept_model(&mut self, completion: Completion) -> Result<()> {
+        self.changed();
         if matches!(self.phase, Phase::Compact { .. }) {
             return self.accept_compaction(completion);
         }
@@ -292,6 +345,7 @@ impl Engine {
     }
 
     pub fn accept_tool(&mut self, call_id: &str, output: ToolOutput) -> Result<()> {
+        self.changed();
         let Phase::Tool { call } = &self.phase else {
             return Err(Error::new("unexpected_result", "no tool call is pending"));
         };
@@ -320,6 +374,7 @@ impl Engine {
 
     /// Resolves an interrupted effect without repeating an ambiguous write.
     pub fn recover(&mut self) -> Result<()> {
+        self.changed();
         if !self.is_active() {
             return Ok(());
         }
@@ -339,6 +394,7 @@ impl Engine {
 
     /// Explicit cancellation completes outstanding tool identities with notices.
     pub fn cancel(&mut self) -> Result<RunResult> {
+        self.changed();
         if let Phase::Tool { call } = &self.phase {
             let id = call.id.clone();
             self.accept_tool(&id, ToolOutput::failure(AMBIGUOUS_NOTICE))?;
@@ -706,6 +762,7 @@ impl Engine {
     /// Only a provider's explicit context-length rejection may take this path.
     /// Normal HTTP 400 errors must not trigger compaction or resend a request.
     pub fn context_overflow(&mut self) -> Result<()> {
+        self.changed();
         if !matches!(self.phase, Phase::Model | Phase::Compact { .. }) {
             return Err(Error::new(
                 "unexpected_result",

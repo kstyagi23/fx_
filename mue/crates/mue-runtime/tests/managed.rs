@@ -323,3 +323,41 @@ async fn paused_model_resumes_accepted_input_and_retains_global_usage() {
     assert_eq!(result.model_requests, 2);
     assert!(result.charged_tokens > charged);
 }
+
+#[tokio::test]
+async fn authenticated_controls_toggle_swarm_and_acknowledge_a_drained_pause() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("control.sqlite");
+    let cancel = CancellationToken::new();
+    let mut run = ManagedRun::open(
+        config(false),
+        Arc::new(Held),
+        ToolRegistry::new(),
+        ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+        Some(&path),
+        false,
+    )
+    .await
+    .unwrap();
+    let mut server = mue_runtime::ControlServer::open(&path, run.live_view())
+        .await
+        .unwrap();
+    run.attach_control(&mut server);
+    let mut emit = |_| {};
+    let (report, ()) = tokio::join!(run.run(cancel, Duration::from_secs(10), &mut emit), async {
+        let enabled = mue_runtime::control_request(
+            &path,
+            mue_runtime::ControlCommand::Swarm { enabled: true },
+        )
+        .await
+        .unwrap();
+        assert_eq!(enabled["swarm"], true);
+        let paused = mue_runtime::control_request(&path, mue_runtime::ControlCommand::Pause)
+            .await
+            .unwrap();
+        assert_eq!(paused["status"], "paused");
+        assert_eq!(paused["active_effects"], 0);
+    },);
+    assert_eq!(report.unwrap().status, RunStatus::Paused);
+    server.close().await;
+}

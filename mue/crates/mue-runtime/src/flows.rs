@@ -14,7 +14,7 @@ pub fn flow_schema() -> Value {
             "version":{"type":"integer","enum":[1]},
             "id":{"type":"string"},
             "on":{"type":"object","description":"Event: {type:event,kind,source?}; state: {type:state,condition}; timer: {type:after,milliseconds}"},
-            "steps":{"type":"array","items":{"type":"object","description":"op: set, assert, if, repeat, tool, invoke, spawn, join, wake, wait, delay, emit, return. References: {ref:vars.name.field}. Conditions: {op:eq,left,right}, ne, exists, all, any, not."}},
+            "steps":{"type":"array","items":{"type":"object","description":"op: set, parse_json, assert, if, repeat, tool, invoke, spawn, join, wake, wait, delay, emit, return. References: {ref:vars.name.field}. Conditions: {op:eq,left,right}, ne, gt, ge, lt, le, contains, exists, all, any, not."}},
             "max_activations":{"type":"integer","minimum":1,"maximum":1024},
             "required":{"type":"boolean"},
             "report":{"type":"boolean"}
@@ -291,6 +291,7 @@ impl ManagedRun {
                     generation: 1,
                     state: EffectState::Pending,
                     idempotent: definition.idempotent,
+                    started: false,
                     request: json!({"type":"flow_tool","instance":id,"creator":scope.creator,"name":name,"arguments":arguments,"save":save}),
                     result: None,
                 };
@@ -481,7 +482,7 @@ impl ManagedRun {
         Ok(())
     }
 
-    pub(crate) async fn dispatch_flow_effect(&mut self, effect: EffectRecord) -> Result<bool> {
+    pub(crate) async fn dispatch_flow_effect(&mut self, mut effect: EffectRecord) -> Result<bool> {
         let request = &effect.request;
         let instance = request["instance"]
             .as_str()
@@ -512,6 +513,8 @@ impl ManagedRun {
             .to_owned();
         let arguments = request["arguments"].to_string();
         let tools = self.tools.clone();
+        self.mark_started(&mut effect);
+        self.persist().await?;
         self.active.insert(effect.id.clone());
         self.running.push(Box::pin(async move {
             let result = tools.execute(&name, "step", &arguments, &context).await;
@@ -534,8 +537,12 @@ impl ManagedRun {
         let save = effect.request["save"]
             .as_str()
             .ok_or_else(|| Error::new("flow_effect", "missing output binding"))?;
-        if self.state.status == mue_control::RunStatus::Paused
-            && result.as_ref().is_err_and(|e| e.code == "cancelled")
+        if matches!(
+            self.state.status,
+            mue_control::RunStatus::Paused
+                | mue_control::RunStatus::Pausing
+                | mue_control::RunStatus::Cancelling
+        ) && result.as_ref().is_err_and(|e| e.code == "cancelled")
         {
             self.close_effect(
                 effect,

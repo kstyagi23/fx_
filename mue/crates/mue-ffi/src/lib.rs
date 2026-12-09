@@ -3,6 +3,7 @@
 
 use mue_core::{Completion, Engine, EngineConfig, Error, ToolDefinition, ToolOutput};
 use serde_json::{Value, json};
+mod control;
 use std::{
     panic::{AssertUnwindSafe, catch_unwind},
     ptr, slice,

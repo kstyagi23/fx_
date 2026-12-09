@@ -76,7 +76,7 @@ impl ManagedRun {
             if a.read_only || self.state.tasks[&a.task].owner != a.id {
                 return true;
             }
-            if !a.mailbox.is_empty() {
+            if !a.mailbox.is_empty() || !a.user_mailbox.is_empty() {
                 return false;
             }
             a.status == AgentStatus::Completed
@@ -121,6 +121,7 @@ impl ManagedRun {
 
     pub(crate) fn populate_scope(&self, agent: &str, context: &mut ToolContext) {
         context.actor = agent.into();
+        context.run_id = Some(self.state.id.clone());
         context.owned_workspaces = Arc::new(
             self.metadata
                 .workspaces

@@ -9,6 +9,12 @@ Usage:
   mue ask [options] <prompt>  Run one task; use - to read the prompt from stdin
   mue run [options] <prompt>  Run a durable supervised task (solo or --swarm)
   mue status --run-file <db> Inspect a supervised run
+  mue pause --run-file <db>  Pause a live run at durable effect boundaries
+  mue cancel --run-file <db> Cancel a live run and its descendants
+  mue swarm on|off --run-file <db>
+  mue message --run-file <db> <text>
+  mue explain --run-file <db> [agent-or-flow]
+  mue runs                   List default supervised run checkpoints
   mue flow validate <file>   Validate a native Flow program
   mue flow schema            Print the Flow program schema
   mue resume [options]       Continue an interrupted saved session
@@ -59,12 +65,14 @@ Options:
   --tree                    Show the agent tree in status output
   --flow <path>             Install a Flow program in this run; repeatable
   --git-policy <path>       Pinned checks and publication target; isolated Git run
+  --watch                   Live event-driven workbench for status
+  --detach                  Run in the background; prints its run path
 
 Provider variables: MUE_BASE_URL, MUE_API_KEY, MUE_MODEL, MUE_CONTEXT_WINDOW.
 Legacy CE_*, LLM_* and OPENAI_* aliases remain supported.
 ";
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum Command {
     Help,
     Version,
@@ -76,6 +84,18 @@ pub enum Command {
         prompt: String,
     },
     Status,
+    Pause,
+    Cancel,
+    Swarm {
+        enabled: bool,
+    },
+    Message {
+        text: String,
+    },
+    Explain {
+        target: String,
+    },
+    Runs,
     Flow {
         action: String,
         path: Option<PathBuf>,
@@ -89,6 +109,7 @@ pub enum Command {
     },
 }
 
+#[derive(Clone)]
 pub struct Options {
     pub command: Command,
     pub workspace: PathBuf,
@@ -129,6 +150,9 @@ pub struct Options {
     pub tree: bool,
     pub flows: Vec<PathBuf>,
     pub git_policy: Option<PathBuf>,
+    pub watch: bool,
+    pub detach: bool,
+    pub background_log: Option<PathBuf>,
 }
 
 impl Options {
@@ -173,6 +197,9 @@ impl Options {
             tree: false,
             flows: Vec::new(),
             git_policy: None,
+            watch: false,
+            detach: false,
+            background_log: None,
         };
         let mut args = args.peekable();
         let name = if args.peek().is_some_and(|arg| !arg.starts_with('-')) {
@@ -247,6 +274,9 @@ impl Options {
                 "--tree" => options.tree = true,
                 "--flow" => options.flows.push(next(&mut args, &arg)?.into()),
                 "--git-policy" => options.git_policy = Some(next(&mut args, &arg)?.into()),
+                "--watch" => options.watch = true,
+                "--detach" => options.detach = true,
+                "--background-log" => options.background_log = Some(next(&mut args, &arg)?.into()),
                 "-" => positional.push(arg),
                 value if value.starts_with('-') => {
                     return Err(Error::new("usage", format!("unknown option: {value}")));
@@ -267,6 +297,20 @@ impl Options {
             },
             "run" => return Err(Error::new("usage", "mue run needs a prompt")),
             "status" => Command::Status,
+            "pause" => Command::Pause,
+            "cancel" => Command::Cancel,
+            "swarm" if positional.len() == 1 && matches!(positional[0].as_str(), "on" | "off") => {
+                Command::Swarm {
+                    enabled: positional[0] == "on",
+                }
+            }
+            "message" if !positional.is_empty() => Command::Message {
+                text: positional.join(" "),
+            },
+            "explain" => Command::Explain {
+                target: positional.join(" "),
+            },
+            "runs" => Command::Runs,
             "flow"
                 if positional.first().is_some_and(|p| p == "schema") && positional.len() == 1 =>
             {
@@ -304,8 +348,13 @@ impl Options {
             }
             _ => return Err(Error::new("usage", format!("unknown command: {name}"))),
         };
-        if options.timeout_seconds == 0 || options.tool_timeout_seconds == 0 {
-            return Err(Error::new("usage", "timeouts must be positive"));
+        if !(1..=365 * 24 * 60 * 60).contains(&options.timeout_seconds)
+            || !(1..=365 * 24 * 60 * 60).contains(&options.tool_timeout_seconds)
+        {
+            return Err(Error::new(
+                "usage",
+                "timeouts must be positive and at most one year",
+            ));
         }
         if matches!(options.command, Command::Resume)
             && options.session.is_none()
@@ -327,8 +376,20 @@ impl Options {
             return Err(Error::new("usage", "choose --json or --events"));
         }
         options.run_limits.validate()?;
-        if matches!(options.command, Command::Status) && options.run_file.is_none() {
+        if matches!(
+            options.command,
+            Command::Status
+                | Command::Pause
+                | Command::Cancel
+                | Command::Swarm { .. }
+                | Command::Message { .. }
+                | Command::Explain { .. }
+        ) && options.run_file.is_none()
+        {
             return Err(Error::new("usage", "status requires --run-file"));
+        }
+        if options.watch && !matches!(options.command, Command::Status) {
+            return Err(Error::new("usage", "--watch is used with status"));
         }
         if options.ephemeral && options.run_file.is_some() {
             return Err(Error::new("usage", "--ephemeral cannot select a saved run"));

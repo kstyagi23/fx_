@@ -5,6 +5,8 @@
 μe is a Rust agent harness for Windows, macOS, and Linux. It streams model
 responses, runs native tools, compacts long conversations, and saves resumable
 sessions. The same pure engine is available to Rust and C-compatible hosts.
+Standalone and swarm share a durable supervisor; native Flow programs handle
+coordination, verification, and deferred agent calls without a model watcher.
 
 ## Build and run
 
@@ -36,6 +38,7 @@ The host reads `.env` from the current directory or its parent, or the selected
 
 ```sh
 mue
+mue --swarm
 mue ask --workspace ./project "Implement the requested change and verify it."
 mue ask --json --ephemeral --tools none "Explain this expression."
 mue ask --events --session example "Create and verify an example file."
@@ -43,8 +46,9 @@ mue resume --session example
 mue tools
 ```
 
-Native tools include bounded file reads, atomic writes, exact edits, directory
-listing, process execution, and HTTP requests. `--tools` selects capabilities.
+Native tools include bounded file reads, atomic writes, exact edits, validated
+unified patches, glob/regex search, directory listing, process execution, and
+HTTP requests. `--tools` selects capabilities.
 File tools use the configured workspace. Native commands run with the host
 user's OS authority; workspace path checks are not an OS sandbox.
 
@@ -96,6 +100,9 @@ harness itself has no scripting-runtime dependency.
   `cancel`, `reset`, and `shutdown` commands.
 
 See [host contracts](docs/HOST_API.md) and [migration](docs/MIGRATION.md).
+The [control API](docs/CONTROL_API.md) covers supervised Rust/C hosts.
+The [terminal workbench](docs/WORKBENCH.md) covers live inspection, background
+runs, user steering, pause, and cancellation.
 
 ## Development
 
@@ -115,3 +122,6 @@ See [architecture contracts](docs/BASELINE.md) and
 [verification](reports/verification/README.md).
 
 Licensed under Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The [0.2.0 measurements](reports/native-0.2.0/README.md) include standalone,
+four-level swarm, and 64 dormant-workflow workloads.

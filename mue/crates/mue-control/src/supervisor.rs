@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const CONTROL_VERSION: u32 = 1;
+pub const CONTROL_VERSION: u32 = 2;
 pub const MAX_LEVEL: u8 = 4;
 pub const ROOT: &str = "root";
 pub const MAX_TEXT: usize = 64 * 1024;
@@ -63,6 +63,8 @@ impl RunLimits {
 #[serde(rename_all = "snake_case")]
 pub enum RunStatus {
     Running,
+    Pausing,
+    Cancelling,
     Paused,
     Completed,
     Failed,
@@ -116,6 +118,8 @@ pub struct Agent {
     pub read_only: bool,
     pub wait: Option<Wait>,
     pub mailbox: Vec<String>,
+    #[serde(default)]
+    pub user_mailbox: Vec<String>,
     pub result: Option<Value>,
     #[serde(default)]
     pub reported: bool,
@@ -163,6 +167,12 @@ pub struct Supervisor {
 }
 
 impl Supervisor {
+    pub fn upgrade(&mut self) -> Result<()> {
+        if self.version == 1 {
+            self.version = CONTROL_VERSION;
+        }
+        self.validate()
+    }
     pub fn new(
         id: String,
         prompt: String,
@@ -192,6 +202,7 @@ impl Supervisor {
             read_only: false,
             wait: None,
             mailbox: Vec::new(),
+            user_mailbox: Vec::new(),
             result: None,
             reported: false,
         };
@@ -212,6 +223,7 @@ impl Supervisor {
             events: Vec::new(),
         };
         state.emit("run.started", ROOT, json!({"swarm": swarm}))?;
+        state.validate()?;
         Ok(state)
     }
 
@@ -232,6 +244,20 @@ impl Supervisor {
             ));
         }
         for (id, agent) in &self.agents {
+            for message in agent.mailbox.iter().chain(&agent.user_mailbox) {
+                bounded_text(message)?;
+            }
+            if agent.tools.len() > 128
+                || agent.tools.iter().any(|name| {
+                    name.is_empty()
+                        || name.len() > 64
+                        || !name
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+                })
+            {
+                return Err(Error::new("run_snapshot", "invalid capability names"));
+            }
             let task = self
                 .tasks
                 .get(&agent.task)
@@ -240,6 +266,7 @@ impl Supervisor {
                 || !(1..=MAX_LEVEL).contains(&agent.level)
                 || !(1..=MAX_LEVEL).contains(&task.level_floor)
                 || agent.mailbox.len() > self.limits.max_mailbox
+                || agent.user_mailbox.len() > self.limits.max_mailbox
                 || (task.owner != *id && !agent.status.terminal())
             {
                 return Err(Error::new(
@@ -354,6 +381,7 @@ impl Supervisor {
             read_only,
             wait: None,
             mailbox: Vec::new(),
+            user_mailbox: Vec::new(),
             result: None,
             reported: false,
         };
@@ -482,7 +510,10 @@ impl Supervisor {
         if self.reservations.contains_key(effect) {
             return Ok(());
         }
-        let reserved: u64 = self.reservations.values().copied().sum();
+        let reserved: u64 = self
+            .reservations
+            .values()
+            .fold(0u64, |sum, value| sum.saturating_add(*value));
         if self.model_requests >= self.limits.max_model_requests
             || self.reservations.len() >= self.limits.max_models
             || self

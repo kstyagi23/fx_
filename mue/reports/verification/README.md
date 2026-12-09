@@ -52,6 +52,30 @@ reviewer, commits, verifies the exact candidate, and invokes a deferred
 finisher. A hard termination during that finisher recovers and publishes one
 new commit. The remote stays unchanged until verification/finalization.
 
+## Milestone 6: μe 0.2.0 product and host interfaces
+
+Executed on Windows x64:
+
+- Formatting and warning-free Clippy: passed.
+- Rust tests: **63 passed**.
+- Release executable/C-library checks: **29 passed**.
+- Two correct TLA+ models passed; all six planted defects produced their
+  expected counterexamples.
+- Detached startup, acknowledged pause/resume, interactive swarm toggling,
+  conversation carry-over, and the pure C control API were exercised.
+- Nine bounded native benchmark trials passed. See
+  [the measured release report](../native-0.2.0/README.md).
+
+The Windows detached launcher explicitly isolates inherited standard handles,
+so capture pipes close when the launcher exits instead of waiting for the
+background run. Live control/watch uses bounded authenticated loopback
+connections. Transient text output does not force durable checkpoint writes.
+
+Linux x64, macOS ARM64, and macOS x64 passed workspace/all-target cross checks,
+including their C dependencies, with the local Zig 0.14.1 compiler. Those are
+compilation checks; native execution here was Windows x64. Native three-OS
+execution remains represented by the CI matrix, not by these local results.
+
 Release validation uses:
 
 ```sh

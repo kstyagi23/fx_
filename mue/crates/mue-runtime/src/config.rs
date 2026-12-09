@@ -115,7 +115,7 @@ impl ProviderConfig {
         let context_window = env.get(&["CE_CONTEXT_WINDOW", "LLM_CONTEXT_WINDOW"])
             .map(|value| value.parse::<u32>().map_err(|_| Error::new("invalid_config", "context window must be an integer number of tokens")))
             .transpose()?.or(file.context_window)
-            .ok_or_else(|| Error::new("context_window_required", "set CE_CONTEXT_WINDOW or pass --context-window with the model's token capacity"))?;
+            .ok_or_else(|| Error::new("context_window_required", "set MUE_CONTEXT_WINDOW or pass --context-window with the model's token capacity"))?;
         let mut reasoning = file.reasoning;
         if let Some(value) = env.get(&["CE_REASONING", "LLM_REASONING"]) {
             if value == "default" {
@@ -169,7 +169,7 @@ impl ProviderConfig {
             .map(|value| {
                 value
                     .parse::<f64>()
-                    .map_err(|_| Error::new("invalid_config", "CE_TEMPERATURE must be a number"))
+                    .map_err(|_| Error::new("invalid_config", "MUE_TEMPERATURE must be a number"))
             })
             .transpose()?
             .or(file.temperature);
@@ -177,7 +177,7 @@ impl ProviderConfig {
             if !temperature.is_finite() || !(0.0..=2.0).contains(&temperature) {
                 return Err(Error::new(
                     "invalid_config",
-                    "CE_TEMPERATURE must be between 0 and 2",
+                    "MUE_TEMPERATURE must be between 0 and 2",
                 ));
             }
             config.temperature = Some(temperature);
