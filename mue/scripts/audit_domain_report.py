@@ -17,6 +17,12 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def artifact_path(directory, original, overrides):
+    relative = Path(overrides.get(original, original))
+    assert not relative.is_absolute() and ".." not in relative.parts, "invalid archived artifact path"
+    return directory / "artifacts" / relative
+
+
 def measured_binary(metadata, binary=None):
     root = Path(__file__).resolve().parents[1]
     candidate = binary or root / "target/release" / metadata["binary"]
@@ -56,8 +62,13 @@ def audit(output, binary=None):
         instruction_file = directory / "instructions.txt"
         assert digest(instruction_file) == config["instructions_sha256"]
         assert instruction_file.read_bytes().decode("utf-8").replace("\r\n", "\n") == config["instructions"]
+        mapping_path = directory / "artifact-paths.json"
+        overrides = load(mapping_path)["original_to_archived"] if mapping_path.is_file() else {}
+        assert set(overrides).issubset(task["artifact_sha256"]), "mapping names an unknown artifact"
+        archived_names = [overrides.get(name, name) for name in task["artifact_sha256"]]
+        assert len(set(archived_names)) == len(archived_names), "artifact storage paths must be unique"
         for name, value in task["artifact_sha256"].items():
-            assert digest(directory / "artifacts" / name) == value, f"artifact changed: {task['id']}/{name}"
+            assert digest(artifact_path(directory, name, overrides)) == value, f"artifact changed: {task['id']}/{name}"
         assert task["inputs_preserved"], f"original inputs changed: {task['id']}"
         checks = load(directory / "checks.json")
         assert task["checks_total"] == len(checks["checks"])
@@ -118,7 +129,7 @@ def audit(output, binary=None):
         "binary_evidence": binary_evidence,
         "checks": [
             "exactly five paired domains / ten tasks", "frozen suite and binary hashes",
-            "paired input and task-prompt identities", "all archived artifact hashes",
+            "paired input and task-prompt identities", "all archived artifact hashes, including portable path mappings",
             "preserved input fixtures", "outcome/check/agent evidence consistency",
             "four-level bound and real swarm completion flags", "no observer timeout or orphan tool process",
             "monotonic raw CPU counters and final-accounting bounds",

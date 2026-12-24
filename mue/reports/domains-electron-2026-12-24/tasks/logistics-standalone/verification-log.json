@@ -1,0 +1,15 @@
+{
+  "reference_search": {
+    "feasible_route_pairs": 109
+  },
+  "original-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "optimal plan written to evaluation-output.json (109 feasible route pairs evaluated)\n"
+  },
+  "changed-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "optimal plan written to evaluation-output.json (106 feasible route pairs evaluated)\n"
+  }
+}

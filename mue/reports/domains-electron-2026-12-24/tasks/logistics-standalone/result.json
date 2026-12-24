@@ -1,0 +1,63 @@
+{
+  "run_id": "run-18f4207caa199cb4-509c",
+  "status": "completed",
+  "text": "All deliverables are complete and verified.\n\n## Delivered\n- **`planner.py`** — standard-library CLI (`python planner.py routing-input.json plan.json`). Exhaustively enumerates all 64 customer-to-vehicle assignments × all within-route permutations (5040 route pairs; empty routes supported), rejects infeasible pairs, and minimizes `(total drive, latest return, V1 sequence, V2 sequence)` lexicographically.\n- **`plan.json`** — optimal plan.\n- **`DISPATCH.md`** — readable schedule, full constraint checks, optimality method, and practical limits of the fixed-time model.\n- **`verify.py`** — supporting independent verifier (checks `plan.json` against raw input and re-solves via a different enumeration: 6! permutations × 7 splits).\n\n## Optimal schedule\n- **V1** (departs 0): A(10–16) → C(arr 30, dep 38) → B(arr/start 47, dep 52) → DEPOT 65. Load 9/9, drive 46, return 65 ≤ 125.\n- **V2** (departs 10): F(26–31) → E(arr 42, waits, start 45, dep 52) → D(60–66) → DEPOT 84. Load 7/8, drive 53, return 84 ≤ 130.\n- **Totals:** total drive **99**, latest return **84** (V2). Unique feasible pair with drive 99 (next best is 100), and also unique on `(99, 84)`.\n\n## Verification actually run\n- `python planner.py routing-input.json plan.json` → exit 0, 109 feasible route pairs evaluated.\n- `python verify.py` → constraint re-check OK, 109 feasible pairs reproduced, optimal key `(99, 84, ('A','C','B'), ('F','E','D'))` matches `plan.json`.\n- Edge-case smoke test of `planner.py` on a one-customer input confirmed empty-route output (load 0, drive 0, return = departure).\n- `task_check` → **verified**; recorded facts: `total_drive_minutes = 99`, `latest_return_minute = 84`, all artifact/source hashes matched, no errors.\n\nNo unresolved limitations; model limitations (static travel times, hard start-only windows, fixed departures, scalar capacity, no re-optimization) are documented in `DISPATCH.md`.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 9,
+  "charged_tokens": 85813,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 4554,
+        "path": "planner.py",
+        "sha256": "3c76039a4102e24e001801c1459c1bd3dfea191a6b6da93a1441de937bfd6ab4"
+      },
+      "output_1": {
+        "bytes": 1132,
+        "path": "plan.json",
+        "sha256": "60c380fdc63e849e78157d521635f2b98b2d4b25c347c0492e9663ccf3031c02"
+      },
+      "output_2": {
+        "bytes": 4605,
+        "path": "DISPATCH.md",
+        "sha256": "be0057003b6806f6c90ed8054afd96e3c5b4f2de92d32e762f41b3d3ac63da8b"
+      },
+      "source_0": {
+        "bytes": 922,
+        "path": "routing-input.json",
+        "sha256": "92c2c9ae76f6f8d7b51c151bc15eab04a7c5f4a06bdfe429fabf00064ed6dc1c"
+      },
+      "source_1": {
+        "bytes": 1987,
+        "path": "SPEC.md",
+        "sha256": "d785b5efa4303b19700777abff7e2f07ae24b1878de1e32cd16219af70a9bf62"
+      }
+    },
+    "contract_sha256": "b9d24004ffb5982714f4c086a11e066f16e69b73b6af83b788f6811dd2b41239",
+    "errors": [],
+    "facts": {
+      "latest_return": [
+        {
+          "decimal_approx": "84.000000000000",
+          "denominator": "1",
+          "numerator": "84",
+          "value": 84
+        }
+      ],
+      "total_drive": [
+        {
+          "decimal_approx": "99.000000000000",
+          "denominator": "1",
+          "numerator": "99",
+          "value": 99
+        }
+      ]
+    },
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

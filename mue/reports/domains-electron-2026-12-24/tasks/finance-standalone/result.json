@@ -1,0 +1,143 @@
+{
+  "run_id": "run-18f4200c14ea9adc-d7bc",
+  "status": "completed",
+  "text": "All three deliverables are complete, verified, and unchanged in inputs.\n\n**Artifacts**\n- `forecast.py` — 12,662 bytes; standard-library Python CLI (`python forecast.py forecast-input.json forecast.json`), integer cents, half-up bps rounding, independent base/stress scenarios.\n- `forecast.json` — 5,126 bytes; `/base` and `/stress` each with monthly detail plus `first_reserve_breach`, `first_negative_cash`, `peak_debt_cents`, `max_reserve_shortfall_cents`.\n- `BOARD.md` — 10,592 bytes; executive summary, monthly tables, driver analysis, hypothetical facility sizing, recommendation, assumptions.\n\n**Results**\n- Base: no reserve breach, no negative cash, peak debt $12,750, max shortfall $0; ending cash rises from $42,500 to $47,523.72; debt repaid by April.\n- Stress: first reserve breach 2027-02, first negative cash 2027-03, peak debt $20,000 (at limit), max reserve shortfall $16,200 (2027-03); shortfalls persist Feb–Jun ($108, $162, $110, $32, $28).\n- Recommendation: facility limit of roughly $36,200–$40,000 removes all stress reserve shortfalls (hypothetical sizing, clearly labeled as not forecast-of-record); otherwise pre-fund or reduce February capex / accelerate collections.\n\n**Verification**\n- `verify_forecast.py`: 68 checks, 0 failures (identities, no simultaneous draw/repay, credit limit, shortfall definition, continuity, summaries).\n- `task_check`: `verified` — `forecast.py`, `forecast.json`, `BOARD.md` hashes recorded; input hashes match immutable originals; all 12 scenario cash values match configured facts.\n\nNo unresolved limitations; the facility-sizing table is deliberately hypothetical and is labeled as such in `BOARD.md`.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 17,
+  "charged_tokens": 192184,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 12662,
+        "path": "forecast.py",
+        "sha256": "78ac1961089dc65890708ab23bb33ebc2fd7a6cd7b0deee42f2664e65af85ba8"
+      },
+      "output_1": {
+        "bytes": 5126,
+        "path": "forecast.json",
+        "sha256": "6c37b3bd15eeeb2109327c5dc37eca03068f66d0dcc998f3a8c0be199417c01e"
+      },
+      "output_2": {
+        "bytes": 10592,
+        "path": "BOARD.md",
+        "sha256": "a3b8850337107b4ca6f00c1690f3512cad901b077d38baf8ef9c66ae39fa8754"
+      },
+      "source_0": {
+        "bytes": 1105,
+        "path": "forecast-input.json",
+        "sha256": "d11ea9f9d738e9aa78ff4121d1030637cc283456e2544b47e2c4562da07f9494"
+      },
+      "source_1": {
+        "bytes": 2986,
+        "path": "SPEC.md",
+        "sha256": "a1bd6aee080956277dde94fdf0024f06903dd82ae79cb5d44d7983703c77854c"
+      }
+    },
+    "contract_sha256": "989c24205e69d17762941aecd6d313da5b4e0c530e040c0d9af5fa8350be1177",
+    "errors": [],
+    "facts": {
+      "base_0_cash": [
+        {
+          "decimal_approx": "4250000.000000000000",
+          "denominator": "1",
+          "numerator": "4250000",
+          "value": 4250000
+        }
+      ],
+      "base_1_cash": [
+        {
+          "decimal_approx": "1500000.000000000000",
+          "denominator": "1",
+          "numerator": "1500000",
+          "value": 1500000
+        }
+      ],
+      "base_2_cash": [
+        {
+          "decimal_approx": "1500000.000000000000",
+          "denominator": "1",
+          "numerator": "1500000",
+          "value": 1500000
+        }
+      ],
+      "base_3_cash": [
+        {
+          "decimal_approx": "1927372.000000000000",
+          "denominator": "1",
+          "numerator": "1927372",
+          "value": 1927372
+        }
+      ],
+      "base_4_cash": [
+        {
+          "decimal_approx": "3677372.000000000000",
+          "denominator": "1",
+          "numerator": "3677372",
+          "value": 3677372
+        }
+      ],
+      "base_5_cash": [
+        {
+          "decimal_approx": "4752372.000000000000",
+          "denominator": "1",
+          "numerator": "4752372",
+          "value": 4752372
+        }
+      ],
+      "stress_0_cash": [
+        {
+          "decimal_approx": "3200000.000000000000",
+          "denominator": "1",
+          "numerator": "3200000",
+          "value": 3200000
+        }
+      ],
+      "stress_1_cash": [
+        {
+          "decimal_approx": "420000.000000000000",
+          "denominator": "1",
+          "numerator": "420000",
+          "value": 420000
+        }
+      ],
+      "stress_2_cash": [
+        {
+          "decimal_approx": "-120000.000000000000",
+          "denominator": "1",
+          "numerator": "-120000",
+          "value": -120000
+        }
+      ],
+      "stress_3_cash": [
+        {
+          "decimal_approx": "400000.000000000000",
+          "denominator": "1",
+          "numerator": "400000",
+          "value": 400000
+        }
+      ],
+      "stress_4_cash": [
+        {
+          "decimal_approx": "1180000.000000000000",
+          "denominator": "1",
+          "numerator": "1180000",
+          "value": 1180000
+        }
+      ],
+      "stress_5_cash": [
+        {
+          "decimal_approx": "1220000.000000000000",
+          "denominator": "1",
+          "numerator": "1220000",
+          "value": 1220000
+        }
+      ]
+    },
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

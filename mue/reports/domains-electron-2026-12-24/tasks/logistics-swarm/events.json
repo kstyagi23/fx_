@@ -1,0 +1,1058 @@
+[
+  {
+    "sequence": 1,
+    "kind": "run.started",
+    "source": "root",
+    "payload": {
+      "swarm": true
+    }
+  },
+  {
+    "sequence": 2,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-1"
+    }
+  },
+  {
+    "sequence": 3,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-2",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 4,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-2",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 5,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-3",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 6,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-3",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 7,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-4",
+      "name": "list_directory"
+    }
+  },
+  {
+    "sequence": 8,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-4",
+      "name": "list_directory"
+    }
+  },
+  {
+    "sequence": 9,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-5"
+    }
+  },
+  {
+    "sequence": 10,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-6",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 11,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-6",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 12,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-7"
+    }
+  },
+  {
+    "sequence": 13,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-8",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 14,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-8",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 15,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-9"
+    }
+  },
+  {
+    "sequence": 16,
+    "kind": "agent.created",
+    "source": "root",
+    "payload": {
+      "agent_id": "agent-1",
+      "level": 2
+    }
+  },
+  {
+    "sequence": 17,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-10",
+      "name": "agent_spawn"
+    }
+  },
+  {
+    "sequence": 18,
+    "kind": "agent.created",
+    "source": "root",
+    "payload": {
+      "agent_id": "agent-2",
+      "level": 2
+    }
+  },
+  {
+    "sequence": 19,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-12",
+      "name": "agent_spawn"
+    }
+  },
+  {
+    "sequence": 20,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-11"
+    }
+  },
+  {
+    "sequence": 21,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-14"
+    }
+  },
+  {
+    "sequence": 22,
+    "kind": "model.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-13"
+    }
+  },
+  {
+    "sequence": 23,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-15",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 24,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-15",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 25,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-16",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 26,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-16",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 27,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-17"
+    }
+  },
+  {
+    "sequence": 28,
+    "kind": "tool.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-18",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 29,
+    "kind": "tool.completed",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-18",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 30,
+    "kind": "tool.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-19",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 31,
+    "kind": "tool.completed",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-19",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 32,
+    "kind": "tool.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-20",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 33,
+    "kind": "tool.completed",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-20",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 34,
+    "kind": "tool.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-21",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 35,
+    "kind": "tool.completed",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-21",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 36,
+    "kind": "model.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-22"
+    }
+  },
+  {
+    "sequence": 37,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-23",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 38,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-23",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 39,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-24"
+    }
+  },
+  {
+    "sequence": 40,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-25",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 41,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-25",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 42,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-26"
+    }
+  },
+  {
+    "sequence": 43,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-27",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 44,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-27",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 45,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-28"
+    }
+  },
+  {
+    "sequence": 46,
+    "kind": "agent.waiting",
+    "source": "root",
+    "payload": {}
+  },
+  {
+    "sequence": 47,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-30"
+    }
+  },
+  {
+    "sequence": 48,
+    "kind": "model.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-31"
+    }
+  },
+  {
+    "sequence": 49,
+    "kind": "tool.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-32",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 50,
+    "kind": "tool.completed",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-32",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 51,
+    "kind": "model.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-33"
+    }
+  },
+  {
+    "sequence": 52,
+    "kind": "tool.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-34",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 53,
+    "kind": "tool.completed",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-34",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 54,
+    "kind": "model.started",
+    "source": "agent-2",
+    "payload": {
+      "effect_id": "effect-35"
+    }
+  },
+  {
+    "sequence": 55,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-36",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 56,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-36",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 57,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-37",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 58,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-37",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 59,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-38",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 60,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-38",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 61,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-39"
+    }
+  },
+  {
+    "sequence": 62,
+    "kind": "agent.completed",
+    "source": "agent-2",
+    "payload": {
+      "status": "completed",
+      "task_id": "task-3"
+    }
+  },
+  {
+    "sequence": 63,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-40",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 64,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-40",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 65,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-41"
+    }
+  },
+  {
+    "sequence": 66,
+    "kind": "agent.compaction_retry",
+    "source": "agent-1",
+    "payload": {
+      "delay_ms": 10000,
+      "error": {
+        "code": "compaction_failed",
+        "message": "compactor returned an empty, truncated, oversized or non-text checkpoint; original history is intact"
+      }
+    }
+  },
+  {
+    "sequence": 67,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-42"
+    }
+  },
+  {
+    "sequence": 68,
+    "kind": "agent.compaction_retry",
+    "source": "agent-1",
+    "payload": {
+      "delay_ms": 15000,
+      "error": {
+        "code": "compaction_failed",
+        "message": "compactor returned an empty, truncated, oversized or non-text checkpoint; original history is intact"
+      }
+    }
+  },
+  {
+    "sequence": 69,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-43"
+    }
+  },
+  {
+    "sequence": 70,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-44"
+    }
+  },
+  {
+    "sequence": 71,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-45",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 72,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-45",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 73,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-46",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 74,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-46",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 75,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-47"
+    }
+  },
+  {
+    "sequence": 76,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-48"
+    }
+  },
+  {
+    "sequence": 77,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-49",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 78,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-49",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 79,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-50"
+    }
+  },
+  {
+    "sequence": 80,
+    "kind": "tool.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-51",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 81,
+    "kind": "tool.completed",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-51",
+      "name": "calculate"
+    }
+  },
+  {
+    "sequence": 82,
+    "kind": "model.started",
+    "source": "agent-1",
+    "payload": {
+      "effect_id": "effect-52"
+    }
+  },
+  {
+    "sequence": 83,
+    "kind": "agent.failed",
+    "source": "agent-1",
+    "payload": {
+      "error": {
+        "code": "child_request_limit",
+        "message": "Child allowance exhausted; root can use the recorded partial evidence."
+      }
+    }
+  },
+  {
+    "sequence": 84,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-29",
+      "name": "agent_wait"
+    }
+  },
+  {
+    "sequence": 85,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-54"
+    }
+  },
+  {
+    "sequence": 86,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-55",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 87,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-55",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 88,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-56",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 89,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-56",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 90,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-57"
+    }
+  },
+  {
+    "sequence": 91,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-58",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 92,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-58",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 93,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-59",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 94,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-59",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 95,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-60"
+    }
+  },
+  {
+    "sequence": 96,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-61"
+    }
+  },
+  {
+    "sequence": 97,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-62",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 98,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-62",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 99,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-63",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 100,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-63",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 101,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-64"
+    }
+  },
+  {
+    "sequence": 102,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-65",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 103,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-65",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 104,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-66"
+    }
+  },
+  {
+    "sequence": 105,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-67",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 106,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-67",
+      "name": "write_file"
+    }
+  },
+  {
+    "sequence": 107,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-68",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 108,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-68",
+      "name": "run_command"
+    }
+  },
+  {
+    "sequence": 109,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-69"
+    }
+  },
+  {
+    "sequence": 110,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-70",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 111,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-70",
+      "name": "edit_file"
+    }
+  },
+  {
+    "sequence": 112,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-71"
+    }
+  },
+  {
+    "sequence": 113,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-72",
+      "name": "task_check"
+    }
+  },
+  {
+    "sequence": 114,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-72",
+      "name": "task_check"
+    }
+  },
+  {
+    "sequence": 115,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-73"
+    }
+  },
+  {
+    "sequence": 116,
+    "kind": "tool.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-74",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 117,
+    "kind": "tool.completed",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-74",
+      "name": "read_file"
+    }
+  },
+  {
+    "sequence": 118,
+    "kind": "model.started",
+    "source": "root",
+    "payload": {
+      "effect_id": "effect-75"
+    }
+  },
+  {
+    "sequence": 119,
+    "kind": "task.submitted",
+    "source": "root",
+    "payload": {
+      "verification": "pending"
+    }
+  },
+  {
+    "sequence": 120,
+    "kind": "agent.completed",
+    "source": "root",
+    "payload": {
+      "status": "completed",
+      "verification": "verified"
+    }
+  },
+  {
+    "sequence": 121,
+    "kind": "run.finished",
+    "source": "root",
+    "payload": {
+      "status": "completed"
+    }
+  }
+]

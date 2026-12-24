@@ -1,0 +1,6 @@
+{
+  "reason": "Git for Windows cannot index the reserved basename aux.py. The archived copy is byte-identical; original task records retain the submitted name.",
+  "original_to_archived": {
+    "aux.py": "artifact-aux.py"
+  }
+}

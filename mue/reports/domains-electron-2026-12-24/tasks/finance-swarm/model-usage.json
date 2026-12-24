@@ -1,0 +1,697 @@
+{
+  "totals": {
+    "input_tokens": 510271,
+    "output_tokens": 79045,
+    "reasoning_tokens": 49312,
+    "cache_read_tokens": null
+  },
+  "effects": [
+    {
+      "effect": "effect-1",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 5823,
+        "output_tokens": 110,
+        "reasoning_tokens": 11
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-5",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 7323,
+        "output_tokens": 2290,
+        "reasoning_tokens": 1564
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-7",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 3777,
+        "output_tokens": 81,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-9",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 3811,
+        "output_tokens": 78,
+        "reasoning_tokens": 11
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-10",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 9764,
+        "output_tokens": 1713,
+        "reasoning_tokens": 5
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-13",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 5047,
+        "output_tokens": 3516,
+        "reasoning_tokens": 3364
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-16",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 4660,
+        "output_tokens": 131,
+        "reasoning_tokens": 89
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-18",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 5251,
+        "output_tokens": 8192,
+        "reasoning_tokens": 8192
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-20",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 11494,
+        "output_tokens": 50,
+        "reasoning_tokens": 0
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-22",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 13485,
+        "output_tokens": 6325,
+        "reasoning_tokens": 5018
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-25",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 8643,
+        "output_tokens": 431,
+        "reasoning_tokens": 105
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-28",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 10753,
+        "output_tokens": 164,
+        "reasoning_tokens": 77
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-31",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 10953,
+        "output_tokens": 357,
+        "reasoning_tokens": 135
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-33",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 11332,
+        "output_tokens": 2441,
+        "reasoning_tokens": 1403
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-36",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 14449,
+        "output_tokens": 1486,
+        "reasoning_tokens": 347
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-38",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 9905,
+        "output_tokens": 2048,
+        "reasoning_tokens": 642
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-41",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 16574,
+        "output_tokens": 3267,
+        "reasoning_tokens": 1577
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-42",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 13473,
+        "output_tokens": 262,
+        "reasoning_tokens": 11
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-44",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 13754,
+        "output_tokens": 122,
+        "reasoning_tokens": 67
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-46",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 13895,
+        "output_tokens": 86,
+        "reasoning_tokens": 34
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-48",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 14000,
+        "output_tokens": 219,
+        "reasoning_tokens": 132
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-50",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 14271,
+        "output_tokens": 781,
+        "reasoning_tokens": 271
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-52",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 15462,
+        "output_tokens": 509,
+        "reasoning_tokens": 7
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-55",
+      "owner": "agent-1",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 7710,
+        "output_tokens": 2048,
+        "reasoning_tokens": 729
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-57",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 16320,
+        "output_tokens": 941,
+        "reasoning_tokens": 358
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-59",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 17785,
+        "output_tokens": 6181,
+        "reasoning_tokens": 5331
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-60",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 9905,
+        "output_tokens": 1046,
+        "reasoning_tokens": 232
+      },
+      "finish_reason": "stop",
+      "error": null
+    },
+    {
+      "effect": "effect-61",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 4754,
+        "output_tokens": 60,
+        "reasoning_tokens": 8
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-64",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 5617,
+        "output_tokens": 166,
+        "reasoning_tokens": 65
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-68",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 9163,
+        "output_tokens": 786,
+        "reasoning_tokens": 135
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-69",
+      "owner": "agent-1",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 7710,
+        "output_tokens": 2048,
+        "reasoning_tokens": 942
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-73",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 11036,
+        "output_tokens": 110,
+        "reasoning_tokens": 57
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-77",
+      "owner": "agent-2",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 6253,
+        "output_tokens": 2048,
+        "reasoning_tokens": 2048
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-78",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 13124,
+        "output_tokens": 5482,
+        "reasoning_tokens": 3922
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-79",
+      "owner": "agent-2",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "effect": "effect-80",
+      "owner": "agent-1",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 7710,
+        "output_tokens": 2048,
+        "reasoning_tokens": 1274
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-83",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 10936,
+        "output_tokens": 2002,
+        "reasoning_tokens": 597
+      },
+      "finish_reason": "stop",
+      "error": null
+    },
+    {
+      "effect": "effect-84",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 5345,
+        "output_tokens": 65,
+        "reasoning_tokens": 13
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-87",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 6238,
+        "output_tokens": 99,
+        "reasoning_tokens": 27
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-90",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 8457,
+        "output_tokens": 103,
+        "reasoning_tokens": 37
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-93",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 8881,
+        "output_tokens": 140,
+        "reasoning_tokens": 51
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-96",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 10772,
+        "output_tokens": 205,
+        "reasoning_tokens": 182
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-98",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 11790,
+        "output_tokens": 945,
+        "reasoning_tokens": 901
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-100",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 13768,
+        "output_tokens": 4602,
+        "reasoning_tokens": 1306
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-101",
+      "owner": "agent-1",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 7710,
+        "output_tokens": 2001,
+        "reasoning_tokens": 1128
+      },
+      "finish_reason": "stop",
+      "error": null
+    },
+    {
+      "effect": "effect-102",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "effect": "effect-104",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 11922,
+        "output_tokens": 2048,
+        "reasoning_tokens": 1373
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-105",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 11922,
+        "output_tokens": 2012,
+        "reasoning_tokens": 694
+      },
+      "finish_reason": "stop",
+      "error": null
+    },
+    {
+      "effect": "effect-106",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 5261,
+        "output_tokens": 91,
+        "reasoning_tokens": 25
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-109",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 6300,
+        "output_tokens": 154,
+        "reasoning_tokens": 53
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-113",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 10891,
+        "output_tokens": 2338,
+        "reasoning_tokens": 2252
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-116",
+      "owner": "root",
+      "purpose": "turn",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 15546,
+        "output_tokens": 2569,
+        "reasoning_tokens": 1908
+      },
+      "finish_reason": "tool_calls",
+      "error": null
+    },
+    {
+      "effect": "effect-118",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 9546,
+        "output_tokens": 2048,
+        "reasoning_tokens": 602
+      },
+      "finish_reason": "length",
+      "error": null
+    },
+    {
+      "effect": "effect-119",
+      "owner": "root",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "packet": {
+    "scope": "Six synthetic research abstracts (sources/S1.md-S6.md); no external evidence used.",
+    "intervention": "32 paid hours over four days at unchanged weekly pay",
+    "comparator": "usual 40 paid hours (a 20% reduction in paid hours)"
+  },
+  "s1": {
+    "intervention_risk": 0.1,
+    "control_risk": 0.2,
+    "absolute_risk_reduction_pp": 10.0,
+    "risk_ratio": 0.5,
+    "relative_risk_reduction_percent": 50.0,
+    "intervention_risk_percent": 10.0,
+    "control_risk_percent": 20.0,
+    "control_events": 48,
+    "control_n": 240,
+    "intervention_events": 24,
+    "intervention_n": 240,
+    "odds_ratio": 0.444444,
+    "naive_individual_level_risk_ratio_ci95": [0.3169, 0.789],
+    "naive_test_valid": false,
+    "naive_test_note": "Descriptive only. S1 randomized 24 teams (clusters of 20 workers); the cluster-adjusted interval is not reported and no ICC is given, so an individual-level test would be invalid and is not the study's inferential result.",
+    "output_per_paid_hour_change_percent": 9.0,
+    "total_weekly_output_change_percent": -3.0,
+    "total_weekly_output_ci95_percent": [-8.0, 2.0],
+    "total_output_margin_prespecified": false,
+    "implied_total_output_if_endpoints_shared_numerator_percent": -12.8,
+    "implied_total_output_arithmetic": "1.09 * (32/40) = 0.872",
+    "endpoints_algebraically_linked": false,
+    "error_rate_per_100_tasks": {"intervention": 1.8, "control": 1.7, "precision_reported": false},
+    "design": "cluster-randomized (24 office teams, 480 workers) in three volunteer firms, 6 months",
+    "populations": "office staff"
+  },
+  "s3": {
+    "answered_calls_per_fte_worker_change_percent": -6.0,
+    "ci95_percent": [-9.0, -3.0],
+    "endpoint_denominator": "per full-time-equivalent worker over 3 months; not per paid hour",
+    "sick_days_per_worker": {"adopting": 2.6, "baseline": 3.2, "absolute_change": -0.6, "relative_change_percent": -18.75, "control_contrast_reported": false},
+    "customer_satisfaction_change": 0.1,
+    "customer_satisfaction_scale_max": 5.0,
+    "customer_satisfaction_interval_reported": false,
+    "unmeasured_outcomes": ["queue wait times", "outsourced overflow"],
+    "design": "matched non-randomized comparison, 16 teams / 640 workers, adoption manager-selected, 3 months"
+  },
+  "s2": {
+    "design": "uncontrolled voluntary before/after, 22 self-selecting firms, 6 months",
+    "stress_score": {"baseline": 4.1, "followup": 3.4, "scale_max": 6.0, "absolute_change": -0.7, "relative_change_percent": -17.0732},
+    "survey_response": {"baseline": 500, "followup": 320, "response_percent": 64.0, "lost_percent": 36.0},
+    "nonresponder_results_reported": false,
+    "turnover_percent": {"pilot": 4.0, "previous_six_months": 6.0},
+    "nominal_revenue_change_percent": 5.0,
+    "adjusted_for_seasonality_inflation_hiring_or_cointerventions": false,
+    "causal_productivity_claim_supported": false
+  },
+  "s4": {
+    "design": "cluster-randomized (8 warehouse teams, 160 workers), 2 months",
+    "primary_endpoint": "total weekly throughput",
+    "estimated_effect_percent": -4.0,
+    "ci95_percent": [-11.0, 3.0],
+    "noninferiority_margin_percent": -5.0,
+    "noninferiority_margin_prespecified": true,
+    "lower_bound_below_margin_by_pp": 6.0,
+    "noninferiority_established": false,
+    "noninferiority_reason": "The lower 95% confidence bound (-11%) lies 6 percentage points below the prespecified -5% margin, so noninferiority is not established. A nonsignificant difference is not equivalence.",
+    "overtime_hours_change_percent": 18.0,
+    "labor_cost_per_unit_change_percent": 12.0,
+    "injury_events": {"intervention": 1, "control": 1, "safety_inference_supported": false},
+    "satisfaction_effect_size_reported": false
+  },
+  "s6": {
+    "relationship_to_s1": "month-12 follow-up of the same 480 workers and 24 office teams",
+    "control_arm_crossover_month": 6,
+    "concurrent_untreated_group_after_crossover": false,
+    "survey_responders": 430,
+    "response_percent": 89.5833,
+    "high_burnout_percent_among_respondents": 12.0,
+    "attrition_analysis_reported": false,
+    "new_weekly_output_contrast_reported": false,
+    "independent_replication": false
+  },
+  "s5": {
+    "type": "employer newsletter, no new data, no statistical analysis",
+    "claims": [
+      {"claim": "two independent trials", "assessment": "false", "detail": "S5 cites S1 and S6; S6 is a post-crossover follow-up of the same 480 S1 workers, not an independent trial."},
+      {"claim": "burnout halves", "assessment": "supported only as a single descriptive office contrast", "detail": "RR 0.50 in S1 office staff only; adjusted interval not reported; S3/S4 report no burnout endpoint."},
+      {"claim": "no productivity loss", "assessment": "unsupported", "detail": "S1 total weekly output -3% (95% CI -8% to +2%) with no prespecified margin; S3 per-FTE calls -6% (95% CI -9% to -3%); S4 failed noninferiority at a -5% margin."},
+      {"claim": "S2 revenue rise is a causal productivity benefit", "assessment": "unsupported", "detail": "Uncontrolled before/after design, nominal revenue, no adjustment."}
+    ]
+  },
+  "independent_primary_studies": ["S1", "S2", "S3", "S4"],
+  "duplicate_or_followup_sources": ["S6"],
+  "non_primary_no_new_data": ["S5"],
+  "primary_studies_with_concurrent_comparison": ["S1", "S3", "S4"],
+  "randomized_controlled_primary_studies": ["S1", "S4"],
+  "overlap_notes": "No participants overlap among S1, S2, S3, S4 [S1][S2][S3][S4]. S6 re-measures S1's workers, so S1+S6 count once. S5 adds no data.",
+  "can_pool_productivity": false,
+  "pooling_blockers": [
+    "Endpoints measure different quantities: S1 total weekly output (-3%, CI -8% to +2%) vs S1 output per paid hour (+9%) vs S3 answered calls per FTE worker (-6%, CI -9% to -3%) vs S4 total weekly throughput (-4%, CI -11% to +3%).",
+    "S1 states its endpoints are different operational measures not algebraically defined from a common numerator.",
+    "S2 has no control group and reports nominal revenue, not output.",
+    "Job families and exposure durations differ (office 6 months, contact center 3 months, warehouse 2 months).",
+    "Reporting is incomplete: cluster-adjusted intervals missing for S1's burnout contrast and for S4's satisfaction outcome; S2 reports unpaired samples with 36% survey attrition."
+  ],
+  "warehouse_noninferiority_established": false,
+  "generalization_limits": [
+    "S1 randomized within three volunteer office firms; allocation was not across a representative employer sample.",
+    "S4 (warehouse) did not establish noninferiority and its CI spans both harm and no effect.",
+    "S3 (contact center) shows a per-FTE output decline with non-random manager-selected adoption and unmeasured queue/outsourcing spillover.",
+    "No source reports a credible safety comparison: S4 had one injury event per arm.",
+    "The evidence does not establish that all job families will have the same result."
+  ],
+  "recommendation": "pilot"
+}

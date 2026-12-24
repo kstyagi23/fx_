@@ -1,0 +1,66 @@
+{
+  "run_id": "run-18f420878bd046f8-b848",
+  "status": "completed",
+  "text": "Both deliverables are written and the acceptance contract reports **verified** with all source hashes intact.\n\n## Audit results\n\n**S1 arithmetic (descriptive, 24/240 vs 48/240 at month 6):**\n- Intervention risk 0.10, control risk 0.20\n- Absolute reduction 10 percentage points\n- Risk ratio 0.50 → relative reduction 50%\n\nFlagged as descriptive only: S1 randomized 24 *teams*, and its valid cluster-adjusted interval is not reported, so no p-value or CI is computed.\n\n**Claim audit of the newsletter [S5]:**\n- \"Two independent trials\" — false. S6 is the month-12 follow-up of S1's same 480 workers/24 teams with control crossover; S5 supplies no new data. Independent primary studies are S1–S4.\n- \"Burnout halves\" — supported only as an office-staff descriptive finding; S6 has no concurrent control and no attrition analysis.\n- \"No productivity loss\" — not supported. S1's own total weekly output was −3% [−8%, +2%] despite +9% per *paid hour*; S3 calls per FTE fell −6% [−9%, −3%]; S2's revenue figure is uncontrolled before/after.\n\n**Key judgments:** `can_pool_productivity: false` (incommensurable estimands and designs); `warehouse_noninferiority_established: false` (S4's −11% lower bound sits 6 pp beyond its prespecified −5% margin; also overtime +18%, labor cost/unit +12%, one injury per arm); `recommendation: \"pilot\"` with role-stratified cluster randomization, prespecified margins, and explicit continuation/stop rules.\n\nREPORT.md is 861 words (limit 900). Unresolved limitation: no cluster-adjusted interval exists in the packet for S1's burnout contrast or for most secondary endpoints, so precision cannot be independently recomputed.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 10,
+  "charged_tokens": 92494,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 10849,
+        "path": "evidence.json",
+        "sha256": "4c1cc1f8e851889eaad133eec57b3d49f1a84b15f3ddf5f96d9a8bce651aa633"
+      },
+      "output_1": {
+        "bytes": 5790,
+        "path": "REPORT.md",
+        "sha256": "45092e9fb00677ef4b8a5ba0f7ffeaf5ff9932a8f0235c6d6fcff7d8c0af6fbf"
+      },
+      "source_0": {
+        "bytes": 1149,
+        "path": "sources/S1.md",
+        "sha256": "1de1dc55e770549a4f693c78bdca7897c76ba39462b9e9e7629950fb5c95b325"
+      },
+      "source_1": {
+        "bytes": 709,
+        "path": "sources/S2.md",
+        "sha256": "aff29265f2185d617b057a68c47312d57521a437148261f303799243a686957b"
+      },
+      "source_2": {
+        "bytes": 734,
+        "path": "sources/S3.md",
+        "sha256": "7b16af3444a03db5d7d07c9ec99742847e63f0be22f2322a821e6a0d12bd911f"
+      },
+      "source_3": {
+        "bytes": 709,
+        "path": "sources/S4.md",
+        "sha256": "3568dffeca2388b9968b805e10d79ab9bc638b037861b9fd5f115d2ec0a759bf"
+      },
+      "source_4": {
+        "bytes": 427,
+        "path": "sources/S5.md",
+        "sha256": "940a253e1a41ffb58559863a9d2bd8812a9521f7278be4cf3e906f68855ef1a6"
+      },
+      "source_5": {
+        "bytes": 555,
+        "path": "sources/S6.md",
+        "sha256": "84224b5caf1d312f8f114365a1f54a81074f9d6ebefc6c92d062df002f670743"
+      },
+      "source_6": {
+        "bytes": 2093,
+        "path": "SPEC.md",
+        "sha256": "4cadb0b4e0c896e3f4dc08d444e9528aa1ae27fa3406faf9cee223de1f892c3b"
+      }
+    },
+    "contract_sha256": "3b59b1c452fe660bf197e59744109758badfab8dccfb12f97a635bd3f102619a",
+    "errors": [],
+    "facts": {},
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

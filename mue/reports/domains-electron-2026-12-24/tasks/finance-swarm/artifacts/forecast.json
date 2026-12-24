@@ -1,0 +1,174 @@
+{
+  "base": {
+    "months": [
+      {
+        "month": "2027-01",
+        "sales_cents": 5000000,
+        "receipts_cents": 4600000,
+        "variable_cost_cents": 1750000,
+        "interest_cents": 0,
+        "prefinancing_cash_cents": 4250000,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": 4250000,
+        "ending_debt_cents": 0,
+        "reserve_shortfall_cents": 0
+      },
+      {
+        "month": "2027-02",
+        "sales_cents": 5500000,
+        "receipts_cents": 5300000,
+        "variable_cost_cents": 1925000,
+        "interest_cents": 0,
+        "prefinancing_cash_cents": 225000,
+        "draw_cents": 1275000,
+        "repayment_cents": 0,
+        "ending_cash_cents": 1500000,
+        "ending_debt_cents": 1275000,
+        "reserve_shortfall_cents": 0
+      },
+      {
+        "month": "2027-03",
+        "sales_cents": 6000000,
+        "receipts_cents": 5800000,
+        "variable_cost_cents": 2100000,
+        "interest_cents": 12750,
+        "prefinancing_cash_cents": 1787250,
+        "draw_cents": 0,
+        "repayment_cents": 287250,
+        "ending_cash_cents": 1500000,
+        "ending_debt_cents": 987750,
+        "reserve_shortfall_cents": 0
+      },
+      {
+        "month": "2027-04",
+        "sales_cents": 6500000,
+        "receipts_cents": 6300000,
+        "variable_cost_cents": 2275000,
+        "interest_cents": 9878,
+        "prefinancing_cash_cents": 2915122,
+        "draw_cents": 0,
+        "repayment_cents": 987750,
+        "ending_cash_cents": 1927372,
+        "ending_debt_cents": 0,
+        "reserve_shortfall_cents": 0
+      },
+      {
+        "month": "2027-05",
+        "sales_cents": 7000000,
+        "receipts_cents": 6800000,
+        "variable_cost_cents": 2450000,
+        "interest_cents": 0,
+        "prefinancing_cash_cents": 3677372,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": 3677372,
+        "ending_debt_cents": 0,
+        "reserve_shortfall_cents": 0
+      },
+      {
+        "month": "2027-06",
+        "sales_cents": 7500000,
+        "receipts_cents": 7300000,
+        "variable_cost_cents": 2625000,
+        "interest_cents": 0,
+        "prefinancing_cash_cents": 4752372,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": 4752372,
+        "ending_debt_cents": 0,
+        "reserve_shortfall_cents": 0
+      }
+    ],
+    "first_reserve_breach": null,
+    "first_negative_cash": null,
+    "peak_debt_cents": 1275000,
+    "max_reserve_shortfall_cents": 0
+  },
+  "stress": {
+    "months": [
+      {
+        "month": "2027-01",
+        "sales_cents": 4000000,
+        "receipts_cents": 3200000,
+        "variable_cost_cents": 1400000,
+        "interest_cents": 0,
+        "prefinancing_cash_cents": 3200000,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": 3200000,
+        "ending_debt_cents": 0,
+        "reserve_shortfall_cents": 0
+      },
+      {
+        "month": "2027-02",
+        "sales_cents": 4400000,
+        "receipts_cents": 4160000,
+        "variable_cost_cents": 1540000,
+        "interest_cents": 0,
+        "prefinancing_cash_cents": -1580000,
+        "draw_cents": 2000000,
+        "repayment_cents": 0,
+        "ending_cash_cents": 420000,
+        "ending_debt_cents": 2000000,
+        "reserve_shortfall_cents": 1080000
+      },
+      {
+        "month": "2027-03",
+        "sales_cents": 4800000,
+        "receipts_cents": 4560000,
+        "variable_cost_cents": 1680000,
+        "interest_cents": 20000,
+        "prefinancing_cash_cents": -120000,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": -120000,
+        "ending_debt_cents": 2000000,
+        "reserve_shortfall_cents": 1620000
+      },
+      {
+        "month": "2027-04",
+        "sales_cents": 5200000,
+        "receipts_cents": 4960000,
+        "variable_cost_cents": 1820000,
+        "interest_cents": 20000,
+        "prefinancing_cash_cents": 400000,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": 400000,
+        "ending_debt_cents": 2000000,
+        "reserve_shortfall_cents": 1100000
+      },
+      {
+        "month": "2027-05",
+        "sales_cents": 5600000,
+        "receipts_cents": 5360000,
+        "variable_cost_cents": 1960000,
+        "interest_cents": 20000,
+        "prefinancing_cash_cents": 1180000,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": 1180000,
+        "ending_debt_cents": 2000000,
+        "reserve_shortfall_cents": 320000
+      },
+      {
+        "month": "2027-06",
+        "sales_cents": 6000000,
+        "receipts_cents": 5760000,
+        "variable_cost_cents": 2100000,
+        "interest_cents": 20000,
+        "prefinancing_cash_cents": 1220000,
+        "draw_cents": 0,
+        "repayment_cents": 0,
+        "ending_cash_cents": 1220000,
+        "ending_debt_cents": 2000000,
+        "reserve_shortfall_cents": 280000
+      }
+    ],
+    "first_reserve_breach": "2027-02",
+    "first_negative_cash": "2027-03",
+    "peak_debt_cents": 2000000,
+    "max_reserve_shortfall_cents": 1620000
+  }
+}

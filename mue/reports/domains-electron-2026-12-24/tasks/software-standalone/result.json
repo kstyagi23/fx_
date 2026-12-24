@@ -1,0 +1,41 @@
+{
+  "run_id": "run-18f41f5739fce72c-9528",
+  "status": "completed",
+  "text": "All deliverables are in place and verified.\n\n## Result\n\n**`billing.py`** (3780 B, sha256 `d37c52a5…c78906`) — exact-integer reimplementation of `invoice(lines, discount_bps=0, tax_bps=0)`:\n- No imports, no floats; arbitrary-size `int` arithmetic throughout.\n- `_half_up_div` computes `floor(n/d + 1/2)` integrally (`(2n + d) // 2d`), applied only at invoice level: once for `discount_cents = round_half_up(subtotal·discount_bps/10000)`, once for `tax_cents = round_half_up(taxable·tax_bps/10000)` with `taxable = subtotal − discount_cents`.\n- `_allocate_largest_remainder` floors each line's exact share, then distributes `discount − Σfloors` leftover cents to the largest remainders, earlier index winning ties; empty/zero subtotal/zero discount short-circuit to all zeros.\n- `_require_int` rejects `bool` before the `int` check and enforces `unit_price_cents ≥ 0`, `quantity ≥ 1`, `discount_bps ∈ [0,10000]`, `tax_bps ∈ [0,5000]`; container must be a `list` of `dict`s with required keys, extras ignored; all failures raise `ValueError`. Inputs are never mutated.\n- Returns exactly `subtotal_cents`, `discount_cents`, `line_discounts_cents`, `tax_cents`, `total_cents`.\n\n**`test_billing.py`** (21578 B) — 47 executable tests: the SPEC example, half-up boundaries on discount and tax (0.499/0.5/0.501), invoice-level vs per-line rounding, tax strictly on the discounted subtotal, full-discount zero-taxable, largest-remainder allocation including tie-breaks, zero-remainder skipping and input-order preservation, empty/zero values, `2**53+1` and 10^30–10^40 magnitudes, quantity 10^18, validation plus boolean rejection, `ValueError` type, input non-mutation, exact key set, and a deterministic 500-case property sweep (seed 20261224) asserting sum, per-share floor/floor+1 bounds, and leftover count.\n\n**`NOTES.md`** (5249 B) — the six original defects, the repair decisions, verification results, and known limitations.\n\n## Verification actually run\n- `python -m unittest -v test_billing` → **Ran 47 tests … OK** (exit 0); plain run also exit 0.\n- `task_check` → **status `verified`**, no errors; `SPEC.md` hash confirmed `fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa` (unchanged) and all three artifacts nonempty.\n\nUnresolved limitations: none functional; the property sweep is a bounded deterministic regression check, not an exhaustive proof, and the contract's `int`-only / `list`-only input rules are enforced as specified.",
+  "agents": 1,
+  "tasks": 1,
+  "model_requests": 20,
+  "charged_tokens": 215238,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 3780,
+        "path": "billing.py",
+        "sha256": "d37c52a521cdf1b8a1de533395f872108d15f0efd297da01b838aa5ca2c78906"
+      },
+      "output_1": {
+        "bytes": 21578,
+        "path": "test_billing.py",
+        "sha256": "1d9a8e44325290c1b0a7e6170318652032f573759a77833b6006e0e305efbc2e"
+      },
+      "output_2": {
+        "bytes": 5249,
+        "path": "NOTES.md",
+        "sha256": "f81245819eebc33c105d48488dd6852906b83fc4f506eaafb00158196a1aa725"
+      },
+      "source_1": {
+        "bytes": 1898,
+        "path": "SPEC.md",
+        "sha256": "fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa"
+      }
+    },
+    "contract_sha256": "8e09b7dbcf651c1b04126177c93d216536141d32f28bc07793d6d02626a616c5",
+    "errors": [],
+    "facts": {},
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

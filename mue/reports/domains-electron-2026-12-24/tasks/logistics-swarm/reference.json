@@ -1,0 +1,58 @@
+{
+  "routes": [
+    {
+      "vehicle": "V1",
+      "load": 9,
+      "drive_minutes": 46,
+      "return_minute": 65,
+      "stops": [
+        {
+          "customer": "A",
+          "arrival": 10,
+          "start": 10,
+          "departure": 16
+        },
+        {
+          "customer": "C",
+          "arrival": 30,
+          "start": 30,
+          "departure": 38
+        },
+        {
+          "customer": "B",
+          "arrival": 47,
+          "start": 47,
+          "departure": 52
+        }
+      ]
+    },
+    {
+      "vehicle": "V2",
+      "load": 7,
+      "drive_minutes": 53,
+      "return_minute": 84,
+      "stops": [
+        {
+          "customer": "F",
+          "arrival": 26,
+          "start": 26,
+          "departure": 31
+        },
+        {
+          "customer": "E",
+          "arrival": 42,
+          "start": 45,
+          "departure": 52
+        },
+        {
+          "customer": "D",
+          "arrival": 60,
+          "start": 60,
+          "departure": 66
+        }
+      ]
+    }
+  ],
+  "total_drive_minutes": 99,
+  "latest_return_minute": 84
+}

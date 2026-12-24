@@ -558,6 +558,8 @@ def summarize(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=ROOT / "target/release/mue.exe")
+    parser.add_argument("--binary-source-commit",
+                        help="Source commit of a separately verified historical executable")
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--context-window", type=int, default=32768)
@@ -580,12 +582,16 @@ def main():
     if args.acceptance:
         suite["tools"] = [*suite["tools"], "calculate", "task_check"]
     meta = metadata(args.binary, args.env_file, args.context_window, suite)
+    if args.binary_source_commit:
+        meta["harness_source_commit"] = git_output(
+            "rev-parse", "--verify", f"{args.binary_source_commit}^{{commit}}")
     meta["acceptance_contracts"] = args.acceptance
     args.output.mkdir(parents=True, exist_ok=True)
     metadata_path = args.output / "metadata.json"
     if metadata_path.exists():
         previous = json.loads(metadata_path.read_text(encoding="utf-8"))
-        for key in ("suite_files_sha256", "binary_sha256", "provider", "effective_context_cap", "limits", "native_tools", "acceptance_contracts"):
+        for key in ("suite_files_sha256", "binary_sha256", "harness_source_commit", "provider",
+                    "effective_context_cap", "limits", "native_tools", "acceptance_contracts"):
             if key == "acceptance_contracts" and previous.get(key, False) == meta[key]:
                 continue
             if previous[key] != meta[key]:

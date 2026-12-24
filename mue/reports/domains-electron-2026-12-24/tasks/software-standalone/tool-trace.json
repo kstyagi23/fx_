@@ -1,0 +1,281 @@
+[
+  {
+    "effect": "effect-2",
+    "owner": "root",
+    "name": "list_directory",
+    "arguments": {},
+    "result": {
+      "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"SPEC.md\"},{\"kind\":\"file\",\"name\":\"billing.py\"}],\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-3",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "SPEC.md"
+    },
+    "result": {
+      "content": "# Invoice allocation repair\n\nRepair the existing `billing.py`, exposing:\n\n```python\ninvoice(lines, discount_bps=0, tax_bps=0) -> dict\n```\n\n- `lines` must be a list of dictionaries. Each dictionary must contain\n  `unit_price_cents` (integer >= 0) and `quantity` (integer >= 1).\n  Extra dictionary fields are ignored.\n- `discount_bps` is an integer in 0..10000 inclusive; `tax_bps` is an integer\n  in 0..5000 inclusive. Reject booleans wherever integers are required.\n- Every invalid input, including a missing required field or wrong container\n  type, must raise `ValueError`, without changing the inputs.\n- Empty lists and zero-price lines are valid. Support arbitrary-size Python\n  integers without float conversion.\n- A line's extended price is unit price times quantity. The subtotal is their sum.\n- Round the invoice-level discount `subtotal * discount_bps / 10000` half-up\n  to whole cents (a half-cent rounds upward).\n- Allocate this **already rounded** discount proportionally to line extended\n  prices using the largest-remainder method: floor each exact share, then give\n  remaining cents to descending fractional remainders. Ties go to earlier\n  input indexes. A zero subtotal has zero allocations.\n- Tax the discounted subtotal, rounding `taxable * tax_bps / 10000` half-up\n  once at invoice level.\n- Return exactly these keys:\n  `subtotal_cents`, `discount_cents`, `line_discounts_cents` (list, input order),\n  `tax_cents`, `total_cents`.\n- Do not mutate input lists or dictionaries. Use only the standard library.\n\nExample: three 1-cent lines, 5000 bps discount, zero tax have subtotal 3,\ndiscount 2, allocations `[1,1,0]`, tax 0, and total 1.\n\nDeliver `billing.py`, executable `test_billing.py`, and `NOTES.md`.\nRun the tests with `python -m unittest -v test_billing`.\nCover rounding, proportional allocation and ties, validation, zero values,\nlarge integers, and input preservation.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-5",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "billing.py"
+    },
+    "result": {
+      "content": "\"\"\"Small invoice calculator; repair against SPEC.md.\"\"\"\n\n\ndef invoice(lines, discount_bps=0, tax_bps=0):\n    subtotal = sum(row[\"unit_price_cents\"] * row[\"quantity\"] for row in lines)\n    shares = [\n        round(row[\"unit_price_cents\"] * row[\"quantity\"] * discount_bps / 10000)\n        for row in lines\n    ]\n    discount = sum(shares)\n    tax = round(subtotal * tax_bps / 10000)\n    return {\n        \"subtotal_cents\": subtotal,\n        \"discount_cents\": discount,\n        \"line_discounts_cents\": shares,\n        \"tax_cents\": tax,\n        \"total_cents\": subtotal - discount + tax,\n    }\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-7",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "billing.py",
+      "content_bytes": 3780,
+      "content_sha256": "d37c52a521cdf1b8a1de533395f872108d15f0efd297da01b838aa5ca2c78906"
+    },
+    "result": {
+      "content": "{\"written_bytes\":3780}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-9",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "test_billing.py",
+      "content_bytes": 21425,
+      "content_sha256": "ec6c03ae7adb0c0a2232a1c5741897a5f340d61b4d004cfae4aaa746498f7da5"
+    },
+    "result": {
+      "content": "{\"written_bytes\":21425}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-11",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "        self.assertRejects({\"unit_price_cents\": 1, \"quantity\": 1})\n        self.assertRejects(({\"unit_price_cents\": 1, \"quantity\": 1},))\n        self.assertRejects(iter([line(1)]))",
+      "old_text": "        self.assertRejects({\"unit_price_cents\": 1, \"quantity\": 1})\n        self.assertRejects([{\"unit_price_cents\": 1, \"quantity\": 1}][0:1] and ({\"unit_price_cents\": 1, \"quantity\": 1},))\n        self.assertRejects(iter([line(1)]))",
+      "path": "test_billing.py"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-12",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "    def test_full_discount_bps_allocates_extended_prices(self):\n        # At 10000 bps, discount == subtotal so shares are exact: [300, 200, 100]\n        result = invoice([line(300), line(200), line(100)], discount_bps=10000)\n        self.assertEqual(result[\"discount_cents\"], 600)\n        self.assertEqual(result[\"line_discounts_cents\"], [300, 200, 100])\n\n    def test_largest_remainder_not_round_robin(self):\n        # subtotal 600, 1667 bps -> discount 100.02 -> 100\n        # exact shares: 100*300/600=50, 100*200/600=33.33, 100*100/600=16.67\n        # floors [50, 33, 16] = 99, leftover 1 -> largest remainder (index 2)\n        result = invoice([line(300), line(200), line(100)], discount_bps=1667)\n        self.assertEqual(result[\"discount_cents\"], 100)\n        self.assertEqual(result[\"line_discounts_cents\"], [50, 33, 17])",
+      "old_text": "    def test_largest_remainder_not_round_robin(self):\n        # exact shares: 100*300/600=50, 100*200/600=33.33, 100*100/600=16.67\n        # floors [50, 33, 16] = 99, leftover 1 -> largest remainder (index 2)\n        result = invoice([line(300), line(200), line(100)], discount_bps=10000)\n        # At 10000 bps discount == subtotal so shares must equal extended prices.\n        self.assertEqual(result[\"line_discounts_cents\"], [300, 200, 100])\n\n        # Use a case with a genuine leftover: subtotal 600, discount 100.\n        # 100 is reachable exactly via 600 * 1667 / 10000 = 100.02 -> 100.\n        result = invoice([line(300), line(200), line(100)], discount_bps=1667)\n        self.assertEqual(result[\"discount_cents\"], 100)\n        self.assertEqual(result[\"line_discounts_cents\"], [50, 33, 17])",
+      "path": "test_billing.py"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-13",
+    "owner": "root",
+    "name": "edit_file",
+    "arguments": {
+      "new_text": "            # Lines that cannot be bumped (zero remainder) never receive extra.\n            bumped = 0\n            for share, ext in zip(allocations, extended):\n                product = discount * ext\n                if share == product // subtotal + 1:\n                    bumped += 1\n                    self.assertNotEqual(product % subtotal, 0)\n            # No more cents are handed out than the leftover from flooring.\n            leftover = discount - sum(\n                (discount * ext) // subtotal for ext in extended\n            )\n            self.assertEqual(bumped, leftover)",
+      "old_text": "            # Lines that cannot be bumped (zero remainder) never receive extra.\n            bumped = 0\n            for share, ext in zip(allocations, extended):\n                product = discount * ext\n                if share == product // subtotal + 1:\n                    bumped += 1\n                    self.assertNotEqual(product % subtotal, 0)\n            self.assertLessEqual(bumped, count - len(rows) + count)",
+      "path": "test_billing.py"
+    },
+    "result": {
+      "content": "{\"replacements\":1}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-16",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "SPEC.md"
+    },
+    "result": {
+      "content": "# Invoice allocation repair\n\nRepair the existing `billing.py`, exposing:\n\n```python\ninvoice(lines, discount_bps=0, tax_bps=0) -> dict\n```\n\n- `lines` must be a list of dictionaries. Each dictionary must contain\n  `unit_price_cents` (integer >= 0) and `quantity` (integer >= 1).\n  Extra dictionary fields are ignored.\n- `discount_bps` is an integer in 0..10000 inclusive; `tax_bps` is an integer\n  in 0..5000 inclusive. Reject booleans wherever integers are required.\n- Every invalid input, including a missing required field or wrong container\n  type, must raise `ValueError`, without changing the inputs.\n- Empty lists and zero-price lines are valid. Support arbitrary-size Python\n  integers without float conversion.\n- A line's extended price is unit price times quantity. The subtotal is their sum.\n- Round the invoice-level discount `subtotal * discount_bps / 10000` half-up\n  to whole cents (a half-cent rounds upward).\n- Allocate this **already rounded** discount proportionally to line extended\n  prices using the largest-remainder method: floor each exact share, then give\n  remaining cents to descending fractional remainders. Ties go to earlier\n  input indexes. A zero subtotal has zero allocations.\n- Tax the discounted subtotal, rounding `taxable * tax_bps / 10000` half-up\n  once at invoice level.\n- Return exactly these keys:\n  `subtotal_cents`, `discount_cents`, `line_discounts_cents` (list, input order),\n  `tax_cents`, `total_cents`.\n- Do not mutate input lists or dictionaries. Use only the standard library.\n\nExample: three 1-cent lines, 5000 bps discount, zero tax have subtotal 3,\ndiscount 2, allocations `[1,1,0]`, tax 0, and total 1.\n\nDeliver `billing.py`, executable `test_billing.py`, and `NOTES.md`.\nRun the tests with `python -m unittest -v test_billing`.\nCover rounding, proportional allocation and ties, validation, zero values,\nlarge integers, and input preservation.\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-17",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "billing.py"
+    },
+    "result": {
+      "content": "\"\"\"Invoice calculator implementing the contract in SPEC.md.\n\nAll arithmetic is performed on Python integers; no float conversion is used\nanywhere, so arbitrary-size integers are handled exactly.\n\"\"\"\n\n__all__ = [\"invoice\"]\n\n\ndef _require_int(value, name, minimum, maximum):\n    \"\"\"Validate an integer (rejecting bool) within an inclusive range.\"\"\"\n    if isinstance(value, bool) or not isinstance(value, int):\n        raise ValueError(\n            \"%s must be an integer, got %s\" % (name, type(value).__name__)\n        )\n    if value < minimum or (maximum is not None and value > maximum):\n        if maximum is None:\n            raise ValueError(\"%s must be >= %d, got %d\" % (name, minimum, value))\n        raise ValueError(\n            \"%s must be in %d..%d, got %d\" % (name, minimum, maximum, value)\n        )\n    return value\n\n\ndef _half_up_div(numerator, denominator):\n    \"\"\"Round numerator / denominator half-up for non-negative integers.\"\"\"\n    # floor((numerator + denominator / 2) / denominator), kept integral.\n    return (2 * numerator + denominator) // (2 * denominator)\n\n\ndef _allocate_largest_remainder(discount, extended, subtotal):\n    \"\"\"Split ``discount`` cents proportionally to ``extended`` prices.\n\n    Uses the largest-remainder (Hamilton) method on the exact rational shares:\n    floor every share, then hand the leftover cents to the largest fractional\n    remainders, ties going to the earlier input index.\n    \"\"\"\n    count = len(extended)\n    if count == 0 or subtotal == 0 or discount == 0:\n        return [0] * count\n    floors = [0] * count\n    remainders = [0] * count\n    for index, price in enumerate(extended):\n        product = discount * price\n        floors[index] = product // subtotal\n        remainders[index] = product % subtotal\n    leftover = discount - sum(floors)\n    # Order: largest remainder first, earlier index breaks ties.\n    order = sorted(range(count), key=lambda i: (-remainders[i], i))\n    for index in order[:leftover]:\n        floors[index] += 1\n    return floors\n\n\ndef invoice(lines, discount_bps=0, tax_bps=0):\n    \"\"\"Compute discount, tax and total allocation for an invoice.\n\n    See SPEC.md for the full contract. Inputs are never mutated.\n    \"\"\"\n    if not isinstance(lines, list):\n        raise ValueError(\n            \"lines must be a list, got %s\" % type(lines).__name__\n        )\n    discount_bps = _require_int(discount_bps, \"discount_bps\", 0, 10000)\n    tax_bps = _require_int(tax_bps, \"tax_bps\", 0, 5000)\n\n    extended = []\n    for index, row in enumerate(lines):\n        if not isinstance(row, dict):\n            raise ValueError(\n                \"lines[%d] must be a dict, got %s\" % (index, type(row).__name__)\n            )\n        if \"unit_price_cents\" not in row:\n            raise ValueError(\"lines[%d] is missing unit_price_cents\" % index)\n        if \"quantity\" not in row:\n            raise ValueError(\"lines[%d] is missing quantity\" % index)\n        price = _require_int(\n            row[\"unit_price_cents\"],\n            \"lines[%d].unit_price_cents\" % index,\n            0,\n            None,\n        )\n        quantity = _require_int(\n            row[\"quantity\"], \"lines[%d].quantity\" % index, 1, None\n        )\n        extended.append(price * quantity)\n\n    subtotal = sum(extended)\n\n    # Round the invoice-level discount half-up once, before allocating it.\n    discount = _half_up_div(subtotal * discount_bps, 10000)\n    allocations = _allocate_largest_remainder(discount, extended, subtotal)\n\n    taxable = subtotal - discount\n    tax = _half_up_div(taxable * tax_bps, 10000)\n    total = taxable + tax\n\n    return {\n        \"subtotal_cents\": subtotal,\n        \"discount_cents\": discount,\n        \"line_discounts_cents\": allocations,\n        \"tax_cents\": tax,\n        \"total_cents\": total,\n    }\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-19",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "path": "test_billing.py"
+    },
+    "result": {
+      "content": "#!/usr/bin/env python3\n\"\"\"Executable regression tests for billing.invoice (see SPEC.md).\n\nRun with:  python -m unittest -v test_billing\n\"\"\"\n\nimport copy\nimport random\nimport unittest\n\nfrom billing import invoice\n\nKEYS = {\n    \"subtotal_cents\",\n    \"discount_cents\",\n    \"line_discounts_cents\",\n    \"tax_cents\",\n    \"total_cents\",\n}\n\n\ndef line(price, quantity=1, **extra):\n    row = {\"unit_price_cents\": price, \"quantity\": quantity}\n    row.update(extra)\n    return row\n\n\nclass SpecExampleTest(unittest.TestCase):\n    def test_spec_example(self):\n        result = invoice(\n            [line(1), line(1), line(1)], discount_bps=5000, tax_bps=0\n        )\n        self.assertEqual(\n            result,\n            {\n                \"subtotal_cents\": 3,\n                \"discount_cents\": 2,\n                \"line_discounts_cents\": [1, 1, 0],\n                \"tax_cents\": 0,\n                \"total_cents\": 1,\n            },\n        )\n\n\nclass RoundingTest(unittest.TestCase):\n    def test_discount_half_cent_rounds_up(self):\n        # 10 * 500 / 10000 == 0.5 -> 1 (banker's rounding would give 0)\n        result = invoice([line(10)], discount_bps=500)\n        self.assertEqual(result[\"discount_cents\"], 1)\n        self.assertEqual(result[\"line_discounts_cents\"], [1])\n\n    def test_discount_just_below_half_cent_rounds_down(self):\n        # 10 * 499 / 10000 == 0.499 -> 0\n        result = invoice([line(10)], discount_bps=499)\n        self.assertEqual(result[\"discount_cents\"], 0)\n        self.assertEqual(result[\"line_discounts_cents\"], [0])\n\n    def test_discount_just_above_half_cent_rounds_up(self):\n        # 10 * 501 / 10000 == 0.501 -> 1\n        result = invoice([line(10)], discount_bps=501)\n        self.assertEqual(result[\"discount_cents\"], 1)\n\n    def test_tax_half_cent_rounds_up(self):\n        # taxable 10, tax 500 bps == 0.5 -> 1\n        result = invoice([line(10)], tax_bps=500)\n        self.assertEqual(result[\"tax_cents\"], 1)\n        self.assertEqual(result[\"total_cents\"], 11)\n\n    def test_tax_just_below_half_cent_rounds_down(self):\n        result = invoice([line(10)], tax_bps=499)\n        self.assertEqual(result[\"tax_cents\"], 0)\n\n    def test_one_cent_discount_at_half_bps(self):\n        # 1 * 5000 / 10000 == 0.5 -> 1\n        result = invoice([line(1)], discount_bps=5000)\n        self.assertEqual(result[\"discount_cents\"], 1)\n        self.assertEqual(result[\"line_discounts_cents\"], [1])\n        self.assertEqual(result[\"total_cents\"], 0)\n\n    def test_discount_rounds_once_at_invoice_level_not_per_line(self):\n        # 3 lines of 1 cent at 1667 bps:\n        # exact invoice discount = 3 * 1667 / 10000 = 0.5001 -> 1.\n        # Per-line rounding would yield three separate 0.1667 -> 0 shares.\n        result = invoice([line(1), line(1), line(1)], discount_bps=1667)\n        self.assertEqual(result[\"discount_cents\"], 1)\n        self.assertEqual(result[\"line_discounts_cents\"], [1, 0, 0])\n\n\nclass TaxTest(unittest.TestCase):\n    def test_tax_is_on_discounted_subtotal(self):\n        # subtotal 1000, discount 10% = 100, taxable 900, tax 10% = 90\n        result = invoice([line(1000)], discount_bps=1000, tax_bps=1000)\n        self.assertEqual(result[\"subtotal_cents\"], 1000)\n        self.assertEqual(result[\"discount_cents\"], 100)\n        self.assertEqual(result[\"tax_cents\"], 90)\n        self.assertEqual(result[\"total_cents\"], 990)\n\n    def test_full_discount_leaves_zero_taxable_and_zero_tax(self):\n        result = invoice([line(999, 3)], discount_bps=10000, tax_bps=5000)\n        self.assertEqual(result[\"subtotal_cents\"], 2997)\n        self.assertEqual(result[\"discount_cents\"], 2997)\n        self.assertEqual(result[\"line_discounts_cents\"], [2997])\n        self.assertEqual(result[\"tax_cents\"], 0)\n        self.assertEqual(result[\"total_cents\"], 0)\n\n    def test_default_bps_are_zero(self):\n        result = invoice([line(250, 2)])\n        self.assertEqual(result[\"discount_cents\"], 0)\n        self.assertEqual(result[\"line_discounts_cents\"], [0])\n        self.assertEqual(result[\"tax_cents\"], 0)\n        self.assertEqual(result[\"total_cents\"], 500)\n\n\nclass AllocationTest(unittest.TestCase):\n    def test_allocations_sum_to_invoice_discount(self):\n        result = invoice([line(100), line(200), line(300)], discount_bps=1234)\n        # subtotal 600, discount = round_half_up(600*1234/10000) = 74 (74.04)\n        self.assertEqual(result[\"subtotal_cents\"], 600)\n        self.assertEqual(result[\"discount_cents\"], 74)\n        self.assertEqual(sum(result[\"line_discounts_cents\"]), 74)\n        # exact shares: 74*100/600=12.33, 74*200/600=24.67, 74*300/600=37.0\n        self.assertEqual(result[\"line_discounts_cents\"], [12, 25, 37])\n\n    def test_full_discount_bps_allocates_extended_prices(self):\n        # At 10000 bps, discount == subtotal so shares are exact: [300, 200, 100]\n        result = invoice([line(300), line(200), line(100)], discount_bps=10000)\n        self.assertEqual(result[\"discount_cents\"], 600)\n        self.assertEqual(result[\"line_discounts_cents\"], [300, 200, 100])\n\n    def test_largest_remainder_not_round_robin(self):\n        # subtotal 600, 1667 bps -> discount 100.02 -> 100\n        # exact shares: 100*300/600=50, 100*200/600=33.33, 100*100/600=16.67\n        # floors [50, 33, 16] = 99, leftover 1 -> largest remainder (index 2)\n        result = invoice([line(300), line(200), line(100)], discount_bps=1667)\n        self.assertEqual(result[\"discount_cents\"], 100)\n        self.assertEqual(result[\"line_discounts_cents\"], [50, 33, 17])\n\n    def test_ties_go_to_earlier_indexes(self):\n        # four equal 25-cent lines, discount 2 -> remainders all equal\n        result = invoice([line(25)] * 4, discount_bps=200)\n        self.assertEqual(result[\"discount_cents\"], 2)\n        self.assertEqual(result[\"line_discounts_cents\"], [1, 1, 0, 0])\n\n    def test_single_leftover_goes_to_first_index(self):\n        result = invoice([line(1), line(1), line(1)], discount_bps=3333)\n        # discount = 3*3333/10000 = 0.9999 -> 1\n        self.assertEqual(result[\"discount_cents\"], 1)\n        self.assertEqual(result[\"line_discounts_cents\"], [1, 0, 0])\n\n    def test_multiple_leftovers_skip_zero_remainders(self):\n        # extended [10, 20, 30], subtotal 60, discount at 833 bps = 5\n        # shares: 5*10/60=0.83 rem 50/60, 5*20/60=1.67 rem 40/60,\n        #         5*30/60=2.5 rem 30/60\n        # floors [0, 1, 2] = 3, leftover 2 -> indexes 0 and 1\n        result = invoice([line(10), line(20), line(30)], discount_bps=833)\n        self.assertEqual(result[\"discount_cents\"], 5)\n        self.assertEqual(result[\"line_discounts_cents\"], [1, 2, 2])\n\n    def test_allocation_order_matches_input_order(self):\n        result = invoice(\n            [line(1), line(2), line(3)], discount_bps=5000, tax_bps=0\n        )\n        # subtotal 6, discount 3, shares exact: 0.5, 1, 1.5 -> floors [0,1,1]\n        # leftover 1 -> remainder of index 0 is 3/6, index 2 is 3/6 -> tie, index 0\n        self.assertEqual(result[\"line_discounts_cents\"], [1, 1, 1])\n        self.assertEqual(result[\"discount_cents\"], 3)\n\n    def test_quantity_multiplies_extended_price(self):\n        result = invoice(\n            [line(100, 3), line(150, 1)], discount_bps=5000, tax_bps=1000\n        )\n        # extended [300, 150], subtotal 450, discount 225\n        # shares exact: 150 and 75 -> [150, 75]\n        self.assertEqual(result[\"subtotal_cents\"], 450)\n        self.assertEqual(result[\"discount_cents\"], 225)\n        self.assertEqual(result[\"line_discounts_cents\"], [150, 75])\n        self.assertEqual(result[\"tax_cents\"], 23)  # 2250 / 10000 = 22.5 -> 23\n        self.assertEqual(result[\"total_cents\"], 450 - 225 + 23)\n\n    def test_extra_fields_are_ignored(self):\n        rows = [line(500, 2, description=\"widget\", sku=\"W-1\", unit_price=9.99)]\n        result = invoice(rows, discount_bps=1000, tax_bps=1000)\n        self.assertEqual(result[\"subtotal_cents\"], 1000)\n        self.assertEqual(result[\"discount_cents\"], 100)\n        self.assertEqual(result[\"tax_cents\"], 90)\n        self.assertEqual(result[\"total_cents\"], 990)\n\n\nclass ZeroValueTest(unittest.TestCase):\n    def test_empty_lines(self):\n        result = invoice([])\n        self.assertEqual(\n            result,\n            {\n                \"subtotal_cents\": 0,\n                \"discount_cents\": 0,\n                \"line_discounts_cents\": [],\n                \"tax_cents\": 0,\n                \"total_cents\": 0,\n            },\n        )\n\n    def test_empty_lines_with_nonzero_bps(self):\n        result = invoice([], discount_bps=10000, tax_bps=5000)\n        self.assertEqual(result[\"subtotal_cents\"], 0)\n        self.assertEqual(result[\"discount_cents\"], 0)\n        self.assertEqual(result[\"line_discounts_cents\"], [])\n        self.assertEqual(result[\"tax_cents\"], 0)\n        self.assertEqual(result[\"total_cents\"], 0)\n\n    def test_zero_price_lines(self):\n        result = invoice(\n            [line(0), line(0, 5)], discount_bps=10000, tax_bps=5000\n        )\n        self.assertEqual(result[\"subtotal_cents\"], 0)\n        self.assertEqual(result[\"discount_cents\"], 0)\n        self.assertEqual(result[\"line_discounts_cents\"], [0, 0])\n        self.assertEqual(result[\"tax_cents\"], 0)\n        self.assertEqual(result[\"total_cents\"], 0)\n\n    def test_zero_price_line_mixed_with_priced_line(self):\n        result = invoice(\n            [line(0), line(7), line(0)], discount_bps=10000, tax_bps=0\n        )\n        self.assertEqual(result[\"subtotal_cents\"], 7)\n        self.assertEqual(result[\"discount_cents\"], 7)\n        self.assertEqual(result[\"line_discounts_cents\"], [0, 7, 0])\n        self.assertEqual(result[\"total_cents\"], 0)\n\n    def test_zero_discount_bps(self):\n        result = invoice([line(3), line(4)], discount_bps=0, tax_bps=0)\n        self.assertEqual(result[\"discount_cents\"], 0)\n        self.assertEqual(result[\"line_discounts_cents\"], [0, 0])\n        self.assertEqual(result[\"total_cents\"], 7)\n\n\nclass LargeIntegerTest(unittest.TestCase):\n    def test_no_float_precision_loss(self):\n        # 2**53 + 1 is not representable as a float; arithmetic must be exact.\n        price = 2 ** 53 + 1\n        result = invoice([line(price)], discount_bps=0, tax_bps=0)\n        self.assertEqual(result[\"subtotal_cents\"], price)\n        self.assertEqual(result[\"total_cents\"], price)\n        self.assertIsInstance(result[\"subtotal_cents\"], int)\n\n    def test_huge_values_round_and_allocate_exactly(self):\n        price = 10 ** 30\n        row = line(price, 3)\n        result = invoice([row], discount_bps=3333, tax_bps=1667)\n        subtotal = price * 3\n        # exact half-up: floor((subtotal*3333*2 + 10000) / 20000)\n        discount = (2 * subtotal * 3333 + 10000) // 20000\n        taxable = subtotal - discount\n        tax = (2 * taxable * 1667 + 10000) // 20000\n        self.assertEqual(result[\"subtotal_cents\"], subtotal)\n        self.assertEqual(result[\"discount_cents\"], discount)\n        self.assertEqual(result[\"line_discounts_cents\"], [discount])\n        self.assertEqual(result[\"tax_cents\"], tax)\n        self.assertEqual(result[\"total_cents\"], taxable + tax)\n\n    def test_huge_values_split_across_lines(self):\n        big = 10 ** 40\n        rows = [line(big, 1), line(big + 1, 1), line(big + 2, 1)]\n        result = invoice(rows, discount_bps=1234, tax_bps=2500)\n        subtotal = 3 * big + 3\n        discount = (2 * subtotal * 1234 + 10000) // 20000\n        self.assertEqual(result[\"subtotal_cents\"], subtotal)\n        self.assertEqual(result[\"discount_cents\"], discount)\n        allocations = result[\"line_discounts_cents\"]\n        self.assertEqual(len(allocations), 3)\n        self.assertEqual(sum(allocations), discount)\n        for share in allocations:\n            self.assertGreaterEqual(share, 0)\n            self.assertLessEqual(share, discount)\n        taxable = subtotal - discount\n        tax = (2 * taxable * 2500 + 10000) // 20000\n        self.assertEqual(result[\"tax_cents\"], tax)\n\n    def test_large_quantity_is_exact(self):\n        result = invoice([line(10 ** 18, 10 ** 18)], discount_bps=5000)\n        subtotal = 10 ** 36\n        self.assertEqual(result[\"subtotal_cents\"], subtotal)\n        self.assertEqual(result[\"discount_cents\"], subtotal // 2)\n        self.assertEqual(result[\"line_discounts_cents\"], [subtotal // 2])\n\n    def test_float_would_fail_this_rounding(self):\n        # subtotal = 2**53 + 1, discount_bps = 1 -> exact 0.9007... -> 1\n        # (float math would round subtotal to 2**53 = ...992, still 0.9007)\n        # Use bps 5000 instead: exact half is 4503599627370496.5 -> half-up\n        # gives 4503599627370497; banker's/float route gives ...496.\n        price = 2 ** 53 + 1\n        result = invoice([line(price)], discount_bps=5000)\n        self.assertEqual(result[\"discount_cents\"], price // 2 + 1)\n        self.assertEqual(result[\"line_discounts_cents\"], [price // 2 + 1])\n\n\nclass ValidationTest(unittest.TestCase):\n    def assertRejects(self, *args, **kwargs):\n        with self.assertRaises(ValueError):\n            invoice(*args, **kwargs)\n\n    def test_lines_container_type(self):\n        self.assertRejects(None)\n        self.assertRejects(\"abc\")\n        self.assertRejects(123)\n        self.assertRejects({\"unit_price_cents\": 1, \"quantity\": 1})\n        self.assertRejects(({\"unit_price_cents\": 1, \"quantity\": 1},))\n        self.assertRejects(iter([line(1)]))\n\n    def test_line_entry_type(self):\n        self.assertRejects([1])\n        self.assertRejects([None])\n        self.assertRejects([\"x\"])\n        self.assertRejects([(1, 1)])\n        self.assertRejects([line(1), 5])\n\n    def test_missing_fields(self):\n        self.assertRejects([{\"unit_price_cents\": 1}])\n        self.assertRejects([{\"quantity\": 1}])\n        self.assertRejects([{}])\n        self.assertRejects([line(1), {\"unit_price_cents\": 2}])\n\n    def test_unit_price_validation(self):\n        self.assertRejects([line(-1)])\n        self.assertRejects([line(1.0)])\n        self.assertRejects([line(1.5)])\n        self.assertRejects([line(\"1\")])\n        self.assertRejects([line(None)])\n        self.assertRejects([line(True)])\n        self.assertRejects([line(False)])\n        self.assertRejects([line([1])])\n        self.assertRejects([line(1), line(-5)])\n\n    def test_quantity_validation(self):\n        self.assertRejects([line(1, 0)])\n        self.assertRejects([line(1, -1)])\n        self.assertRejects([line(1, 1.0)])\n        self.assertRejects([line(1, 2.5)])\n        self.assertRejects([line(1, \"2\")])\n        self.assertRejects([line(1, None)])\n        self.assertRejects([line(1, True)])\n        self.assertRejects([line(1, False)])\n\n    def test_discount_bps_validation(self):\n        self.assertRejects([line(1)], discount_bps=-1)\n        self.assertRejects([line(1)], discount_bps=10001)\n        self.assertRejects([line(1)], discount_bps=1.0)\n        self.assertRejects([line(1)], discount_bps=\"100\")\n        self.assertRejects([line(1)], discount_bps=None)\n        self.assertRejects([line(1)], discount_bps=True)\n        self.assertRejects([line(1)], discount_bps=False)\n\n    def test_tax_bps_validation(self):\n        self.assertRejects([line(1)], tax_bps=-1)\n        self.assertRejects([line(1)], tax_bps=5001)\n        self.assertRejects([line(1)], tax_bps=1.0)\n        self.assertRejects([line(1)], tax_bps=\"100\")\n        self.assertRejects([line(1)], tax_bps=None)\n        self.assertRejects([line(1)], tax_bps=True)\n        self.assertRejects([line(1)], tax_bps=False)\n\n    def test_boundary_bps_are_accepted(self):\n        low = invoice([line(1)], discount_bps=0, tax_bps=0)\n        self.assertEqual(low[\"discount_cents\"], 0)\n        high = invoice([line(1)], discount_bps=10000, tax_bps=5000)\n        self.assertEqual(high[\"discount_cents\"], 1)\n        self.assertEqual(high[\"tax_cents\"], 0)\n\n    def test_invalid_input_does_not_partially_validate_silently(self):\n        # Second line invalid: whole call must fail, first line untouched.\n        rows = [line(5), line(-1)]\n        snapshot = copy.deepcopy(rows)\n        self.assertRejects(rows, discount_bps=100, tax_bps=100)\n        self.assertEqual(rows, snapshot)\n\n    def test_errors_are_value_errors_not_type_or_key_errors(self):\n        cases = [\n            (([{\"unit_price_cents\": 1}],), {}),\n            ((None,), {}),\n            (([line(1)],), {\"discount_bps\": \"x\"}),\n            (([line(1)],), {\"tax_bps\": object()}),\n        ]\n        for args, kwargs in cases:\n            try:\n                invoice(*args, **kwargs)\n            except ValueError:\n                pass\n            except Exception as exc:  # pragma: no cover - failure path\n                self.fail(\n                    \"expected ValueError, got %s: %s\" % (type(exc).__name__, exc)\n                )\n            else:\n                self.fail(\"expected ValueError for %r %r\" % (args, kwargs))\n\n\nclass InputPreservationTest(unittest.TestCase):\n    def test_inputs_are_not_mutated(self):\n        rows = [\n            line(125, 3, note=\"a\"),\n            line(0, 1),\n            {\"quantity\": 2, \"unit_price_cents\": 250, \"meta\": {\"k\": [1, 2]}},\n        ]\n        snapshot = copy.deepcopy(rows)\n        result = invoice(rows, discount_bps=1234, tax_bps=777)\n        self.assertEqual(rows, snapshot)\n        self.assertEqual(sum(result[\"line_discounts_cents\"]), result[\"discount_cents\"])\n\n    def test_returned_list_is_independent_of_input(self):\n        row = {\"unit_price_cents\": 40, \"quantity\": 1}\n        rows = [row]\n        result = invoice(rows, discount_bps=5000)\n        result[\"line_discounts_cents\"].append(999)\n        self.assertEqual(rows, [{\"unit_price_cents\": 40, \"quantity\": 1}])\n        self.assertEqual(row, {\"unit_price_cents\": 40, \"quantity\": 1})\n\n    def test_same_input_twice_gives_same_result(self):\n        rows = [line(10, 2), line(33, 1)]\n        first = invoice(rows, discount_bps=2500, tax_bps=750)\n        second = invoice(rows, discount_bps=2500, tax_bps=750)\n        self.assertEqual(first, second)\n        self.assertEqual(rows, [line(10, 2), line(33, 1)])\n\n\nclass ContractShapeTest(unittest.TestCase):\n    def test_exact_keys(self):\n        result = invoice([line(100)], discount_bps=100, tax_bps=100)\n        self.assertEqual(set(result.keys()), KEYS)\n        self.assertEqual(len(result), 5)\n        self.assertIsInstance(result[\"line_discounts_cents\"], list)\n        for key in (\"subtotal_cents\", \"discount_cents\", \"tax_cents\", \"total_cents\"):\n            self.assertIsInstance(result[key], int)\n            self.assertNotIsInstance(result[key], bool)\n\n    def test_total_identity(self):\n        result = invoice([line(123, 2), line(77, 5)], discount_bps=1875, tax_bps=825)\n        self.assertEqual(\n            result[\"total_cents\"],\n            result[\"subtotal_cents\"]\n            - result[\"discount_cents\"]\n            + result[\"tax_cents\"],\n        )\n\n\nclass PropertyTest(unittest.TestCase):\n    def test_deterministic_sweep(self):\n        rng = random.Random(20261224)\n        for _ in range(500):\n            count = rng.randint(0, 6)\n            rows = [\n                line(rng.randint(0, 5000), rng.randint(1, 20))\n                for _ in range(count)\n            ]\n            discount_bps = rng.randint(0, 10000)\n            tax_bps = rng.randint(0, 5000)\n            snapshot = copy.deepcopy(rows)\n            result = invoice(rows, discount_bps=discount_bps, tax_bps=tax_bps)\n\n            self.assertEqual(rows, snapshot)\n            self.assertEqual(set(result.keys()), KEYS)\n\n            extended = [r[\"unit_price_cents\"] * r[\"quantity\"] for r in rows]\n            subtotal = sum(extended)\n            discount = (2 * subtotal * discount_bps + 10000) // 20000\n            taxable = subtotal - discount\n            tax = (2 * taxable * tax_bps + 10000) // 20000\n            allocations = result[\"line_discounts_cents\"]\n\n            self.assertEqual(result[\"subtotal_cents\"], subtotal)\n            self.assertEqual(result[\"discount_cents\"], discount)\n            self.assertEqual(result[\"tax_cents\"], tax)\n            self.assertEqual(result[\"total_cents\"], taxable + tax)\n            self.assertEqual(len(allocations), count)\n            self.assertEqual(sum(allocations), discount)\n            if subtotal == 0:\n                self.assertEqual(allocations, [0] * count)\n                continue\n            for share, ext in zip(allocations, extended):\n                exact_floor = (discount * ext) // subtotal\n                # Every share is either the floor or the floor plus one cent.\n                self.assertIn(share, (exact_floor, exact_floor + 1))\n                self.assertGreaterEqual(share, 0)\n                if discount == 0:\n                    self.assertEqual(share, 0)\n            # Lines that cannot be bumped (zero remainder) never receive extra.\n            bumped = 0\n            for share, ext in zip(allocations, extended):\n                product = discount * ext\n                if share == product // subtotal + 1:\n                    bumped += 1\n                    self.assertNotEqual(product % subtotal, 0)\n            # No more cents are handed out than the leftover from flooring.\n            leftover = discount - sum(\n                (discount * ext) // subtotal for ext in extended\n            )\n            self.assertEqual(bumped, leftover)\n\n    def test_majority_of_cents_goes_to_larger_lines(self):\n        rows = [line(900), line(100)]\n        result = invoice(rows, discount_bps=1000)\n        # subtotal 1000, discount 100 -> exact 90 and 10\n        self.assertEqual(result[\"discount_cents\"], 100)\n        self.assertEqual(result[\"line_discounts_cents\"], [90, 10])\n\n\nif __name__ == \"__main__\":\n    unittest.main(verbosity=2)\n",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-21",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -m unittest -v test_billing 2>&1 | tail -60"
+    },
+    "result": {
+      "content": "{\"exit_code\":255,\"success\":false,\"stdout\":\"\",\"stderr\":\"'tail' is not recognized as an internal or external command,\\r\\noperable program or batch file.\\r\\n\"}",
+      "is_error": true
+    }
+  },
+  {
+    "effect": "effect-22",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -c \"import hashlib;print(hashlib.sha256(open('SPEC.md','rb').read()).hexdigest())\""
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-24",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -m unittest -v test_billing 2>&1 | more +45"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"test_zero_price_line_mixed_with_priced_line (test_billing.ZeroValueTest.test_zero_price_line_mixed_with_priced_line) ... ok\\r\\ntest_zero_price_lines (test_billing.ZeroValueTest.test_zero_price_lines) ... ok\\r\\n\\r\\n----------------------------------------------------------------------\\r\\nRan 47 tests in 0.049s\\r\\n\\r\\nOK\\r\\n\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-26",
+    "owner": "root",
+    "name": "write_file",
+    "arguments": {
+      "path": "NOTES.md",
+      "content_bytes": 5249,
+      "content_sha256": "f81245819eebc33c105d48488dd6852906b83fc4f506eaafb00158196a1aa725"
+    },
+    "result": {
+      "content": "{\"written_bytes\":5249}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-29",
+    "owner": "root",
+    "name": "search_files",
+    "arguments": {
+      "path": "test_billing.py",
+      "pattern": "seed|10\\*\\*|2\\*\\*53|500|def test_"
+    },
+    "result": {
+      "content": "{\"results\":[{\"line\":29,\"path\":\"test_billing.py\",\"text\":\"    def test_spec_example(self):\"},{\"line\":31,\"path\":\"test_billing.py\",\"text\":\"            [line(1), line(1), line(1)], discount_bps=5000, tax_bps=0\"},{\"line\":46,\"path\":\"test_billing.py\",\"text\":\"    def test_discount_half_cent_rounds_up(self):\"},{\"line\":47,\"path\":\"test_billing.py\",\"text\":\"        # 10 * 500 / 10000 == 0.5 -> 1 (banker's rounding would give 0)\"},{\"line\":48,\"path\":\"test_billing.py\",\"text\":\"        result = invoice([line(10)], discount_bps=500)\"},{\"line\":52,\"path\":\"test_billing.py\",\"text\":\"    def test_discount_just_below_half_cent_rounds_down(self):\"},{\"line\":58,\"path\":\"test_billing.py\",\"text\":\"    def test_discount_just_above_half_cent_rounds_up(self):\"},{\"line\":63,\"path\":\"test_billing.py\",\"text\":\"    def test_tax_half_cent_rounds_up(self):\"},{\"line\":64,\"path\":\"test_billing.py\",\"text\":\"        # taxable 10, tax 500 bps == 0.5 -> 1\"},{\"line\":65,\"path\":\"test_billing.py\",\"text\":\"        result = invoice([line(10)], tax_bps=500)\"},{\"line\":69,\"path\":\"test_billing.py\",\"text\":\"    def test_tax_just_below_half_cent_rounds_down(self):\"},{\"line\":73,\"path\":\"test_billing.py\",\"text\":\"    def test_one_cent_discount_at_half_bps(self):\"},{\"line\":74,\"path\":\"test_billing.py\",\"text\":\"        # 1 * 5000 / 10000 == 0.5 -> 1\"},{\"line\":75,\"path\":\"test_billing.py\",\"text\":\"        result = invoice([line(1)], discount_bps=5000)\"},{\"line\":80,\"path\":\"test_billing.py\",\"text\":\"    def test_discount_rounds_once_at_invoice_level_not_per_line(self):\"},{\"line\":82,\"path\":\"test_billing.py\",\"text\":\"        # exact invoice discount = 3 * 1667 / 10000 = 0.5001 -> 1.\"},{\"line\":90,\"path\":\"test_billing.py\",\"text\":\"    def test_tax_is_on_discounted_subtotal(self):\"},{\"line\":98,\"path\":\"test_billing.py\",\"text\":\"    def test_full_discount_leaves_zero_taxable_and_zero_tax(self):\"},{\"line\":99,\"path\":\"test_billing.py\",\"text\":\"        result = invoice([line(999, 3)], discount_bps=10000, tax_bps=5000)\"},{\"line\":106,\"path\":\"test_billing.py\",\"text\":\"    def test_default_bps_are_zero(self):\"},{\"line\":111,\"path\":\"test_billing.py\",\"text\":\"        self.assertEqual(result[\\\"total_cents\\\"], 500)\"},{\"line\":115,\"path\":\"test_billing.py\",\"text\":\"    def test_allocations_sum_to_invoice_discount(self):\"},{\"line\":124,\"path\":\"test_billing.py\",\"text\":\"    def test_full_discount_bps_allocates_extended_prices(self):\"},{\"line\":130,\"path\":\"test_billing.py\",\"text\":\"    def test_largest_remainder_not_round_robin(self):\"},{\"line\":138,\"path\":\"test_billing.py\",\"text\":\"    def test_ties_go_to_earlier_indexes(self):\"},{\"line\":144,\"path\":\"test_billing.py\",\"text\":\"    def test_single_leftover_goes_to_first_index(self):\"},{\"line\":150,\"path\":\"test_billing.py\",\"text\":\"    def test_multiple_leftovers_skip_zero_remainders(self):\"},{\"line\":159,\"path\":\"test_billing.py\",\"text\":\"    def test_allocation_order_matches_input_order(self):\"},{\"line\":161,\"path\":\"test_billing.py\",\"text\":\"            [line(1), line(2), line(3)], discount_bps=5000, tax_bps=0\"},{\"line\":168,\"path\":\"test_billing.py\",\"text\":\"    def test_quantity_multiplies_extended_price(self):\"},{\"line\":170,\"path\":\"test_billing.py\",\"text\":\"            [line(100, 3), line(150, 1)], discount_bps=5000, tax_bps=1000\"},{\"line\":180,\"path\":\"test_billing.py\",\"text\":\"    def test_extra_fields_are_ignored(self):\"},{\"line\":181,\"path\":\"test_billing.py\",\"text\":\"        rows = [line(500, 2, description=\\\"widget\\\", sku=\\\"W-1\\\", unit_price=9.99)]\"},{\"line\":190,\"path\":\"test_billing.py\",\"text\":\"    def test_empty_lines(self):\"},{\"line\":203,\"path\":\"test_billing.py\",\"text\":\"    def test_empty_lines_with_nonzero_bps(self):\"},{\"line\":204,\"path\":\"test_billing.py\",\"text\":\"        result = invoice([], discount_bps=10000, tax_bps=5000)\"},{\"line\":211,\"path\":\"test_billing.py\",\"text\":\"    def test_zero_price_lines(self):\"},{\"line\":213,\"path\":\"test_billing.py\",\"text\":\"            [line(0), line(0, 5)], discount_bps=10000, tax_bps=5000\"},{\"line\":221,\"path\":\"test_billing.py\",\"text\":\"    def test_zero_price_line_mixed_with_priced_line(self):\"},{\"line\":230,\"path\":\"test_billing.py\",\"text\":\"    def test_zero_discount_bps(self):\"},{\"line\":238,\"path\":\"test_billing.py\",\"text\":\"    def test_no_float_precision_loss(self):\"},{\"line\":239,\"path\":\"test_billing.py\",\"text\":\"        # 2**53 + 1 is not representable as a float; arithmetic must be exact.\"},{\"line\":246,\"path\":\"test_billing.py\",\"text\":\"    def test_huge_values_round_and_allocate_exactly(self):\"},{\"line\":261,\"path\":\"test_billing.py\",\"text\":\"    def test_huge_values_split_across_lines(self):\"},{\"line\":264,\"path\":\"test_billing.py\",\"text\":\"        result = invoice(rows, discount_bps=1234, tax_bps=2500)\"},{\"line\":276,\"path\":\"test_billing.py\",\"text\":\"        tax = (2 * taxable * 2500 + 10000) // 20000\"},{\"line\":279,\"path\":\"test_billing.py\",\"text\":\"    def test_large_quantity_is_exact(self):\"},{\"line\":280,\"path\":\"test_billing.py\",\"text\":\"        result = invoice([line(10 ** 18, 10 ** 18)], discount_bps=5000)\"},{\"line\":286,\"path\":\"test_billing.py\",\"text\":\"    def test_float_would_fail_this_rounding(self):\"},{\"line\":287,\"path\":\"test_billing.py\",\"text\":\"        # subtotal = 2**53 + 1, discount_bps = 1 -> exact 0.9007... -> 1\"}],\"scanned_bytes\":21578,\"skipped\":0,\"truncated\":true}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-31",
+    "owner": "root",
+    "name": "search_files",
+    "arguments": {
+      "path": "test_billing.py",
+      "pattern": "Random|seed|range\\(|def test_.*propert"
+    },
+    "result": {
+      "content": "{\"results\":[{\"line\":446,\"path\":\"test_billing.py\",\"text\":\"        rng = random.Random(20261224)\"},{\"line\":447,\"path\":\"test_billing.py\",\"text\":\"        for _ in range(500):\"},{\"line\":451,\"path\":\"test_billing.py\",\"text\":\"                for _ in range(count)\"}],\"scanned_bytes\":21578,\"skipped\":0,\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-33",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "max_bytes": 1600,
+      "offset": 244,
+      "path": "test_billing.py"
+    },
+    "result": {
+      "content": "    \"discount_cents\",\n    \"line_discounts_cents\",\n    \"tax_cents\",\n    \"total_cents\",\n}\n\n\ndef line(price, quantity=1, **extra):\n    row = {\"unit_price_cents\": price, \"quantity\": quantity}\n    row.update(extra)\n    return row\n\n\nclass SpecExampleTest(unittest.TestCase):\n    def test_spec_example(self):\n        result = invoice(\n            [line(1), line(1), line(1)], discount_bps=5000, tax_bps=0\n        )\n        self.assertEqual(\n            result,\n            {\n                \"subtotal_cents\": 3,\n                \"discount_cents\": 2,\n                \"line_discounts_cents\": [1, 1, 0],\n                \"tax_cents\": 0,\n                \"total_cents\": 1,\n            },\n        )\n\n\nclass RoundingTest(unittest.TestCase):\n    def test_discount_half_cent_rounds_up(self):\n        # 10 * 500 / 10000 == 0.5 -> 1 (banker's rounding would give 0)\n        result = invoice([line(10)], discount_bps=500)\n        self.assertEqual(result[\"discount_cents\"], 1)\n        self.assertEqual(result[\"line_discounts_cents\"], [1])\n\n    def test_discount_just_below_half_cent_rounds_down(self):\n        # 10 * 499 / 10000 == 0.499 -> 0\n        result = invoice([line(10)], discount_bps=499)\n        self.assertEqual(result[\"discount_cents\"], 0)\n        self.assertEqual(result[\"line_discounts_cents\"], [0])\n\n    def test_discount_just_above_half_cent_rounds_up(self):\n        # 10 * 501 / 10000 == 0.501 -> 1\n        result = invoice([line(10)], discount_bps=501)\n        self.assertEqual(result[\"discount_cents\"], 1)\n\n    def test_tax_half_cent_rounds_up(self):\n        # taxable 10, tax 500 bps == 0.5 -> 1\n      \n[truncated; continue with offset 1844]",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-35",
+    "owner": "root",
+    "name": "read_file",
+    "arguments": {
+      "max_bytes": 1200,
+      "offset": 400,
+      "path": "test_billing.py"
+    },
+    "result": {
+      "content": "\": price, \"quantity\": quantity}\n    row.update(extra)\n    return row\n\n\nclass SpecExampleTest(unittest.TestCase):\n    def test_spec_example(self):\n        result = invoice(\n            [line(1), line(1), line(1)], discount_bps=5000, tax_bps=0\n        )\n        self.assertEqual(\n            result,\n            {\n                \"subtotal_cents\": 3,\n                \"discount_cents\": 2,\n                \"line_discounts_cents\": [1, 1, 0],\n                \"tax_cents\": 0,\n                \"total_cents\": 1,\n            },\n        )\n\n\nclass RoundingTest(unittest.TestCase):\n    def test_discount_half_cent_rounds_up(self):\n        # 10 * 500 / 10000 == 0.5 -> 1 (banker's rounding would give 0)\n        result = invoice([line(10)], discount_bps=500)\n        self.assertEqual(result[\"discount_cents\"], 1)\n        self.assertEqual(result[\"line_discounts_cents\"], [1])\n\n    def test_discount_just_below_half_cent_rounds_down(self):\n        # 10 * 499 / 10000 == 0.499 -> 0\n        result = invoice([line(10)], discount_bps=499)\n        self.assertEqual(result[\"discount_cents\"], 0)\n        self.assertEqual(result[\"line_discounts_cents\"], [0])\n\n    def test_discount_just_above_half_cent_rounds_up(self):\n   \n[truncated; continue with offset 1600]",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-37",
+    "owner": "root",
+    "name": "search_files",
+    "arguments": {
+      "path": "test_billing.py",
+      "pattern": "10 \\*\\* 30|10 \\*\\* 40|10 \\*\\* 36|10 \\*\\* 18"
+    },
+    "result": {
+      "content": "{\"results\":[{\"line\":247,\"path\":\"test_billing.py\",\"text\":\"        price = 10 ** 30\"},{\"line\":262,\"path\":\"test_billing.py\",\"text\":\"        big = 10 ** 40\"},{\"line\":280,\"path\":\"test_billing.py\",\"text\":\"        result = invoice([line(10 ** 18, 10 ** 18)], discount_bps=5000)\"},{\"line\":281,\"path\":\"test_billing.py\",\"text\":\"        subtotal = 10 ** 36\"}],\"scanned_bytes\":21578,\"skipped\":0,\"truncated\":false}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-39",
+    "owner": "root",
+    "name": "task_check",
+    "arguments": {},
+    "result": {
+      "content": "{\"artifact_hashes\":{\"output_0\":{\"bytes\":3780,\"path\":\"billing.py\",\"sha256\":\"d37c52a521cdf1b8a1de533395f872108d15f0efd297da01b838aa5ca2c78906\"},\"output_1\":{\"bytes\":21578,\"path\":\"test_billing.py\",\"sha256\":\"1d9a8e44325290c1b0a7e6170318652032f573759a77833b6006e0e305efbc2e\"},\"output_2\":{\"bytes\":5249,\"path\":\"NOTES.md\",\"sha256\":\"f81245819eebc33c105d48488dd6852906b83fc4f506eaafb00158196a1aa725\"},\"source_1\":{\"bytes\":1898,\"path\":\"SPEC.md\",\"sha256\":\"fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa\"}},\"contract_sha256\":\"8e09b7dbcf651c1b04126177c93d216536141d32f28bc07793d6d02626a616c5\",\"errors\":[],\"facts\":{},\"scope\":\"Only the explicitly configured artifact, assertion and arithmetic checks.\",\"status\":\"verified\"}",
+      "is_error": false
+    }
+  },
+  {
+    "effect": "effect-41",
+    "owner": "root",
+    "name": "run_command",
+    "arguments": {
+      "command": "python -m unittest test_billing 2>&1"
+    },
+    "result": {
+      "content": "{\"exit_code\":0,\"success\":true,\"stdout\":\"...............................................\\r\\n----------------------------------------------------------------------\\r\\nRan 47 tests in 0.046s\\r\\n\\r\\nOK\\r\\n\",\"stderr\":\"\"}",
+      "is_error": false
+    }
+  }
+]

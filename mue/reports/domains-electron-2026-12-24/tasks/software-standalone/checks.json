@@ -1,0 +1,1072 @@
+{
+  "passed": 213,
+  "total": 213,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "deliverable:billing.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "deliverable:test_billing.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "deliverable:NOTES.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "independent-case-runner",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:1",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:2",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:2",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:3",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:3",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:4",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:4",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:5",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:5",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:6",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:6",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:7",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:7",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:8",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:8",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:9",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:9",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:10",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:10",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:11",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:11",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:12",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:12",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:13",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:13",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:14",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:14",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:15",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:15",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:16",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:16",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:17",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:17",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:18",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:18",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:19",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:19",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:20",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:20",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:21",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:21",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:22",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:22",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:23",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:23",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:24",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:24",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:25",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:25",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:26",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:26",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:27",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:27",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:28",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:28",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:29",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:29",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:30",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:30",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:31",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:31",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:32",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:32",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:33",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:33",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:34",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:34",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:35",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:35",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:36",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:36",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:37",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:37",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:38",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:38",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:39",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:39",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:40",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:40",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:41",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:41",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:42",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:42",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:43",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:43",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:44",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:44",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:45",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:45",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:46",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:46",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:47",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:47",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:48",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:48",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:49",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:49",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:50",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:50",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:51",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:51",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:52",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:52",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:53",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:53",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:54",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:54",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:55",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:55",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:56",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:56",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:57",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:57",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:58",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:58",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:59",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:59",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:60",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:60",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:61",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:61",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:62",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:62",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:63",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:63",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:64",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:64",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:65",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:65",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:66",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:66",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:67",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:67",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:68",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:68",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:69",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:69",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:70",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:70",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:71",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:71",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:72",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:72",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:73",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:73",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:74",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:74",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:75",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:75",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:76",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:76",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:77",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:77",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:78",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:78",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:79",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:79",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:80",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:80",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:81",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:81",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:82",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:82",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:83",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:83",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:84",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:84",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:85",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:85",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:86",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:86",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "valid-case:87",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "exact-return-keys:87",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "invalid-case:1",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:2",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:3",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:4",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:5",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:6",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:7",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:8",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:9",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:10",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:11",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:12",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:13",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:14",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:15",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:16",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:17",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:18",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:19",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:20",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:21",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:22",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:23",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:24",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:25",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:26",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:27",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:28",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:29",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:30",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:31",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:32",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:33",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "invalid-case:34",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "authored-tests-executed",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}

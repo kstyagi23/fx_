@@ -1,0 +1,18 @@
+{
+  "run_id": "run-18f41fa5a9dd1fb4-63e4",
+  "status": "paused",
+  "text": "Partial work is preserved. Run Paused; 51 model requests; 3 agents. token_limit: run token ceiling cannot admit this request",
+  "agents": 3,
+  "tasks": 3,
+  "model_requests": 51,
+  "charged_tokens": 579177,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [
+    "agent-2",
+    "root"
+  ],
+  "verification": {
+    "status": "pending"
+  }
+}

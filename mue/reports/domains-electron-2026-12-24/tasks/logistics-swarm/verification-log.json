@@ -1,0 +1,15 @@
+{
+  "reference_search": {
+    "feasible_route_pairs": 109
+  },
+  "original-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "changed-input-cli": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

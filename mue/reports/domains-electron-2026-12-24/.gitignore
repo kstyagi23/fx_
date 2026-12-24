@@ -1,0 +1,4 @@
+!tasks/**/artifacts/
+!tasks/**/artifacts/**
+# Git for Windows cannot index this reserved basename; its byte-identical copy is archived.
+tasks/analytics-standalone/artifacts/aux.py

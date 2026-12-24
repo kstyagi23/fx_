@@ -1,0 +1,484 @@
+{
+  "comparison": "One preserved attempt per domain/mode in each run; not a repeated statistical experiment.",
+  "configuration": {
+    "identical_fields": [
+      "binary_version",
+      "binary_sha256",
+      "harness_source_commit",
+      "suite_files_sha256",
+      "effective_context_cap",
+      "limits",
+      "native_tools",
+      "acceptance_contracts",
+      "processor",
+      "logical_cpus",
+      "physical_cpus",
+      "host_ram_bytes",
+      "measurement_scope",
+      "repetitions_per_cell",
+      "provider.api",
+      "provider.reasoning",
+      "provider.temperature"
+    ],
+    "changed_fields": {
+      "platform": {
+        "before": "Windows-10-10.0.26300-SP0",
+        "after": "Windows-11-10.0.26300-SP0"
+      },
+      "python": {
+        "before": "3.11.9",
+        "after": "3.13.9"
+      },
+      "psutil": {
+        "before": "7.2.2",
+        "after": "7.0.0"
+      },
+      "provider.model": {
+        "before": "deepseek-v4.1-flash-1017",
+        "after": "electron"
+      },
+      "provider.provider_host": {
+        "before": "codemate-resource.openai.azure.com",
+        "after": "xyz.aisdlcmarutisuzuki.com"
+      }
+    }
+  },
+  "interpretation": "Provider/model aliases, host software and reviewers may differ. Scores are subjective and local resource measurements exclude remote inference. Missing provider usage is unknown, not zero. Reported token sums reflect the available per-task records, not necessarily every request.",
+  "all": {
+    "before": {
+      "attempts": 10,
+      "native_completed": 8,
+      "mode_compliant_completed": 5,
+      "primary_checks_all_passed": 8,
+      "mean_review_score": 7.15,
+      "model_requests": 267,
+      "wall_seconds": 2373.01002479998,
+      "cpu_seconds": 12.03125,
+      "avg_cpu_percent_host": 0.025350187892725213,
+      "ram_avg_mib": 16.89116324455014,
+      "ram_sampled_peak_mib": 42.1015625,
+      "provider_usage": {
+        "input_tokens": 2270161,
+        "output_tokens": 108588,
+        "cache_read_tokens": 183808
+      },
+      "provider_usage_reported_tasks": {
+        "input_tokens": 10,
+        "output_tokens": 10,
+        "cache_read_tokens": 10
+      },
+      "reported_cache_share_percent": 8.096694463520429,
+      "reported_uncached_input_tokens": 2086353
+    },
+    "after": {
+      "attempts": 10,
+      "native_completed": 8,
+      "mode_compliant_completed": 5,
+      "primary_checks_all_passed": 10,
+      "mean_review_score": 7.85,
+      "model_requests": 316,
+      "wall_seconds": 1383.6016045002034,
+      "cpu_seconds": 58.5,
+      "avg_cpu_percent_host": 0.21140478519874178,
+      "ram_avg_mib": 20.73260534804028,
+      "ram_sampled_peak_mib": 63.73046875,
+      "provider_usage": {
+        "input_tokens": 3025222,
+        "output_tokens": 434408,
+        "cache_read_tokens": null
+      },
+      "provider_usage_reported_tasks": {
+        "input_tokens": 10,
+        "output_tokens": 10,
+        "cache_read_tokens": 0
+      },
+      "reported_cache_share_percent": null,
+      "reported_uncached_input_tokens": null
+    }
+  },
+  "provider_effect_coverage": {
+    "before": {
+      "model_effect_records": 271,
+      "error_effect_records": 12,
+      "effects_with_reported_usage": {
+        "input_tokens": 259,
+        "output_tokens": 259,
+        "cache_read_tokens": 259
+      }
+    },
+    "after": {
+      "model_effect_records": 328,
+      "error_effect_records": 10,
+      "effects_with_reported_usage": {
+        "input_tokens": 316,
+        "output_tokens": 316,
+        "cache_read_tokens": 0
+      }
+    }
+  },
+  "by_requested_mode": {
+    "standalone": {
+      "before": {
+        "attempts": 5,
+        "native_completed": 4,
+        "mode_compliant_completed": 4,
+        "primary_checks_all_passed": 4,
+        "mean_review_score": 7.5,
+        "model_requests": 99,
+        "wall_seconds": 1031.5997816000017,
+        "cpu_seconds": 5.546875,
+        "avg_cpu_percent_host": 0.026884820542501707,
+        "ram_avg_mib": 16.332060492762228,
+        "ram_sampled_peak_mib": 40.7421875,
+        "provider_usage": {
+          "input_tokens": 986247,
+          "output_tokens": 48059,
+          "cache_read_tokens": 60672
+        },
+        "provider_usage_reported_tasks": {
+          "input_tokens": 5,
+          "output_tokens": 5,
+          "cache_read_tokens": 5
+        },
+        "reported_cache_share_percent": 6.151805784960562,
+        "reported_uncached_input_tokens": 925575
+      },
+      "after": {
+        "attempts": 5,
+        "native_completed": 5,
+        "mode_compliant_completed": 5,
+        "primary_checks_all_passed": 5,
+        "mean_review_score": 8.5,
+        "model_requests": 76,
+        "wall_seconds": 263.79547240008833,
+        "cpu_seconds": 19.328125,
+        "avg_cpu_percent_host": 0.36634679178052354,
+        "ram_avg_mib": 19.02705722083248,
+        "ram_sampled_peak_mib": 63.73046875,
+        "provider_usage": {
+          "input_tokens": 785063,
+          "output_tokens": 67441,
+          "cache_read_tokens": null
+        },
+        "provider_usage_reported_tasks": {
+          "input_tokens": 5,
+          "output_tokens": 5,
+          "cache_read_tokens": 0
+        },
+        "reported_cache_share_percent": null,
+        "reported_uncached_input_tokens": null
+      }
+    },
+    "swarm": {
+      "before": {
+        "attempts": 5,
+        "native_completed": 4,
+        "mode_compliant_completed": 1,
+        "primary_checks_all_passed": 4,
+        "mean_review_score": 6.8,
+        "model_requests": 168,
+        "wall_seconds": 1341.4102431999781,
+        "cpu_seconds": 6.484375,
+        "avg_cpu_percent_host": 0.024169992114162295,
+        "ram_avg_mib": 17.3211363117458,
+        "ram_sampled_peak_mib": 42.1015625,
+        "provider_usage": {
+          "input_tokens": 1283914,
+          "output_tokens": 60529,
+          "cache_read_tokens": 123136
+        },
+        "provider_usage_reported_tasks": {
+          "input_tokens": 5,
+          "output_tokens": 5,
+          "cache_read_tokens": 5
+        },
+        "reported_cache_share_percent": 9.59067351863131,
+        "reported_uncached_input_tokens": 1160778
+      },
+      "after": {
+        "attempts": 5,
+        "native_completed": 3,
+        "mode_compliant_completed": 0,
+        "primary_checks_all_passed": 5,
+        "mean_review_score": 7.2,
+        "model_requests": 240,
+        "wall_seconds": 1119.806132100115,
+        "cpu_seconds": 39.171875,
+        "avg_cpu_percent_host": 0.17490471733056148,
+        "ram_avg_mib": 21.1343854964255,
+        "ram_sampled_peak_mib": 60.5078125,
+        "provider_usage": {
+          "input_tokens": 2240159,
+          "output_tokens": 366967,
+          "cache_read_tokens": null
+        },
+        "provider_usage_reported_tasks": {
+          "input_tokens": 5,
+          "output_tokens": 5,
+          "cache_read_tokens": 0
+        },
+        "reported_cache_share_percent": null,
+        "reported_uncached_input_tokens": null
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task": "analytics-standalone",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 6.5,
+      "after_score": 8.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 18,
+      "after_requests": 20
+    },
+    {
+      "task": "analytics-swarm",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "paused",
+      "before_mode_valid": false,
+      "after_mode_valid": false,
+      "before_score": 6,
+      "after_score": 5.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 10,
+      "after_requests": 51
+    },
+    {
+      "task": "finance-standalone",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 7,
+      "after_score": 7.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 8,
+      "after_requests": 17
+    },
+    {
+      "task": "finance-swarm",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "paused",
+      "before_mode_valid": false,
+      "after_mode_valid": false,
+      "before_score": 6,
+      "after_score": 6.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 42,
+      "after_requests": 51
+    },
+    {
+      "task": "logistics-standalone",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 9.5,
+      "after_score": 8.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 21,
+      "after_requests": 9
+    },
+    {
+      "task": "logistics-swarm",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": false,
+      "after_mode_valid": false,
+      "before_score": 7,
+      "after_score": 8,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 35,
+      "after_requests": 35
+    },
+    {
+      "task": "research-standalone",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "paused",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 6.5,
+      "after_score": 8.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 35,
+      "after_requests": 10
+    },
+    {
+      "task": "research-swarm",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": false,
+      "before_score": 8,
+      "after_score": 7.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 46,
+      "after_requests": 57
+    },
+    {
+      "task": "software-standalone",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "completed",
+      "after_status": "completed",
+      "before_mode_valid": true,
+      "after_mode_valid": true,
+      "before_score": 8,
+      "after_score": 9.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 17,
+      "after_requests": 20
+    },
+    {
+      "task": "software-swarm",
+      "identical_prompt_and_inputs": true,
+      "identical_mode_instructions": true,
+      "identical_acceptance_contract": true,
+      "identical_normalized_command": true,
+      "before_status": "paused",
+      "after_status": "completed",
+      "before_mode_valid": false,
+      "after_mode_valid": false,
+      "before_score": 7,
+      "after_score": 8.5,
+      "before_reviewer": "GPT-6 Astra, direct artifact and execution-trace review",
+      "after_reviewer": "GPT-6.1 Terra, direct artifact and execution-trace review",
+      "before_requests": 35,
+      "after_requests": 46
+    }
+  ],
+  "instruction_prefix_evidence": {
+    "before": {
+      "analytics-standalone": {
+        "root_turn_request_records": 18,
+        "distinct_instruction_hashes": 18
+      },
+      "analytics-swarm": {
+        "root_turn_request_records": 10,
+        "distinct_instruction_hashes": 10
+      },
+      "finance-standalone": {
+        "root_turn_request_records": 8,
+        "distinct_instruction_hashes": 8
+      },
+      "finance-swarm": {
+        "root_turn_request_records": 17,
+        "distinct_instruction_hashes": 17
+      },
+      "logistics-standalone": {
+        "root_turn_request_records": 21,
+        "distinct_instruction_hashes": 21
+      },
+      "logistics-swarm": {
+        "root_turn_request_records": 15,
+        "distinct_instruction_hashes": 15
+      },
+      "research-standalone": {
+        "root_turn_request_records": 32,
+        "distinct_instruction_hashes": 32
+      },
+      "research-swarm": {
+        "root_turn_request_records": 30,
+        "distinct_instruction_hashes": 30
+      },
+      "software-standalone": {
+        "root_turn_request_records": 16,
+        "distinct_instruction_hashes": 16
+      },
+      "software-swarm": {
+        "root_turn_request_records": 14,
+        "distinct_instruction_hashes": 14
+      }
+    },
+    "after": {
+      "analytics-standalone": {
+        "root_turn_request_records": 19,
+        "distinct_instruction_hashes": 19
+      },
+      "analytics-swarm": {
+        "root_turn_request_records": 23,
+        "distinct_instruction_hashes": 23
+      },
+      "finance-standalone": {
+        "root_turn_request_records": 15,
+        "distinct_instruction_hashes": 15
+      },
+      "finance-swarm": {
+        "root_turn_request_records": 21,
+        "distinct_instruction_hashes": 21
+      },
+      "logistics-standalone": {
+        "root_turn_request_records": 9,
+        "distinct_instruction_hashes": 9
+      },
+      "logistics-swarm": {
+        "root_turn_request_records": 17,
+        "distinct_instruction_hashes": 17
+      },
+      "research-standalone": {
+        "root_turn_request_records": 10,
+        "distinct_instruction_hashes": 10
+      },
+      "research-swarm": {
+        "root_turn_request_records": 17,
+        "distinct_instruction_hashes": 17
+      },
+      "software-standalone": {
+        "root_turn_request_records": 18,
+        "distinct_instruction_hashes": 18
+      },
+      "software-swarm": {
+        "root_turn_request_records": 20,
+        "distinct_instruction_hashes": 20
+      }
+    },
+    "interpretation": "Counts are from local durable checkpoints where available. Instruction hashes alone do not establish provider cache behavior or isolate latency causes."
+  }
+}

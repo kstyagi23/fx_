@@ -63,6 +63,7 @@ def render(output):
     lines += [
         "", "## Execution and usage", "",
         "Provider-reported token totals include repeated context across requests. Cached input is a subset of input.",
+        "`Not reported` means unknown, not zero; totals cover available usage records and may be partial.",
         "Charged admission tokens are recorded separately in JSON/CSV and are not a monetary bill.",
         "",
         "| Domain | Mode | Native status | Mode valid | Agents | Completed children | Requests | Input tokens | Output tokens | Cache-read tokens | Tool calls / errors | Independent checks |",
@@ -71,9 +72,10 @@ def render(output):
     for task in tasks:
         e = task["evidence"]
         u = e["provider_reported_usage"]
+        usage = {field: value if value is not None else "not reported" for field, value in u.items()}
         lines.append(
             f"| {task['domain']} | {task['mode']} | {task['status']} | {task['mode_valid']} | {len(e['agents'])} | {e.get('completed_children', 0)} | "
-            f"{task['model_requests']} | {u['input_tokens']} | {u['output_tokens']} | {u['cache_read_tokens']} | "
+            f"{task['model_requests']} | {usage['input_tokens']} | {usage['output_tokens']} | {usage['cache_read_tokens']} | "
             f"{e['tool_calls']} / {e['tool_errors']} | {task['checks_passed']} / {task['checks_total']} |"
         )
     lines += [
@@ -121,10 +123,12 @@ def render(output):
             f"[checks](tasks/{name}/checks.json) · [agents](tasks/{name}/agents.json)"
         )
     (output / "MEASUREMENTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    reviewers = sorted({task["review"]["reviewer"] for task in tasks if task.get("review", {}).get("reviewer")})
     review_lines = [
         "# Personal artifact reviews",
         "",
-        "Reviewer: GPT-6 Astra. Each assessment follows direct reading of the delivered files,",
+        "Reviewer: " + ("; ".join(reviewers) if reviewers else "pending") + ".",
+        "Each assessment follows direct reading of the delivered files,",
         "execution evidence, and independent checks. These are qualitative judgments, not model self-scores.",
         "",
         "Rubric: correctness **4**, completeness **2**, evidence/verification **2**, clarity/judgment **2**.",

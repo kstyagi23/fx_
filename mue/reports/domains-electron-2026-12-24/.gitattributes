@@ -1,0 +1,2 @@
+# Preserve raw observations and delivered artifacts byte-for-byte.
+tasks/** -text -whitespace

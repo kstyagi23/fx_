@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "output_0",
+      "path": "planner.py",
+      "json": false
+    },
+    {
+      "id": "output_1",
+      "path": "plan.json",
+      "json": true,
+      "required_pointers": [
+        "/routes/0/stops",
+        "/routes/1/stops"
+      ]
+    },
+    {
+      "id": "output_2",
+      "path": "DISPATCH.md",
+      "json": false
+    },
+    {
+      "id": "source_0",
+      "path": "routing-input.json",
+      "json": true,
+      "sha256": "92c2c9ae76f6f8d7b51c151bc15eab04a7c5f4a06bdfe429fabf00064ed6dc1c"
+    },
+    {
+      "id": "source_1",
+      "path": "SPEC.md",
+      "json": false,
+      "sha256": "d785b5efa4303b19700777abff7e2f07ae24b1878de1e32cd16219af70a9bf62"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "total_drive",
+      "expression": {
+        "op": "sum",
+        "args": [
+          {
+            "ref": "/artifacts/output_1/routes/*/drive_minutes"
+          }
+        ]
+      },
+      "equals": {
+        "ref": "/artifacts/output_1/total_drive_minutes"
+      }
+    },
+    {
+      "id": "latest_return",
+      "expression": {
+        "op": "max",
+        "args": [
+          {
+            "ref": "/artifacts/output_1/routes/*/return_minute"
+          }
+        ]
+      },
+      "equals": {
+        "ref": "/artifacts/output_1/latest_return_minute"
+      }
+    }
+  ],
+  "max_repairs": 2
+}

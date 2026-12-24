@@ -1,0 +1,92 @@
+[
+  {
+    "id": "agent-1",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "Read-only specialist analyst. Workspace: the current directory containing SPEC.md and forecast-input.json. Read both files (do not modify anything).\n\nTask: independently compute, using exact integer arithmetic (use the `calculate` tool for every multiplication/division/rounding step; half-up rounding means .5 rounds away from zero), the full six-month forecast for BOTH the `base` and `stress` scenarios exactly as SPEC.md defines. Important details: month 1 receipts include the opening receivables in full; later months add the previous month's uncollected remainder (previous scenario sales minus that month's same-month collection); interest is computed on OPENING revolver debt; draw/repayment cap rules per SPEC.md step 6; reserve shortfall = max(0, minimum reserve - ending cash).\n\nReturn a compact table per scenario with per-month: month, sales_cents, receipts_cents, variable_cost_cents, interest_cents, prefinancing_cash_cents, draw_cents, repayment_cents, ending_cash_cents, ending_debt_cents, reserve_shortfall_cents; plus first_reserve_breach, first_negative_cash, peak_debt_cents (including opening debt), max_reserve_shortfall_cents. Show the intermediate arithmetic for at least the two most binding months in each scenario so the numbers are auditable. Flag any spec ambiguity you had to resolve and how.",
+    "result": {
+      "error": {
+        "code": "child_request_limit",
+        "message": "Child allowance exhausted; root can use the recorded partial evidence."
+      },
+      "partial_evidence": [
+        {
+          "content": "{\"results\":{\"s1_prefin\":{\"decimal_approx\":\"3200000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3200000\",\"value\":3200000},\"s1_receipts\":{\"decimal_approx\":\"3200000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3200000\",\"value\":3200000},\"s1_sales\":{\"decimal_approx\":\"4000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"4000000\",\"value\":4000000},\"s1_same\":{\"decimal_approx\":\"1600000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1600000\",\"value\":1600000},\"s1_vc\":{\"decimal_approx\":\"1400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1400000\",\"value\":1400000},\"s2_draw\":{\"decimal_approx\":\"2000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2000000\",\"value\":2000000},\"s2_end_cash\":{\"decimal_approx\":\"420000.000000000000\",\"denominator\":\"1\",\"numerator\":\"420000\",\"value\":420000},\"s2_end_debt\":{\"decimal_approx\":\"2000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2000000\",\"value\":2000000},\"s2_prefin\":{\"decimal_approx\":\"-1580000.000000000000\",\"denominator\":\"1\",\"numerator\":\"-1580000\",\"value\":-1580000},\"s2_prior_uncol\":{\"decimal_approx\":\"2400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2400000\",\"value\":2400000},\"s2_receipts\":{\"decimal_approx\":\"4160000.000000000000\",\"denominator\":\"1\",\"numerator\":\"4160000\",\"value\":4160000},\"s2_sales\":{\"decimal_approx\":\"4400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"4400000\",\"value\":4400000},\"s2_same\":{\"decimal_approx\":\"1760000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1760000\",\"value\":1760000},\"s2_shortfall\":{\"decimal_approx\":\"3080000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3080000\",\"value\":3080000},\"s2_shortfall_after\":{\"decimal_approx\":\"1080000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1080000\",\"value\":1080000},\"s2_unused_limit\":{\"decimal_approx\":\"2000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2000000\",\"value\":2000000},\"s2_vc\":{\"decimal_approx\":\"1540000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1540000\",\"value\":1540000}},\"source\":null}",
+          "role": "tool"
+        },
+        {
+          "content": "{\"results\":{\"b4_end_cash\":{\"decimal_approx\":\"1927372.000000000000\",\"denominator\":\"1\",\"numerator\":\"1927372\",\"value\":1927372},\"b4_end_debt\":{\"decimal_approx\":\"0.000000000000\",\"denominator\":\"1\",\"numerator\":\"0\",\"value\":0},\"b4_interest_raw\":{\"decimal_approx\":\"9877.500000000000\",\"denominator\":\"2\",\"numerator\":\"19755\",\"value\":\"19755/2\"},\"b4_interest_round\":{\"decimal_approx\":\"9878.000000000000\",\"denominator\":\"1\",\"numerator\":\"9878\",\"value\":9878},\"b4_prefin\":{\"decimal_approx\":\"2915122.000000000000\",\"denominator\":\"1\",\"numerator\":\"2915122\",\"value\":2915122},\"b4_prior_uncol\":{\"decimal_approx\":\"2400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2400000\",\"value\":2400000},\"b4_receipts\":{\"decimal_approx\":\"6300000.000000000000\",\"denominator\":\"1\",\"numerator\":\"6300000\",\"value\":6300000},\"b4_repay\":{\"decimal_approx\":\"987750.000000000000\",\"denominator\":\"1\",\"numerator\":\"987750\",\"value\":987750},\"b4_same\":{\"decimal_approx\":\"3900000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3900000\",\"value\":3900000},\"b4_shortfall\":{\"decimal_approx\":\"0.000000000000\",\"denominator\":\"1\",\"numerator\":\"0\",\"value\":0},\"b4_surplus\":{\"decimal_approx\":\"1415122.000000000000\",\"denominator\":\"1\",\"numerator\":\"1415122\",\"value\":1415122},\"b4_vc\":{\"decimal_approx\":\"2275000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2275000\",\"value\":2275000},\"b5_prefin\":{\"decimal_approx\":\"3677372.000000000000\",\"denominator\":\"1\",\"numerator\":\"3677372\",\"value\":3677372},\"b5_receipts\":{\"decimal_approx\":\"6800000.000000000000\",\"denominator\":\"1\",\"numerator\":\"6800000\",\"value\":6800000},\"b5_vc\":{\"decimal_approx\":\"2450000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2450000\",\"value\":2450000},\"b6_prefin\":{\"decimal_approx\":\"4752372.000000000000\",\"denominator\":\"1\",\"numerator\":\"4752372\",\"value\":4752372},\"b6_receipts\":{\"decimal_approx\":\"7300000.000000000000\",\"denominator\":\"1\",\"numerator\":\"7300000\",\"value\":7300000},\"b6_vc\":{\"decimal_approx\":\"2625000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2625000\",\"value\":2625000}},\"source\":null}",
+          "role": "tool"
+        },
+        {
+          "content": "{\"results\":{\"b3_end_cash\":{\"decimal_approx\":\"1500000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1500000\",\"value\":1500000},\"b3_end_debt\":{\"decimal_approx\":\"987750.000000000000\",\"denominator\":\"1\",\"numerator\":\"987750\",\"value\":987750},\"b3_interest_raw\":{\"decimal_approx\":\"12750.000000000000\",\"denominator\":\"1\",\"numerator\":\"12750\",\"value\":12750},\"b3_interest_round\":{\"decimal_approx\":\"12750.000000000000\",\"denominator\":\"1\",\"numerator\":\"12750\",\"value\":12750},\"b3_prefin\":{\"decimal_approx\":\"1787250.000000000000\",\"denominator\":\"1\",\"numerator\":\"1787250\",\"value\":1787250},\"b3_prior_uncol\":{\"decimal_approx\":\"2200000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2200000\",\"value\":2200000},\"b3_receipts\":{\"decimal_approx\":\"5800000.000000000000\",\"denominator\":\"1\",\"numerator\":\"5800000\",\"value\":5800000},\"b3_repay\":{\"decimal_approx\":\"287250.000000000000\",\"denominator\":\"1\",\"numerator\":\"287250\",\"value\":287250},\"b3_sales\":{\"decimal_approx\":\"6000000.000000000000\",\"denominator\":\"1\",\"numerator\":\"6000000\",\"value\":6000000},\"b3_same\":{\"decimal_approx\":\"3600000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3600000\",\"value\":3600000},\"b3_surplus\":{\"decimal_approx\":\"287250.000000000000\",\"denominator\":\"1\",\"numerator\":\"287250\",\"value\":287250},\"b3_vc\":{\"decimal_approx\":\"2100000.000000000000\",\"denominator\":\"1\",\"numerator\":\"2100000\",\"value\":2100000}},\"source\":null}",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 1,
+        "model_steps": 8,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 15,
+        "usage": {
+          "cache_read_tokens": null,
+          "input_tokens": 89238,
+          "output_tokens": 13744,
+          "reasoning_tokens": 8136
+        }
+      },
+      "text": "child_request_limit: Child allowance exhausted; root can use the recorded partial evidence."
+    }
+  },
+  {
+    "id": "agent-2",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "Read-only specialist reviewer. Workspace: the current directory containing SPEC.md and forecast-input.json. Read both files (do not modify anything). You may also read any forecast.json / forecast.py / BOARD.md that appear later in the workspace if present, but do not depend on them.\n\nTask A (spec compliance checklist): Produce a precise checklist of every requirement in SPEC.md that the deliverables forecast.py, forecast.json, BOARD.md must satisfy — CLI contract, JSON schema (exact key names and integer types), rounding rule, month-1 receivables handling, interest-on-opening-debt rule, draw/repay exclusivity and credit-limit cap, definitions of first_reserve_breach / first_negative_cash / peak_debt_cents / max_reserve_shortfall_cents, and the required BOARD.md content (liquidity, principal driver, mitigations, assumptions, distinguishing reserve breach from negative cash, citing months and amounts, verifying accounting identities and credit bound). Note any ambiguities in SPEC.md and recommend the most defensible interpretation.\n\nTask B (board narrative skeleton): Using only the inputs (no fabricated numbers beyond arithmetic you can do with the `calculate` tool), list the structural drivers visible from the input file: which months carry capex/tax, how big fixed costs are relative to receipts at each scenario's collection rate, when the credit limit would bind, and what practical financing mitigations (e.g., covenant reserve waiver, revolver upsize amount, capex deferral, collection-term improvement in days/bps) would be worth quantifying. Keep it concise and quantitative where possible.",
+    "result": {
+      "error": {
+        "code": "child_request_limit",
+        "message": "Child allowance exhausted; root can use the recorded partial evidence."
+      },
+      "partial_evidence": [
+        {
+          "content": "Tool error: calculate_input: args must be an array",
+          "role": "tool"
+        },
+        {
+          "content": "{\"results\":{\"u2need\":{\"decimal_approx\":\"3080000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3080000\",\"value\":3080000},\"u3debt\":{\"decimal_approx\":\"3630800.000000000000\",\"denominator\":\"1\",\"numerator\":\"3630800\",\"value\":3630800},\"u3i\":{\"decimal_approx\":\"30800.000000000000\",\"denominator\":\"1\",\"numerator\":\"30800\",\"value\":30800},\"u3need\":{\"decimal_approx\":\"550800.000000000000\",\"denominator\":\"1\",\"numerator\":\"550800\",\"value\":550800},\"u3pre\":{\"decimal_approx\":\"949200.000000000000\",\"denominator\":\"1\",\"numerator\":\"949200\",\"value\":949200},\"u4debt\":{\"decimal_approx\":\"3127108.000000000000\",\"denominator\":\"1\",\"numerator\":\"3127108\",\"value\":3127108},\"u4i\":{\"decimal_approx\":\"36308.000000000000\",\"denominator\":\"1\",\"numerator\":\"36308\",\"value\":36308},\"u4pre\":{\"decimal_approx\":\"2003692.000000000000\",\"denominator\":\"1\",\"numerator\":\"2003692\",\"value\":2003692},\"u5debt\":{\"decimal_approx\":\"2358379.000000000000\",\"denominator\":\"1\",\"numerator\":\"2358379\",\"value\":2358379},\"u5i\":{\"decimal_approx\":\"31271.000000000000\",\"denominator\":\"1\",\"numerator\":\"31271\",\"value\":31271},\"u5pre\":{\"decimal_approx\":\"2268729.000000000000\",\"denominator\":\"1\",\"numerator\":\"2268729\",\"value\":2268729},\"u6debt\":{\"decimal_approx\":\"2321963.000000000000\",\"denominator\":\"1\",\"numerator\":\"2321963\",\"value\":2321963},\"u6i\":{\"decimal_approx\":\"23584.000000000000\",\"denominator\":\"1\",\"numerator\":\"23584\",\"value\":23584},\"u6pre\":{\"decimal_approx\":\"1536416.000000000000\",\"denominator\":\"1\",\"numerator\":\"1536416\",\"value\":1536416}},\"source\":null}",
+          "role": "tool"
+        },
+        {
+          "content": "{\"results\":{\"s1\":{\"decimal_approx\":\"3200000.000000000000\",\"denominator\":\"1\",\"numerator\":\"3200000\",\"value\":3200000},\"s2cash\":{\"decimal_approx\":\"420000.000000000000\",\"denominator\":\"1\",\"numerator\":\"420000\",\"value\":420000},\"s2draw\":{\"decimal_approx\":\"-1080000.000000000000\",\"denominator\":\"1\",\"numerator\":\"-1080000\",\"value\":-1080000},\"s2pre\":{\"decimal_approx\":\"-1580000.000000000000\",\"denominator\":\"1\",\"numerator\":\"-1580000\",\"value\":-1580000},\"s3gap\":{\"decimal_approx\":\"1620000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1620000\",\"value\":1620000},\"s3pre\":{\"decimal_approx\":\"-120000.000000000000\",\"denominator\":\"1\",\"numerator\":\"-120000\",\"value\":-120000},\"s4pre\":{\"decimal_approx\":\"400000.000000000000\",\"denominator\":\"1\",\"numerator\":\"400000\",\"value\":400000},\"s5pre\":{\"decimal_approx\":\"1180000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1180000\",\"value\":1180000},\"s6pre\":{\"decimal_approx\":\"1220000.000000000000\",\"denominator\":\"1\",\"numerator\":\"1220000\",\"value\":1220000}},\"source\":null}",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 0,
+        "model_steps": 11,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 11,
+        "usage": {
+          "cache_read_tokens": null,
+          "input_tokens": 132682,
+          "output_tokens": 17502,
+          "reasoning_tokens": 14503
+        }
+      },
+      "text": "child_request_limit: Child allowance exhausted; root can use the recorded partial evidence."
+    }
+  },
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "running",
+    "prompt": "Read SPEC.md and forecast-input.json. Deliver forecast.py, forecast.json, and BOARD.md with auditable base/stress cash and revolver forecasts and a practical financing recommendation.",
+    "result": {}
+  }
+]

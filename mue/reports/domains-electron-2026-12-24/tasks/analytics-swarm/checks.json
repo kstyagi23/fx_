@@ -1,0 +1,47 @@
+{
+  "passed": 8,
+  "total": 8,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "deliverable:analyze.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "deliverable:analysis.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "deliverable:BRIEF.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "submitted-output",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "original-input-cli:exit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "original-input-cli:values",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "changed-input-cli:exit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "changed-input-cli:values",
+      "passed": true,
+      "detail": []
+    }
+  ]
+}

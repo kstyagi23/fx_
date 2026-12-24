@@ -1,0 +1,12 @@
+{
+  "original-input-cli": {
+    "exit_code": 0,
+    "stdout": "rows_read=31 duplicates_removed=4 excluded={'non_settled': 3, 'out_of_period': 2, 'unsupported_currency': 2} included_events=20 sale_orders=14 gross_usd_cents=98801 refund_usd_cents=17678 net_usd_cents=81123\n",
+    "stderr": ""
+  },
+  "changed-input-cli": {
+    "exit_code": 0,
+    "stdout": "rows_read=33 duplicates_removed=5 excluded={'non_settled': 3, 'out_of_period': 2, 'unsupported_currency': 2} included_events=21 sale_orders=15 gross_usd_cents=99221 refund_usd_cents=17678 net_usd_cents=81543\n",
+    "stderr": ""
+  }
+}

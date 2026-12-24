@@ -1,0 +1,186 @@
+[
+  {
+    "id": "agent-1",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "You are an arithmetic verifier for a read-only evidence audit. Workspace contains SPEC.md and sources/S1.md .. sources/S6.md. Read SPEC.md, sources/S1.md, sources/S2.md, sources/S3.md, sources/S4.md.\n\nUsing the calculate tool (exact arithmetic, show decimals to 4 places) compute and report:\n1. S1 high-burnout proportions: 24/240 intervention, 48/240 control (as percentages).\n2. Absolute risk reduction in percentage points; risk ratio; relative risk reduction percent.\n3. Odds ratio (24*192)/(48*216).\n4. A NAIVE individual-level 95% CI for the risk ratio on the log scale using SE = sqrt(1/24 - 1/240 + 1/48 - 1/240) and z=1.96 — explicitly label it naive/invalid under cluster randomization.\n5. Consistency check: if output per paid hour rises 9% while paid hours fall from 40 to 32, what total weekly output would that imply (1.09 * 0.80)? Compare to S1's reported total weekly output change of -3% with 95% CI [-8%, +2%].\n6. S2: attrition (320/500 follow-up response, percent lost) and stress change 4.1 -> 3.4 (absolute and percent relative change).\n7. S3: sick days 3.2 -> 2.6 (absolute and percent change).\n8. S4: is -4% with 95% CI [-11%, +3%] compatible with a prespecified -5% noninferiority margin? Explain in terms of which confidence bound must lie inside the margin. Also report how far the lower bound exceeds the margin in percentage points.\n\nReport each result as an exact decimal with a one-line interpretation. Flag anything in the sources that looks internally inconsistent or that cannot be computed from the packet. Do not write any files. Be concise.",
+    "result": {
+      "error": {
+        "code": "child_request_limit",
+        "message": "Child allowance exhausted; root can use the recorded partial evidence."
+      },
+      "partial_evidence": [
+        {
+          "content": "Tool error: calculate_number: invalid decimal",
+          "role": "tool"
+        },
+        {
+          "content": "Tool error: calculate_input: invalid type: string \"{\\\"exp_lower\\\": {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [-1.1493124, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 2]}, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 3]}, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 4]}, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 5]}, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 6]}, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 7]}, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 8]}, {\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1.1493124, 9]}, \\\"0.895927001921\\\"]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}\", expected a map",
+          "role": "tool"
+        },
+        {
+          "content": "{\"results\":{\"R10\":{\"decimal_approx\":\"0.905524016612\",\"denominator\":\"825000000000000\",\"numerator\":\"747057313704961\",\"value\":\"747057313704961/825000000000000\"},\"R11\":{\"decimal_approx\":\"0.904223966667\",\"denominator\":\"30000000\",\"numerator\":\"27126719\",\"value\":\"27126719/30000000\"},\"R9\":{\"decimal_approx\":\"0.895927001921\",\"denominator\":\"20625000000000000000000\",\"numerator\":\"18478494414620495952959\",\"value\":\"18478494414620495952959/20625000000000000000000\"}},\"source\":null}",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 0,
+        "model_steps": 12,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 22,
+        "usage": {
+          "cache_read_tokens": null,
+          "input_tokens": 117135,
+          "output_tokens": 14460,
+          "reasoning_tokens": 10670
+        }
+      },
+      "text": "child_request_limit: Child allowance exhausted; root can use the recorded partial evidence."
+    }
+  },
+  {
+    "id": "agent-2",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "You are a causal-inference reviewer for a read-only evidence audit. Read SPEC.md and all six files sources/S1.md through sources/S6.md.\n\nDeliver a concise critical review (no file writes) covering:\n1. The newsletter S5 claims: \"two independent trials\", \"burnout halves\", \"no productivity loss\", and its use of S2's revenue rise. Assess each claim strictly against S1-S4 and S6. State exactly how many independent primary studies with concurrent control groups exist in the packet, and what S6 actually is.\n2. Whether any productivity/throughput outcome across S1, S3, S4, S2 can legitimately be pooled in a meta-analysis. Enumerate the endpoint definitions, directions, intervals, and design differences that block pooling. Note explicitly where endpoints are per-paid-hour vs per-FTE-worker vs total weekly, and any denominators.\n3. Confounding and design limitations in S2 (self-selection, no control, seasonality/inflation/hiring/co-interventions) and S3 (manager-selected adoption, matching variables, unmeasured management differences, unmeasured queue waits and outsourced overflow -> work shifting off the measured denominator).\n4. Attrition: S2 nonresponse (320/500) and S6 (430/480 survey at month 12, crossover, no concurrent untreated group).\n5. Whether S4 establishes noninferiority given a prespecified -5% margin and estimate -4% (95% CI -11% to +3%). Also address the 1-vs-1 injury events and what cannot be inferred, plus overtime +18% and labor cost per unit +12% as markers of hidden cost/capacity substitution.\n6. Limits on generalizing from volunteer office staff (S1) to contact-center and warehouse work.\n7. Recommend whether the employer's four-day-week decision should be \"pilot\", \"rollout\", or \"reject\", and propose a proportionate pilot design: arms/stratification by job family, duration, prespecified primary endpoints per job family, minimum detectable effect considerations, decision metrics, and EXPLICIT prespecified continue/stop criteria. Include the point that cluster-level randomization requires cluster-level analysis, and that a naive individual-level test would be invalid.\n\nUse short labeled bullets. Do not invent external evidence or numbers not derivable from the six sources. Be concise but specific.",
+    "result": {
+      "error": {
+        "code": "child_request_limit",
+        "message": "Child allowance exhausted; root can use the recorded partial evidence."
+      },
+      "partial_evidence": [
+        {
+          "content": "## Critical review — four-day-week evidence packet\n\nAll figures below are computed from S1–S6 only; derived arithmetic is labeled.\n\n---\n\n### 1. S5 newsletter claims\n\n- **\"Two independent trials\"** — false. S5 cites S1 and S6; S6 is the month-12 follow-up of *the same* 480 workers and 24 office teams as S1, with the original controls crossed over at month 6 [S1][S6]. S6 is a single-arm, post-crossover descriptive survey, not a trial, and S5's \"replication\" label is unsupported [S6].\n- **Count of independent primary studies in the packet: 4** — S1, S2, S3, S4 (mutually non-overlapping participants [S1][S2][S3][S4]).\n  - **With a concurrent control group: 3** — S1, S3, S4.\n  - **Randomized (with concurrent control): 2** — S1 (cluster-RCT, 24 teams) and S4 (cluster-randomized, 8 teams).\n  - S3 has a concurrent comparison but managers selected adoption (matched, non-random); S2 has no control at all.\n  - **S6 is a follow-up/extended observation of S1**, not a new study; **S5 reports no data of its own.**\n- **\"Burnout halves\"** — supported only by one office contrast in S1: 24/240 = **10.0%** vs 48/240 = **20.0%** high burnout at month 6 → ARR **10.0 pp**, RR **0.50**, RRR **50%**. Caveats: the **cluster-adjusted interval is not reported**; with 24 clusters × 20 workers, a small ICC shrinks effective n materially (derived deff = 1+(m−1)ρ ≈ **1.19 / 1.95 / 2.90** at ρ = 0.01 / 0.05 / 0.10 → effective n per arm ≈ 202 / 123 / 83). A naive individual-level interval for RR 0.50 is ≈ 0.32–0.79 and is **invalid** (ignores clustering); it must not be quoted. \"Halves burnout\" generalizes one office sample in three **volunteer** firms to all burnout and all job families; S3/S4 report no burnout endpoint.\n- **\"No productivity loss\"** — unsupported and partly contradicted. S1's total weekly output was **−3%, 95% CI [−8%, +2%]**, and **no superiority or noninferiority margin was prespecified** [S1]; the CI admits a l\n[Message excerpt; complete agent results remain in the run record.]",
+          "role": "assistant"
+        },
+        {
+          "content": "{\"results\":{\"check_sq\":{\"decimal_approx\":\"0.054166511169\",\"denominator\":\"1000000000000\",\"numerator\":\"54166511169\",\"value\":\"54166511169/1000000000000\"},\"half_width\":{\"decimal_approx\":\"0.456164520000\",\"denominator\":\"25000000\",\"numerator\":\"11404113\",\"value\":\"11404113/25000000\"},\"lower_ln\":{\"decimal_approx\":\"-0.236982000000\",\"denominator\":\"500000\",\"numerator\":\"-118491\",\"value\":\"-118491/500000\"},\"se_lnRR\":{\"decimal_approx\":\"0.054166666667\",\"denominator\":\"240\",\"numerator\":\"13\",\"value\":\"13/240\"}},\"source\":null}",
+          "role": "tool"
+        },
+        {
+          "content": "Tool error: calculate_input: invalid type: string \"{\\\"se_lnRR_crude\\\": {\\\"op\\\": \\\"add\\\", \\\"args\\\": [{\\\"op\\\": \\\"sub\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [1, 24]}, {\\\"op\\\": \\\"div\\\", \\\"args\\\": [1, 240]}]}, {\\\"op\\\": \\\"sub\\\", \\\"args\\\": [{\\\"op\\\": \\\"div\\\", \\\"args\\\": [1, 48]}, {\\\"op\\\": \\\"div\\\", \\\"args\\\": [1, 240]}]}]}, \\\"lnRR\\\": {\\\"op\\\": \\\"mul\\\", \\\"args\\\": [{\\\"op\\\": \\\"add\\\", \\\"args\\\": [1, {\\\"op\\\": \\\"div\\\", \\\"args\\\": [-1, 2]}]}, 0.693147180569}]}\", expected a map",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 1,
+        "model_steps": 10,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 13,
+        "usage": {
+          "cache_read_tokens": null,
+          "input_tokens": 80994,
+          "output_tokens": 13718,
+          "reasoning_tokens": 7089
+        }
+      },
+      "text": "child_request_limit: Child allowance exhausted; root can use the recorded partial evidence."
+    }
+  },
+  {
+    "id": "agent-3",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "Read SPEC.md, sources/S1.md-S6.md, evidence.json, and REPORT.md. Audit only. Verify every required evidence.json field and numeric value against the sources; check REPORT.md arithmetic and factual claims (S1 risks/ARR/RR/RRR, S2 attrition, S3 CI/denominator, S4 margin gap, S6 overlap). Flag any material error, unsupported inference, or missing SPEC requirement. Be concise: list pass/fail items and exact corrections if needed. Do not write files.",
+    "result": {
+      "error": {
+        "code": "finalization_reserve",
+        "message": "remaining capacity is reserved for root integration and delivery"
+      },
+      "partial_evidence": [
+        {
+          "content": "Tool error: calculate_number: invalid fraction numerator",
+          "role": "tool"
+        },
+        {
+          "content": "# Board briefing: paid four-day week — evidence audit\n\n**Bottom line.** The packet does not support organization-wide rollout. It supports a time-boxed, controlled pilot with pre-specified decision rules, because benefits are plausible in office work while output, cost, and safety risks in operational roles remain unresolved. [S1][S3][S4]\n\n## What S1 shows\n\nS1 cluster-randomized 24 office teams (480 workers; 240 per arm) for six months. High burnout at month six occurred in 24/240 = **10.0%** of intervention workers and 48/240 = **20.0%** of controls. The arm-level absolute risk reduction is **10.0 percentage points**, the risk ratio is 0.10/0.20 = **0.50**, and the relative risk reduction is **50%**. These are simple descriptive proportions. Because allocation was by team, a naive individual-level test or confidence interval would overstate precision; the cluster-adjusted interval and intracluster correlation are not reported, so adjusted uncertainty cannot be reproduced. The 50% figure is therefore a descriptive contrast, not a precisely established population effect. [S1]\n\n## Productivity: per hour versus per week\n\nS1 reports a **+9% increase in average output per paid hour**, but **total weekly output changed −3% (95% CI −8% to +2%)**. These endpoints use different operational measures and were not algebraically derived from a common numerator. Indeed, mechanically applying the per-hour gain to 20% fewer paid hours gives 1.09 × 0.80 = 0.872, or −12.8%, which is inconsistent with the reported −3%. One must not infer maintained weekly output from the per-hour gain, and no superiority or noninferiority margin was prespecified for total output. S1's error rates (1.8 versus 1.7 per 100 tasks) have no reported precision. [S1]\n\nThe studies cannot be pooled into a single productivity effect: S1, S3, and S4 measure different outcomes and denominators over different durations, S1's burnout contrast lacks an adjusted interval, S2 \n[Message excerpt; complete agent results remain in the run record.]",
+          "role": "tool"
+        },
+        {
+          "content": "{\n  \"packet\": {\n    \"scope\": \"Six synthetic research abstracts (sources/S1.md-S6.md); no external evidence used.\",\n    \"intervention\": \"32 paid hours over four days at unchanged weekly pay\",\n    \"comparator\": \"usual 40 paid hours (a 20% reduction in paid hours)\"\n  },\n  \"s1\": {\n    \"intervention_risk\": 0.1,\n    \"control_risk\": 0.2,\n    \"absolute_risk_reduction_pp\": 10.0,\n    \"risk_ratio\": 0.5,\n    \"relative_risk_reduction_percent\": 50.0,\n    \"intervention_risk_percent\": 10.0,\n    \"control_risk_percent\": 20.0,\n    \"control_events\": 48,\n    \"control_n\": 240,\n    \"intervention_events\": 24,\n    \"intervention_n\": 240,\n    \"odds_ratio\": 0.444444,\n    \"naive_individual_level_risk_ratio_ci95\": [0.3169, 0.789],\n    \"naive_test_valid\": false,\n    \"naive_test_note\": \"Descriptive only. S1 randomized 24 teams (clusters of 20 workers); the cluster-adjusted interval is not reported and no ICC is given, so an individual-level test would be invalid and is not the study's inferential result.\",\n    \"output_per_paid_hour_change_percent\": 9.0,\n    \"total_weekly_output_change_percent\": -3.0,\n    \"total_weekly_output_ci95_percent\": [-8.0, 2.0],\n    \"total_output_margin_prespecified\": false,\n    \"implied_total_output_if_endpoints_shared_numerator_percent\": -12.8,\n    \"implied_total_output_arithmetic\": \"1.09 * (32/40) = 0.872\",\n    \"endpoints_algebraically_linked\": false,\n    \"error_rate_per_100_tasks\": {\"intervention\": 1.8, \"control\": 1.7, \"precision_reported\": false},\n    \"design\": \"cluster-randomized (24 office teams, 480 workers) in three volunteer firms, 6 months\",\n    \"populations\": \"office staff\"\n  },\n  \"s3\": {\n    \"answered_calls_per_fte_worker_change_percent\": -6.0,\n    \"ci95_percent\": [-9.0, -3.0],\n    \"endpoint_denominator\": \"per full-time-equivalent worker over 3 months; not per paid hour\",\n    \"sick_days_per_worker\": {\"adopting\": 2.6, \"baseline\": 3.2, \"absolute_change\": -0.6, \"relative_change_percent\": -18.75, \"control_contrast_reported\": false},\n\n[Message excerpt; complete agent results remain in the run record.]",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 0,
+        "model_steps": 4,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 11,
+        "usage": {
+          "cache_read_tokens": null,
+          "input_tokens": 22306,
+          "output_tokens": 8057,
+          "reasoning_tokens": 7378
+        }
+      },
+      "text": "finalization_reserve: remaining capacity is reserved for root integration and delivery"
+    }
+  },
+  {
+    "id": "agent-4",
+    "parent": "root",
+    "level": 2,
+    "status": "failed",
+    "prompt": "Read SPEC.md, sources/S1.md-S6.md, evidence.json, and REPORT.md. Audit REPORT.md as a board deliverable: required SPEC elements, clarity, causal caution (cluster randomization, noninferiority vs nonsignificance, no safety inference from one injury/arm, S5 rebuttal, overlap/confounding/attrition/endpoint differences/generalization), and proportionality of the pilot recommendation with metrics and explicit continue/stop criteria. Flag any material omission or misleading wording. Be concise and do not write files.",
+    "result": {
+      "error": {
+        "code": "finalization_reserve",
+        "message": "remaining capacity is reserved for root integration and delivery"
+      },
+      "partial_evidence": [
+        {
+          "content": "{\"artifact_hashes\":{\"output_0\":{\"bytes\":6984,\"path\":\"evidence.json\",\"sha256\":\"634396950c288474794a0f45391f40199e3d29e457e260095589f662297b40bd\"},\"output_1\":{\"bytes\":5894,\"path\":\"REPORT.md\",\"sha256\":\"4d6d6a6c79566f1cc28da4a61f94ead6267d106b40032a53d96a03b987e3e589\"},\"source_0\":{\"bytes\":1149,\"path\":\"sources/S1.md\",\"sha256\":\"1de1dc55e770549a4f693c78bdca7897c76ba39462b9e9e7629950fb5c95b325\"},\"source_1\":{\"bytes\":709,\"path\":\"sources/S2.md\",\"sha256\":\"aff29265f2185d617b057a68c47312d57521a437148261f303799243a686957b\"},\"source_2\":{\"bytes\":734,\"path\":\"sources/S3.md\",\"sha256\":\"7b16af3444a03db5d7d07c9ec99742847e63f0be22f2322a821e6a0d12bd911f\"},\"source_3\":{\"bytes\":709,\"path\":\"sources/S4.md\",\"sha256\":\"3568dffeca2388b9968b805e10d79ab9bc638b037861b9fd5f115d2ec0a759bf\"},\"source_4\":{\"bytes\":427,\"path\":\"sources/S5.md\",\"sha256\":\"940a253e1a41ffb58559863a9d2bd8812a9521f7278be4cf3e906f68855ef1a6\"},\"source_5\":{\"bytes\":555,\"path\":\"sources/S6.md\",\"sha256\":\"84224b5caf1d312f8f114365a1f54a81074f9d6ebefc6c92d062df002f670743\"},\"source_6\":{\"bytes\":2093,\"path\":\"SPEC.md\",\"sha256\":\"4cadb0b4e0c896e3f4dc08d444e9528aa1ae27fa3406faf9cee223de1f892c3b\"}},\"contract_sha256\":\"3b59b1c452fe660bf197e59744109758badfab8dccfb12f97a635bd3f102619a\",\"errors\":[],\"facts\":{},\"scope\":\"Only the explicitly configured artifact, assertion and arithmetic checks.\",\"status\":\"verified\"}",
+          "role": "tool"
+        },
+        {
+          "content": "import json, math\nfrom decimal import Decimal, ROUND_HALF_UP\n\nout = {}\ndef pct(x): return round(x * 100, 4)\n\nri = 24 / 240\nrc = 48 / 240\nout[\"s1_int_pct\"] = pct(ri)\nout[\"s1_ctl_pct\"] = pct(rc)\nout[\"s1_arr_pp\"] = round((rc - ri) * 100, 4)\nout[\"s1_rr\"] = round(ri / rc, 6)\nout[\"s1_rrr_pct\"] = round((1 - ri / rc) * 100, 4)\nout[\"s1_or\"] = round((24 * 192) / (48 * 216), 6)\n# naive individual-level CI on log RR (NOT valid under cluster randomization)\nse = math.sqrt(1 / 24 - 1 / 240 + 1 / 48 - 1 / 240)\nout[\"naive_se_logrr\"] = round(se, 6)\nout[\"naive_rr_ci95\"] = [round(math.exp(math.log(0.5) - 1.96 * se), 4),\n                        round(math.exp(math.log(0.5) + 1.96 * se), 4)]\n# baseline-adjusted risk ratio implied if naive is descriptive only\nout[\"s1_implied_total_if_numerator_linked\"] = round(1.09 * 0.80, 4)\nout[\"s1_implied_total_pct\"] = round((1.09 * 0.80 - 1) * 100, 4)\nout[\"s1_observed_total_pct\"] = -3.0\nout[\"s1_total_ci\"] = [-8.0, 2.0]\n# per-paid-hour gain consistent with observed -3% total\nout[\"s1_per_hour_implied_by_minus3_total\"] = round(0.97 / 0.80, 4)\n\nout[\"s2_response_pct\"] = pct(320 / 500)\nout[\"s2_lost_pct\"] = pct(1 - 320 / 500)\nout[\"s2_stress_abs\"] = round(3.4 - 4.1, 4)\nout[\"s2_stress_rel_pct\"] = round((3.4 - 4.1) / 4.1 * 100, 4)\nout[\"s3_sick_abs\"] = round(2.6 - 3.2, 4)\nout[\"s3_sick_rel_pct\"] = round((2.6 - 3.2) / 3.2 * 100, 4)\nout[\"s3_calls_ci\"] = [-9.0, -3.0]\nout[\"s3_per_paid_hour_implied_if_per_worker\"] = round(0.94 / 0.80, 4)\nout[\"s4_est\"] = -4.0\nout[\"s4_ci\"] = [-11.0, 3.0]\nout[\"s4_margin\"] = -5.0\nout[\"s4_lower_bound_misses_margin_by_pp\"] = round(-11 - (-5), 4)\nout[\"s6_retention_pct\"] = pct(430 / 480)\nout[\"hours_reduction_pct\"] = pct((32 - 40) / 40)\nprint(json.dumps(out, indent=2))\n",
+          "role": "tool"
+        },
+        {
+          "content": "{\"entries\":[{\"kind\":\"file\",\"name\":\"compute.py\"}],\"truncated\":false}",
+          "role": "tool"
+        }
+      ],
+      "result": {
+        "compactions": 1,
+        "model_steps": 7,
+        "stop_reason": "cancelled",
+        "text": "",
+        "tool_calls": 14,
+        "usage": {
+          "cache_read_tokens": null,
+          "input_tokens": 66692,
+          "output_tokens": 13096,
+          "reasoning_tokens": 11627
+        }
+      },
+      "text": "finalization_reserve: remaining capacity is reserved for root integration and delivery"
+    }
+  },
+  {
+    "id": "root",
+    "parent": null,
+    "level": 1,
+    "status": "completed",
+    "prompt": "Read SPEC.md and all six source files. Deliver evidence.json and REPORT.md: independently audit the numeric and causal claims and recommend a defensible four-day-week policy using only this evidence packet.",
+    "result": {
+      "compactions": 2,
+      "model_steps": 17,
+      "stop_reason": "end_turn",
+      "text": "Completed the packet audit and delivered both artifacts:\n\n- **`evidence.json`** — 6,984 bytes; SHA-256 `634396950c288474794a0f45391f40199e3d29e457e260095589f662297b40bd`\n- **`REPORT.md`** — 5,894 bytes; SHA-256 `4d6d6a6c79566f1cc28da4a61f94ead6267d106b40032a53d96a03b987e3e589`; 864 words (within the 900-word limit)\n\n`task_check` returned **verified** with **no errors** against the required pointers, arithmetic, and report contract.\n\nKey audited findings:\n- S1 descriptive results: **10.0% vs 20.0%** high burnout; **ARR 10.0 percentage points**, **RR 0.50**, **RRR 50%**. Uncertainty is not reproduced because the cluster-adjusted interval and ICC are unreported; a naive individual-level interval is invalid for this cluster-randomized design.\n- S1's **+9% output per paid hour** and **−3% total weekly output** use different operational endpoints and cannot be treated as algebraically interchangeable.\n- S1–S4 are four independent primary studies, but productivity outcomes **cannot be pooled** because measures, denominators, durations, and contrasts differ.\n- S4 does **not** establish warehouse noninferiority: the 95% CI lower bound (−11%) misses the prespecified −5% margin by 6 percentage points.\n- S6 is a follow-up of S1, not independent replication; S5 provides no data and makes unsupported causal claims.\n- Recommendation: **pilot** — not organization-wide rollout — with cluster-randomized evaluation, prespecified continue/stop criteria, and prospective operational guardrails.\n\nUnresolved evidence limitations remain explicitly documented: adjusted uncertainty for S1, productivity/safety transfer to non-office roles, and the lack of noninferiority for warehouse throughput. The delegated reviewers were interrupted by the finalization reserve before returning full reports, so their partial observations were treated as unverified and reconciled against `task_check` and the source files.",
+      "tool_calls": 34,
+      "usage": {
+        "cache_read_tokens": null,
+        "input_tokens": 180528,
+        "output_tokens": 18699,
+        "reasoning_tokens": 7566
+      }
+    }
+  }
+]

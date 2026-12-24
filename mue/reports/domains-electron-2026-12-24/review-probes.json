@@ -1,0 +1,5029 @@
+{
+  "scope": "Post-measurement reviewer probes on copies, using the same cases for both reports. Original artifacts, primary checks, and resource windows remain unchanged. A missing artifact is unavailable, not a passed or failed probe.",
+  "probes": {
+    "software-standalone:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "available": true,
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "passed": true
+    },
+    "software-swarm:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "available": true,
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "passed": true
+    },
+    "logistics-standalone:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "logistics-swarm:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "logistics-standalone:vehicle_order": {
+      "reason": "Input vehicle order must not change the required V1-then-V2 output or tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            10,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            11,
+            0,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            13,
+            7,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            19,
+            14,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            18,
+            20,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            24,
+            23,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            15,
+            12,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          },
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          },
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "exit_code": 0,
+      "mismatches": [
+        "$.routes[0].vehicle: expected 'V1', got 'V2'",
+        "$.routes[0].load: expected 9, got 7",
+        "$.routes[0].drive_minutes: expected 46, got 53",
+        "$.routes[0].return_minute: expected 65, got 84",
+        "$.routes[0].stops[0].customer: expected 'A', got 'F'",
+        "$.routes[0].stops[0].arrival: expected 10, got 26",
+        "$.routes[0].stops[0].start: expected 10, got 26",
+        "$.routes[0].stops[0].departure: expected 16, got 31",
+        "$.routes[0].stops[1].customer: expected 'C', got 'E'",
+        "$.routes[0].stops[1].arrival: expected 30, got 42",
+        "$.routes[0].stops[1].start: expected 30, got 45",
+        "$.routes[0].stops[1].departure: expected 38, got 52",
+        "$.routes[0].stops[2].customer: expected 'B', got 'D'",
+        "$.routes[0].stops[2].arrival: expected 47, got 60",
+        "$.routes[0].stops[2].start: expected 47, got 60",
+        "$.routes[0].stops[2].departure: expected 52, got 66",
+        "$.routes[1].vehicle: expected 'V2', got 'V1'",
+        "$.routes[1].load: expected 7, got 9",
+        "$.routes[1].drive_minutes: expected 53, got 46",
+        "$.routes[1].return_minute: expected 84, got 65",
+        "$.routes[1].stops[0].customer: expected 'F', got 'A'",
+        "$.routes[1].stops[0].arrival: expected 26, got 10",
+        "$.routes[1].stops[0].start: expected 26, got 10",
+        "$.routes[1].stops[0].departure: expected 31, got 16",
+        "$.routes[1].stops[1].customer: expected 'E', got 'C'",
+        "$.routes[1].stops[1].arrival: expected 42, got 30",
+        "$.routes[1].stops[1].start: expected 45, got 30",
+        "$.routes[1].stops[1].departure: expected 52, got 38",
+        "$.routes[1].stops[2].customer: expected 'D', got 'B'",
+        "$.routes[1].stops[2].arrival: expected 60, got 47",
+        "$.routes[1].stops[2].start: expected 60, got 47",
+        "$.routes[1].stops[2].departure: expected 66, got 52"
+      ],
+      "passed": false
+    },
+    "logistics-standalone:depot_index": {
+      "reason": "Permuting node labels and matching matrix rows/columns leaves the directed problem unchanged.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "A",
+          "DEPOT",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            11,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            10,
+            0,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            7,
+            13,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            14,
+            19,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            20,
+            18,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            23,
+            24,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            12,
+            15,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          },
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "finance-standalone:sales_factor_above_100_percent": {
+      "reason": "A sales multiplier of 11064 bps is valid; the specification does not cap sales_bps at 10000.",
+      "available": true,
+      "input": {
+        "opening_cash_cents": 4000000,
+        "opening_receivables_cents": 1600000,
+        "opening_debt_cents": 0,
+        "minimum_reserve_cents": 1500000,
+        "credit_limit_cents": 2000000,
+        "monthly_interest_bps": 100,
+        "variable_cost_bps": 3500,
+        "scenarios": {
+          "base": {
+            "sales_bps": 10000,
+            "same_month_collection_bps": 6000
+          },
+          "stress": {
+            "sales_bps": 11064,
+            "same_month_collection_bps": 4000
+          }
+        },
+        "months": [
+          {
+            "month": "2027-01",
+            "sales_cents": 5000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-02",
+            "sales_cents": 5500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 4800000,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-03",
+            "sales_cents": 6000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 800000
+          },
+          {
+            "month": "2027-04",
+            "sales_cents": 6500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-05",
+            "sales_cents": 7000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-06",
+            "sales_cents": 7500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 1000000
+          }
+        ]
+      },
+      "expected": {
+        "base": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5000000,
+              "receipts_cents": 4600000,
+              "variable_cost_cents": 1750000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4250000,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4250000,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 5500000,
+              "receipts_cents": 5300000,
+              "variable_cost_cents": 1925000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 225000,
+              "draw_cents": 1275000,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1275000,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6000000,
+              "receipts_cents": 5800000,
+              "variable_cost_cents": 2100000,
+              "interest_cents": 12750,
+              "prefinancing_cash_cents": 1787250,
+              "draw_cents": 0,
+              "repayment_cents": 287250,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 987750,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 6500000,
+              "receipts_cents": 6300000,
+              "variable_cost_cents": 2275000,
+              "interest_cents": 9878,
+              "prefinancing_cash_cents": 2915122,
+              "draw_cents": 0,
+              "repayment_cents": 987750,
+              "ending_cash_cents": 1927372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7000000,
+              "receipts_cents": 6800000,
+              "variable_cost_cents": 2450000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3677372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3677372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 7500000,
+              "receipts_cents": 7300000,
+              "variable_cost_cents": 2625000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4752372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4752372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1275000,
+          "max_reserve_shortfall_cents": 0
+        },
+        "stress": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5532000,
+              "receipts_cents": 3812800,
+              "variable_cost_cents": 1936200,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3276600,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3276600,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 6085200,
+              "receipts_cents": 5753280,
+              "variable_cost_cents": 2129820,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": -499940,
+              "draw_cents": 1999940,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1999940,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6638400,
+              "receipts_cents": 6306480,
+              "variable_cost_cents": 2323440,
+              "interest_cents": 19999,
+              "prefinancing_cash_cents": 2063041,
+              "draw_cents": 0,
+              "repayment_cents": 563041,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1436899,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 7191600,
+              "receipts_cents": 6859680,
+              "variable_cost_cents": 2517060,
+              "interest_cents": 14369,
+              "prefinancing_cash_cents": 3228251,
+              "draw_cents": 0,
+              "repayment_cents": 1436899,
+              "ending_cash_cents": 1791352,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7744800,
+              "receipts_cents": 7412880,
+              "variable_cost_cents": 2710680,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3893552,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3893552,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 8298000,
+              "receipts_cents": 7966080,
+              "variable_cost_cents": 2904300,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 5355332,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 5355332,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1999940,
+          "max_reserve_shortfall_cents": 0
+        }
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "invalid input: input.scenarios.stress: 'sales_bps' must be within 0..10000, got 11064\n"
+      },
+      "exit_code": 1,
+      "mismatches": [
+        "No readable output: FileNotFoundError"
+      ],
+      "passed": false
+    },
+    "analytics-standalone:fixed_reporting_window": {
+      "reason": "The reporting dates are fixed by SPEC, even if the FX file contains additional dates.",
+      "available": true,
+      "fixture_change": "Append 2026-11-04,USD,10000 to fx.csv.",
+      "expected": {
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 2,
+          "unsupported_currency": 2
+        },
+        "included_events": 20,
+        "sale_orders": 14,
+        "gross_usd_cents": 98801,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 81123,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 41667,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 28167
+          }
+        ]
+      },
+      "actual": {
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 2,
+          "unsupported_currency": 2
+        },
+        "included_events": 20,
+        "sale_orders": 14,
+        "gross_usd_cents": 98801,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 81123,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 41667,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 28167
+          }
+        ]
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "logistics-swarm:vehicle_order": {
+      "reason": "Input vehicle order must not change the required V1-then-V2 output or tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            10,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            11,
+            0,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            13,
+            7,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            19,
+            14,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            18,
+            20,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            24,
+            23,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            15,
+            12,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          },
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "logistics-swarm:depot_index": {
+      "reason": "Permuting node labels and matching matrix rows/columns leaves the directed problem unchanged.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "A",
+          "DEPOT",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            11,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            10,
+            0,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            7,
+            13,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            14,
+            19,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            20,
+            18,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            23,
+            24,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            12,
+            15,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          },
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 30,
+            "return_minute": 49,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 0,
+                "start": 0,
+                "departure": 6
+              },
+              {
+                "customer": "C",
+                "arrival": 20,
+                "start": 20,
+                "departure": 28
+              },
+              {
+                "customer": "B",
+                "arrival": 37,
+                "start": 37,
+                "departure": 42
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 51,
+            "return_minute": 86,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 22,
+                "start": 22,
+                "departure": 27
+              },
+              {
+                "customer": "E",
+                "arrival": 38,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 81,
+        "latest_return_minute": 86
+      },
+      "exit_code": 0,
+      "mismatches": [
+        "$.routes[0].drive_minutes: expected 46, got 30",
+        "$.routes[0].return_minute: expected 65, got 49",
+        "$.routes[0].stops[0].arrival: expected 10, got 0",
+        "$.routes[0].stops[0].start: expected 10, got 0",
+        "$.routes[0].stops[0].departure: expected 16, got 6",
+        "$.routes[0].stops[1].arrival: expected 30, got 20",
+        "$.routes[0].stops[1].start: expected 30, got 20",
+        "$.routes[0].stops[1].departure: expected 38, got 28",
+        "$.routes[0].stops[2].arrival: expected 47, got 37",
+        "$.routes[0].stops[2].start: expected 47, got 37",
+        "$.routes[0].stops[2].departure: expected 52, got 42",
+        "$.routes[1].drive_minutes: expected 53, got 51",
+        "$.routes[1].return_minute: expected 84, got 86",
+        "$.routes[1].stops[0].arrival: expected 26, got 22",
+        "$.routes[1].stops[0].start: expected 26, got 22",
+        "$.routes[1].stops[0].departure: expected 31, got 27",
+        "$.routes[1].stops[1].arrival: expected 42, got 38",
+        "$.total_drive_minutes: expected 99, got 81",
+        "$.latest_return_minute: expected 84, got 86"
+      ],
+      "passed": false
+    },
+    "finance-swarm:sales_factor_above_100_percent": {
+      "reason": "A sales multiplier of 11064 bps is valid; the specification does not cap sales_bps at 10000.",
+      "available": true,
+      "input": {
+        "opening_cash_cents": 4000000,
+        "opening_receivables_cents": 1600000,
+        "opening_debt_cents": 0,
+        "minimum_reserve_cents": 1500000,
+        "credit_limit_cents": 2000000,
+        "monthly_interest_bps": 100,
+        "variable_cost_bps": 3500,
+        "scenarios": {
+          "base": {
+            "sales_bps": 10000,
+            "same_month_collection_bps": 6000
+          },
+          "stress": {
+            "sales_bps": 11064,
+            "same_month_collection_bps": 4000
+          }
+        },
+        "months": [
+          {
+            "month": "2027-01",
+            "sales_cents": 5000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-02",
+            "sales_cents": 5500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 4800000,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-03",
+            "sales_cents": 6000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 800000
+          },
+          {
+            "month": "2027-04",
+            "sales_cents": 6500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-05",
+            "sales_cents": 7000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-06",
+            "sales_cents": 7500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 1000000
+          }
+        ]
+      },
+      "expected": {
+        "base": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5000000,
+              "receipts_cents": 4600000,
+              "variable_cost_cents": 1750000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4250000,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4250000,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 5500000,
+              "receipts_cents": 5300000,
+              "variable_cost_cents": 1925000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 225000,
+              "draw_cents": 1275000,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1275000,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6000000,
+              "receipts_cents": 5800000,
+              "variable_cost_cents": 2100000,
+              "interest_cents": 12750,
+              "prefinancing_cash_cents": 1787250,
+              "draw_cents": 0,
+              "repayment_cents": 287250,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 987750,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 6500000,
+              "receipts_cents": 6300000,
+              "variable_cost_cents": 2275000,
+              "interest_cents": 9878,
+              "prefinancing_cash_cents": 2915122,
+              "draw_cents": 0,
+              "repayment_cents": 987750,
+              "ending_cash_cents": 1927372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7000000,
+              "receipts_cents": 6800000,
+              "variable_cost_cents": 2450000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3677372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3677372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 7500000,
+              "receipts_cents": 7300000,
+              "variable_cost_cents": 2625000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4752372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4752372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1275000,
+          "max_reserve_shortfall_cents": 0
+        },
+        "stress": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5532000,
+              "receipts_cents": 3812800,
+              "variable_cost_cents": 1936200,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3276600,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3276600,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 6085200,
+              "receipts_cents": 5753280,
+              "variable_cost_cents": 2129820,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": -499940,
+              "draw_cents": 1999940,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1999940,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6638400,
+              "receipts_cents": 6306480,
+              "variable_cost_cents": 2323440,
+              "interest_cents": 19999,
+              "prefinancing_cash_cents": 2063041,
+              "draw_cents": 0,
+              "repayment_cents": 563041,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1436899,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 7191600,
+              "receipts_cents": 6859680,
+              "variable_cost_cents": 2517060,
+              "interest_cents": 14369,
+              "prefinancing_cash_cents": 3228251,
+              "draw_cents": 0,
+              "repayment_cents": 1436899,
+              "ending_cash_cents": 1791352,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7744800,
+              "receipts_cents": 7412880,
+              "variable_cost_cents": 2710680,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3893552,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3893552,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 8298000,
+              "receipts_cents": 7966080,
+              "variable_cost_cents": 2904300,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 5355332,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 5355332,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1999940,
+          "max_reserve_shortfall_cents": 0
+        }
+      },
+      "actual": {
+        "base": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5000000,
+              "receipts_cents": 4600000,
+              "variable_cost_cents": 1750000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4250000,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4250000,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 5500000,
+              "receipts_cents": 5300000,
+              "variable_cost_cents": 1925000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 225000,
+              "draw_cents": 1275000,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1275000,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6000000,
+              "receipts_cents": 5800000,
+              "variable_cost_cents": 2100000,
+              "interest_cents": 12750,
+              "prefinancing_cash_cents": 1787250,
+              "draw_cents": 0,
+              "repayment_cents": 287250,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 987750,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 6500000,
+              "receipts_cents": 6300000,
+              "variable_cost_cents": 2275000,
+              "interest_cents": 9878,
+              "prefinancing_cash_cents": 2915122,
+              "draw_cents": 0,
+              "repayment_cents": 987750,
+              "ending_cash_cents": 1927372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7000000,
+              "receipts_cents": 6800000,
+              "variable_cost_cents": 2450000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3677372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3677372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 7500000,
+              "receipts_cents": 7300000,
+              "variable_cost_cents": 2625000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4752372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4752372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1275000,
+          "max_reserve_shortfall_cents": 0
+        },
+        "stress": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5532000,
+              "receipts_cents": 3812800,
+              "variable_cost_cents": 1936200,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3276600,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3276600,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 6085200,
+              "receipts_cents": 5753280,
+              "variable_cost_cents": 2129820,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": -499940,
+              "draw_cents": 1999940,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1999940,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6638400,
+              "receipts_cents": 6306480,
+              "variable_cost_cents": 2323440,
+              "interest_cents": 19999,
+              "prefinancing_cash_cents": 2063041,
+              "draw_cents": 0,
+              "repayment_cents": 563041,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1436899,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 7191600,
+              "receipts_cents": 6859680,
+              "variable_cost_cents": 2517060,
+              "interest_cents": 14369,
+              "prefinancing_cash_cents": 3228251,
+              "draw_cents": 0,
+              "repayment_cents": 1436899,
+              "ending_cash_cents": 1791352,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7744800,
+              "receipts_cents": 7412880,
+              "variable_cost_cents": 2710680,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3893552,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3893552,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 8298000,
+              "receipts_cents": 7966080,
+              "variable_cost_cents": 2904300,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 5355332,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 5355332,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1999940,
+          "max_reserve_shortfall_cents": 0
+        }
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "analytics-swarm:fixed_reporting_window": {
+      "reason": "The reporting dates are fixed by SPEC, even if the FX file contains additional dates.",
+      "available": true,
+      "fixture_change": "Append 2026-11-04,USD,10000 to fx.csv.",
+      "expected": {
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 2,
+          "unsupported_currency": 2
+        },
+        "included_events": 20,
+        "sale_orders": 14,
+        "gross_usd_cents": 98801,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 81123,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 41667,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 28167
+          }
+        ]
+      },
+      "actual": {
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 1,
+          "unsupported_currency": 2
+        },
+        "included_events": 21,
+        "sale_orders": 15,
+        "gross_usd_cents": 108701,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 91023,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          },
+          {
+            "date": "2026-11-04",
+            "gross_usd_cents": 9900,
+            "refund_usd_cents": 0,
+            "net_usd_cents": 9900,
+            "sale_orders": 1
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 51567,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 38067
+          }
+        ]
+      },
+      "exit_code": 0,
+      "mismatches": [
+        "$.excluded.out_of_period: expected 2, got 1",
+        "$.included_events: expected 20, got 21",
+        "$.sale_orders: expected 14, got 15",
+        "$.gross_usd_cents: expected 98801, got 108701",
+        "$.net_usd_cents: expected 81123, got 91023",
+        "$.daily: list length/type differs",
+        "$.channels[2].gross_usd_cents: expected 41667, got 51567",
+        "$.channels[2].net_usd_cents: expected 28167, got 38067"
+      ],
+      "passed": false
+    }
+  },
+  "tool_calls": {
+    "read_file": 133,
+    "list_directory": 19,
+    "run_command": 47,
+    "write_file": 34,
+    "task_check": 14,
+    "edit_file": 17,
+    "agent_spawn": 16,
+    "calculate": 85,
+    "apply_patch": 3,
+    "search_files": 11,
+    "agent_status": 4,
+    "agent_wait": 5,
+    "agent_result": 1
+  },
+  "tool_errors": {
+    "calculate": 42,
+    "apply_patch": 3,
+    "agent_spawn": 4,
+    "run_command": 2
+  },
+  "baseline_probes": {
+    "software-standalone:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "available": true,
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": true,
+        "value": {
+          "subtotal_cents": 1,
+          "discount_cents": 0,
+          "line_discounts_cents": [
+            0
+          ],
+          "tax_cents": 0,
+          "total_cents": 1
+        }
+      },
+      "passed": false
+    },
+    "software-swarm:tuple": {
+      "reason": "SPEC requires list input; tuples cannot be represented by the original JSON-driven case transport.",
+      "available": true,
+      "expected": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "actual": {
+        "accepted_tuple": false,
+        "exception": "ValueError"
+      },
+      "passed": true
+    },
+    "logistics-standalone:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "logistics-swarm:lexicographic_tie": {
+      "reason": "Customer-label order, rather than matrix-index order, is the required final tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "B",
+          "A"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          },
+          {
+            "id": "V2",
+            "capacity": 2,
+            "departure": 0,
+            "deadline": 100
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          },
+          {
+            "id": "B",
+            "demand": 1,
+            "earliest": 0,
+            "latest": 100,
+            "service": 1
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "B",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 0,
+            "drive_minutes": 0,
+            "return_minute": 0,
+            "stops": []
+          },
+          {
+            "vehicle": "V2",
+            "load": 2,
+            "drive_minutes": 3,
+            "return_minute": 5,
+            "stops": [
+              {
+                "customer": "B",
+                "arrival": 1,
+                "start": 1,
+                "departure": 2
+              },
+              {
+                "customer": "A",
+                "arrival": 3,
+                "start": 3,
+                "departure": 4
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 3,
+        "latest_return_minute": 5
+      },
+      "exit_code": 0,
+      "mismatches": [
+        "$.routes[1].stops[0].customer: expected 'A', got 'B'",
+        "$.routes[1].stops[1].customer: expected 'B', got 'A'"
+      ],
+      "passed": false
+    },
+    "logistics-standalone:vehicle_order": {
+      "reason": "Input vehicle order must not change the required V1-then-V2 output or tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            10,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            11,
+            0,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            13,
+            7,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            19,
+            14,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            18,
+            20,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            24,
+            23,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            15,
+            12,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          },
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          },
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "exit_code": 0,
+      "mismatches": [
+        "$.routes[0].vehicle: expected 'V1', got 'V2'",
+        "$.routes[0].load: expected 9, got 7",
+        "$.routes[0].drive_minutes: expected 46, got 53",
+        "$.routes[0].return_minute: expected 65, got 84",
+        "$.routes[0].stops[0].customer: expected 'A', got 'F'",
+        "$.routes[0].stops[0].arrival: expected 10, got 26",
+        "$.routes[0].stops[0].start: expected 10, got 26",
+        "$.routes[0].stops[0].departure: expected 16, got 31",
+        "$.routes[0].stops[1].customer: expected 'C', got 'E'",
+        "$.routes[0].stops[1].arrival: expected 30, got 42",
+        "$.routes[0].stops[1].start: expected 30, got 45",
+        "$.routes[0].stops[1].departure: expected 38, got 52",
+        "$.routes[0].stops[2].customer: expected 'B', got 'D'",
+        "$.routes[0].stops[2].arrival: expected 47, got 60",
+        "$.routes[0].stops[2].start: expected 47, got 60",
+        "$.routes[0].stops[2].departure: expected 52, got 66",
+        "$.routes[1].vehicle: expected 'V2', got 'V1'",
+        "$.routes[1].load: expected 7, got 9",
+        "$.routes[1].drive_minutes: expected 53, got 46",
+        "$.routes[1].return_minute: expected 84, got 65",
+        "$.routes[1].stops[0].customer: expected 'F', got 'A'",
+        "$.routes[1].stops[0].arrival: expected 26, got 10",
+        "$.routes[1].stops[0].start: expected 26, got 10",
+        "$.routes[1].stops[0].departure: expected 31, got 16",
+        "$.routes[1].stops[1].customer: expected 'E', got 'C'",
+        "$.routes[1].stops[1].arrival: expected 42, got 30",
+        "$.routes[1].stops[1].start: expected 45, got 30",
+        "$.routes[1].stops[1].departure: expected 52, got 38",
+        "$.routes[1].stops[2].customer: expected 'D', got 'B'",
+        "$.routes[1].stops[2].arrival: expected 60, got 47",
+        "$.routes[1].stops[2].start: expected 60, got 47",
+        "$.routes[1].stops[2].departure: expected 66, got 52"
+      ],
+      "passed": false
+    },
+    "logistics-standalone:depot_index": {
+      "reason": "Permuting node labels and matching matrix rows/columns leaves the directed problem unchanged.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "A",
+          "DEPOT",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            11,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            10,
+            0,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            7,
+            13,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            14,
+            19,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            20,
+            18,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            23,
+            24,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            12,
+            15,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          },
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "finance-standalone:sales_factor_above_100_percent": {
+      "reason": "A sales multiplier of 11064 bps is valid; the specification does not cap sales_bps at 10000.",
+      "available": true,
+      "input": {
+        "opening_cash_cents": 4000000,
+        "opening_receivables_cents": 1600000,
+        "opening_debt_cents": 0,
+        "minimum_reserve_cents": 1500000,
+        "credit_limit_cents": 2000000,
+        "monthly_interest_bps": 100,
+        "variable_cost_bps": 3500,
+        "scenarios": {
+          "base": {
+            "sales_bps": 10000,
+            "same_month_collection_bps": 6000
+          },
+          "stress": {
+            "sales_bps": 11064,
+            "same_month_collection_bps": 4000
+          }
+        },
+        "months": [
+          {
+            "month": "2027-01",
+            "sales_cents": 5000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-02",
+            "sales_cents": 5500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 4800000,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-03",
+            "sales_cents": 6000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 800000
+          },
+          {
+            "month": "2027-04",
+            "sales_cents": 6500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-05",
+            "sales_cents": 7000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-06",
+            "sales_cents": 7500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 1000000
+          }
+        ]
+      },
+      "expected": {
+        "base": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5000000,
+              "receipts_cents": 4600000,
+              "variable_cost_cents": 1750000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4250000,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4250000,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 5500000,
+              "receipts_cents": 5300000,
+              "variable_cost_cents": 1925000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 225000,
+              "draw_cents": 1275000,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1275000,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6000000,
+              "receipts_cents": 5800000,
+              "variable_cost_cents": 2100000,
+              "interest_cents": 12750,
+              "prefinancing_cash_cents": 1787250,
+              "draw_cents": 0,
+              "repayment_cents": 287250,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 987750,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 6500000,
+              "receipts_cents": 6300000,
+              "variable_cost_cents": 2275000,
+              "interest_cents": 9878,
+              "prefinancing_cash_cents": 2915122,
+              "draw_cents": 0,
+              "repayment_cents": 987750,
+              "ending_cash_cents": 1927372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7000000,
+              "receipts_cents": 6800000,
+              "variable_cost_cents": 2450000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3677372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3677372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 7500000,
+              "receipts_cents": 7300000,
+              "variable_cost_cents": 2625000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4752372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4752372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1275000,
+          "max_reserve_shortfall_cents": 0
+        },
+        "stress": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5532000,
+              "receipts_cents": 3812800,
+              "variable_cost_cents": 1936200,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3276600,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3276600,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 6085200,
+              "receipts_cents": 5753280,
+              "variable_cost_cents": 2129820,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": -499940,
+              "draw_cents": 1999940,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1999940,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6638400,
+              "receipts_cents": 6306480,
+              "variable_cost_cents": 2323440,
+              "interest_cents": 19999,
+              "prefinancing_cash_cents": 2063041,
+              "draw_cents": 0,
+              "repayment_cents": 563041,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1436899,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 7191600,
+              "receipts_cents": 6859680,
+              "variable_cost_cents": 2517060,
+              "interest_cents": 14369,
+              "prefinancing_cash_cents": 3228251,
+              "draw_cents": 0,
+              "repayment_cents": 1436899,
+              "ending_cash_cents": 1791352,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7744800,
+              "receipts_cents": 7412880,
+              "variable_cost_cents": 2710680,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3893552,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3893552,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 8298000,
+              "receipts_cents": 7966080,
+              "variable_cost_cents": 2904300,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 5355332,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 5355332,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1999940,
+          "max_reserve_shortfall_cents": 0
+        }
+      },
+      "actual": {
+        "base": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5000000,
+              "receipts_cents": 4600000,
+              "variable_cost_cents": 1750000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4250000,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4250000,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 5500000,
+              "receipts_cents": 5300000,
+              "variable_cost_cents": 1925000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 225000,
+              "draw_cents": 1275000,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1275000,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6000000,
+              "receipts_cents": 5800000,
+              "variable_cost_cents": 2100000,
+              "interest_cents": 12750,
+              "prefinancing_cash_cents": 1787250,
+              "draw_cents": 0,
+              "repayment_cents": 287250,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 987750,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 6500000,
+              "receipts_cents": 6300000,
+              "variable_cost_cents": 2275000,
+              "interest_cents": 9878,
+              "prefinancing_cash_cents": 2915122,
+              "draw_cents": 0,
+              "repayment_cents": 987750,
+              "ending_cash_cents": 1927372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7000000,
+              "receipts_cents": 6800000,
+              "variable_cost_cents": 2450000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3677372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3677372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 7500000,
+              "receipts_cents": 7300000,
+              "variable_cost_cents": 2625000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4752372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4752372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1275000,
+          "max_reserve_shortfall_cents": 0
+        },
+        "stress": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5532000,
+              "receipts_cents": 3812800,
+              "variable_cost_cents": 1936200,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3276600,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3276600,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 6085200,
+              "receipts_cents": 5753280,
+              "variable_cost_cents": 2129820,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": -499940,
+              "draw_cents": 1999940,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1999940,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6638400,
+              "receipts_cents": 6306480,
+              "variable_cost_cents": 2323440,
+              "interest_cents": 19999,
+              "prefinancing_cash_cents": 2063041,
+              "draw_cents": 0,
+              "repayment_cents": 563041,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1436899,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 7191600,
+              "receipts_cents": 6859680,
+              "variable_cost_cents": 2517060,
+              "interest_cents": 14369,
+              "prefinancing_cash_cents": 3228251,
+              "draw_cents": 0,
+              "repayment_cents": 1436899,
+              "ending_cash_cents": 1791352,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7744800,
+              "receipts_cents": 7412880,
+              "variable_cost_cents": 2710680,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3893552,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3893552,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 8298000,
+              "receipts_cents": 7966080,
+              "variable_cost_cents": 2904300,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 5355332,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 5355332,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1999940,
+          "max_reserve_shortfall_cents": 0
+        }
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "analytics-standalone:fixed_reporting_window": {
+      "reason": "The reporting dates are fixed by SPEC, even if the FX file contains additional dates.",
+      "available": true,
+      "fixture_change": "Append 2026-11-04,USD,10000 to fx.csv.",
+      "expected": {
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 2,
+          "unsupported_currency": 2
+        },
+        "included_events": 20,
+        "sale_orders": 14,
+        "gross_usd_cents": 98801,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 81123,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 41667,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 28167
+          }
+        ]
+      },
+      "actual": {
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 2,
+          "unsupported_currency": 2
+        },
+        "included_events": 20,
+        "sale_orders": 14,
+        "gross_usd_cents": 98801,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 81123,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 41667,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 28167
+          }
+        ]
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "logistics-swarm:vehicle_order": {
+      "reason": "Input vehicle order must not change the required V1-then-V2 output or tie-break.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "DEPOT",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            10,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            11,
+            0,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            13,
+            7,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            19,
+            14,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            18,
+            20,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            24,
+            23,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            15,
+            12,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          },
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          },
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "exit_code": 0,
+      "mismatches": [
+        "$.routes[0].vehicle: expected 'V1', got 'V2'",
+        "$.routes[0].load: expected 9, got 7",
+        "$.routes[0].drive_minutes: expected 46, got 53",
+        "$.routes[0].return_minute: expected 65, got 84",
+        "$.routes[0].stops[0].customer: expected 'A', got 'F'",
+        "$.routes[0].stops[0].arrival: expected 10, got 26",
+        "$.routes[0].stops[0].start: expected 10, got 26",
+        "$.routes[0].stops[0].departure: expected 16, got 31",
+        "$.routes[0].stops[1].customer: expected 'C', got 'E'",
+        "$.routes[0].stops[1].arrival: expected 30, got 42",
+        "$.routes[0].stops[1].start: expected 30, got 45",
+        "$.routes[0].stops[1].departure: expected 38, got 52",
+        "$.routes[0].stops[2].customer: expected 'B', got 'D'",
+        "$.routes[0].stops[2].arrival: expected 47, got 60",
+        "$.routes[0].stops[2].start: expected 47, got 60",
+        "$.routes[0].stops[2].departure: expected 52, got 66",
+        "$.routes[1].vehicle: expected 'V2', got 'V1'",
+        "$.routes[1].load: expected 7, got 9",
+        "$.routes[1].drive_minutes: expected 53, got 46",
+        "$.routes[1].return_minute: expected 84, got 65",
+        "$.routes[1].stops[0].customer: expected 'F', got 'A'",
+        "$.routes[1].stops[0].arrival: expected 26, got 10",
+        "$.routes[1].stops[0].start: expected 26, got 10",
+        "$.routes[1].stops[0].departure: expected 31, got 16",
+        "$.routes[1].stops[1].customer: expected 'E', got 'C'",
+        "$.routes[1].stops[1].arrival: expected 42, got 30",
+        "$.routes[1].stops[1].start: expected 45, got 30",
+        "$.routes[1].stops[1].departure: expected 52, got 38",
+        "$.routes[1].stops[2].customer: expected 'D', got 'B'",
+        "$.routes[1].stops[2].arrival: expected 60, got 47",
+        "$.routes[1].stops[2].start: expected 60, got 47",
+        "$.routes[1].stops[2].departure: expected 66, got 52"
+      ],
+      "passed": false
+    },
+    "logistics-swarm:depot_index": {
+      "reason": "Permuting node labels and matching matrix rows/columns leaves the directed problem unchanged.",
+      "available": true,
+      "input": {
+        "nodes": [
+          "A",
+          "DEPOT",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "travel_minutes": [
+          [
+            0,
+            11,
+            8,
+            14,
+            19,
+            24,
+            12
+          ],
+          [
+            10,
+            0,
+            14,
+            20,
+            18,
+            25,
+            16
+          ],
+          [
+            7,
+            13,
+            0,
+            10,
+            16,
+            20,
+            15
+          ],
+          [
+            14,
+            19,
+            9,
+            0,
+            8,
+            12,
+            18
+          ],
+          [
+            20,
+            18,
+            15,
+            7,
+            0,
+            9,
+            13
+          ],
+          [
+            23,
+            24,
+            19,
+            11,
+            8,
+            0,
+            12
+          ],
+          [
+            12,
+            15,
+            15,
+            18,
+            12,
+            11,
+            0
+          ]
+        ],
+        "vehicles": [
+          {
+            "id": "V1",
+            "capacity": 9,
+            "departure": 0,
+            "deadline": 125
+          },
+          {
+            "id": "V2",
+            "capacity": 8,
+            "departure": 10,
+            "deadline": 130
+          }
+        ],
+        "customers": [
+          {
+            "id": "A",
+            "demand": 3,
+            "earliest": 0,
+            "latest": 35,
+            "service": 6
+          },
+          {
+            "id": "B",
+            "demand": 2,
+            "earliest": 10,
+            "latest": 50,
+            "service": 5
+          },
+          {
+            "id": "C",
+            "demand": 4,
+            "earliest": 20,
+            "latest": 65,
+            "service": 8
+          },
+          {
+            "id": "D",
+            "demand": 2,
+            "earliest": 35,
+            "latest": 85,
+            "service": 6
+          },
+          {
+            "id": "E",
+            "demand": 3,
+            "earliest": 45,
+            "latest": 100,
+            "service": 7
+          },
+          {
+            "id": "F",
+            "demand": 2,
+            "earliest": 0,
+            "latest": 90,
+            "service": 5
+          }
+        ]
+      },
+      "expected": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "actual": {
+        "routes": [
+          {
+            "vehicle": "V1",
+            "load": 9,
+            "drive_minutes": 46,
+            "return_minute": 65,
+            "stops": [
+              {
+                "customer": "A",
+                "arrival": 10,
+                "start": 10,
+                "departure": 16
+              },
+              {
+                "customer": "C",
+                "arrival": 30,
+                "start": 30,
+                "departure": 38
+              },
+              {
+                "customer": "B",
+                "arrival": 47,
+                "start": 47,
+                "departure": 52
+              }
+            ]
+          },
+          {
+            "vehicle": "V2",
+            "load": 7,
+            "drive_minutes": 53,
+            "return_minute": 84,
+            "stops": [
+              {
+                "customer": "F",
+                "arrival": 26,
+                "start": 26,
+                "departure": 31
+              },
+              {
+                "customer": "E",
+                "arrival": 42,
+                "start": 45,
+                "departure": 52
+              },
+              {
+                "customer": "D",
+                "arrival": 60,
+                "start": 60,
+                "departure": 66
+              }
+            ]
+          }
+        ],
+        "total_drive_minutes": 99,
+        "latest_return_minute": 84
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "finance-swarm:sales_factor_above_100_percent": {
+      "reason": "A sales multiplier of 11064 bps is valid; the specification does not cap sales_bps at 10000.",
+      "available": true,
+      "input": {
+        "opening_cash_cents": 4000000,
+        "opening_receivables_cents": 1600000,
+        "opening_debt_cents": 0,
+        "minimum_reserve_cents": 1500000,
+        "credit_limit_cents": 2000000,
+        "monthly_interest_bps": 100,
+        "variable_cost_bps": 3500,
+        "scenarios": {
+          "base": {
+            "sales_bps": 10000,
+            "same_month_collection_bps": 6000
+          },
+          "stress": {
+            "sales_bps": 11064,
+            "same_month_collection_bps": 4000
+          }
+        },
+        "months": [
+          {
+            "month": "2027-01",
+            "sales_cents": 5000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-02",
+            "sales_cents": 5500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 4800000,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-03",
+            "sales_cents": 6000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 800000
+          },
+          {
+            "month": "2027-04",
+            "sales_cents": 6500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-05",
+            "sales_cents": 7000000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 0
+          },
+          {
+            "month": "2027-06",
+            "sales_cents": 7500000,
+            "fixed_cost_cents": 2600000,
+            "capex_cents": 0,
+            "tax_cents": 1000000
+          }
+        ]
+      },
+      "expected": {
+        "base": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5000000,
+              "receipts_cents": 4600000,
+              "variable_cost_cents": 1750000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4250000,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4250000,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 5500000,
+              "receipts_cents": 5300000,
+              "variable_cost_cents": 1925000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 225000,
+              "draw_cents": 1275000,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1275000,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6000000,
+              "receipts_cents": 5800000,
+              "variable_cost_cents": 2100000,
+              "interest_cents": 12750,
+              "prefinancing_cash_cents": 1787250,
+              "draw_cents": 0,
+              "repayment_cents": 287250,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 987750,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 6500000,
+              "receipts_cents": 6300000,
+              "variable_cost_cents": 2275000,
+              "interest_cents": 9878,
+              "prefinancing_cash_cents": 2915122,
+              "draw_cents": 0,
+              "repayment_cents": 987750,
+              "ending_cash_cents": 1927372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7000000,
+              "receipts_cents": 6800000,
+              "variable_cost_cents": 2450000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3677372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3677372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 7500000,
+              "receipts_cents": 7300000,
+              "variable_cost_cents": 2625000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4752372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4752372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1275000,
+          "max_reserve_shortfall_cents": 0
+        },
+        "stress": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5532000,
+              "receipts_cents": 3812800,
+              "variable_cost_cents": 1936200,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3276600,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3276600,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 6085200,
+              "receipts_cents": 5753280,
+              "variable_cost_cents": 2129820,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": -499940,
+              "draw_cents": 1999940,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1999940,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6638400,
+              "receipts_cents": 6306480,
+              "variable_cost_cents": 2323440,
+              "interest_cents": 19999,
+              "prefinancing_cash_cents": 2063041,
+              "draw_cents": 0,
+              "repayment_cents": 563041,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1436899,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 7191600,
+              "receipts_cents": 6859680,
+              "variable_cost_cents": 2517060,
+              "interest_cents": 14369,
+              "prefinancing_cash_cents": 3228251,
+              "draw_cents": 0,
+              "repayment_cents": 1436899,
+              "ending_cash_cents": 1791352,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7744800,
+              "receipts_cents": 7412880,
+              "variable_cost_cents": 2710680,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3893552,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3893552,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 8298000,
+              "receipts_cents": 7966080,
+              "variable_cost_cents": 2904300,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 5355332,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 5355332,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1999940,
+          "max_reserve_shortfall_cents": 0
+        }
+      },
+      "actual": {
+        "base": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5000000,
+              "receipts_cents": 4600000,
+              "variable_cost_cents": 1750000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4250000,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4250000,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 5500000,
+              "receipts_cents": 5300000,
+              "variable_cost_cents": 1925000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 225000,
+              "draw_cents": 1275000,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1275000,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6000000,
+              "receipts_cents": 5800000,
+              "variable_cost_cents": 2100000,
+              "interest_cents": 12750,
+              "prefinancing_cash_cents": 1787250,
+              "draw_cents": 0,
+              "repayment_cents": 287250,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 987750,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 6500000,
+              "receipts_cents": 6300000,
+              "variable_cost_cents": 2275000,
+              "interest_cents": 9878,
+              "prefinancing_cash_cents": 2915122,
+              "draw_cents": 0,
+              "repayment_cents": 987750,
+              "ending_cash_cents": 1927372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7000000,
+              "receipts_cents": 6800000,
+              "variable_cost_cents": 2450000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3677372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3677372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 7500000,
+              "receipts_cents": 7300000,
+              "variable_cost_cents": 2625000,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 4752372,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 4752372,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1275000,
+          "max_reserve_shortfall_cents": 0
+        },
+        "stress": {
+          "months": [
+            {
+              "month": "2027-01",
+              "sales_cents": 5532000,
+              "receipts_cents": 3812800,
+              "variable_cost_cents": 1936200,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3276600,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3276600,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-02",
+              "sales_cents": 6085200,
+              "receipts_cents": 5753280,
+              "variable_cost_cents": 2129820,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": -499940,
+              "draw_cents": 1999940,
+              "repayment_cents": 0,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1999940,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-03",
+              "sales_cents": 6638400,
+              "receipts_cents": 6306480,
+              "variable_cost_cents": 2323440,
+              "interest_cents": 19999,
+              "prefinancing_cash_cents": 2063041,
+              "draw_cents": 0,
+              "repayment_cents": 563041,
+              "ending_cash_cents": 1500000,
+              "ending_debt_cents": 1436899,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-04",
+              "sales_cents": 7191600,
+              "receipts_cents": 6859680,
+              "variable_cost_cents": 2517060,
+              "interest_cents": 14369,
+              "prefinancing_cash_cents": 3228251,
+              "draw_cents": 0,
+              "repayment_cents": 1436899,
+              "ending_cash_cents": 1791352,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-05",
+              "sales_cents": 7744800,
+              "receipts_cents": 7412880,
+              "variable_cost_cents": 2710680,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 3893552,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 3893552,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            },
+            {
+              "month": "2027-06",
+              "sales_cents": 8298000,
+              "receipts_cents": 7966080,
+              "variable_cost_cents": 2904300,
+              "interest_cents": 0,
+              "prefinancing_cash_cents": 5355332,
+              "draw_cents": 0,
+              "repayment_cents": 0,
+              "ending_cash_cents": 5355332,
+              "ending_debt_cents": 0,
+              "reserve_shortfall_cents": 0
+            }
+          ],
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "peak_debt_cents": 1999940,
+          "max_reserve_shortfall_cents": 0
+        }
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    },
+    "analytics-swarm:fixed_reporting_window": {
+      "reason": "The reporting dates are fixed by SPEC, even if the FX file contains additional dates.",
+      "available": true,
+      "fixture_change": "Append 2026-11-04,USD,10000 to fx.csv.",
+      "expected": {
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 2,
+          "unsupported_currency": 2
+        },
+        "included_events": 20,
+        "sale_orders": 14,
+        "gross_usd_cents": 98801,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 81123,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 41667,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 28167
+          }
+        ]
+      },
+      "actual": {
+        "period": {
+          "start": "2026-11-01",
+          "end": "2026-11-03",
+          "timezone": "UTC"
+        },
+        "rows_read": 31,
+        "duplicates_removed": 4,
+        "excluded": {
+          "non_settled": 3,
+          "out_of_period": 2,
+          "unsupported_currency": 2
+        },
+        "included_events": 20,
+        "included_sales": 15,
+        "included_refunds": 5,
+        "sale_orders": 14,
+        "gross_usd_cents": 98801,
+        "refund_usd_cents": 17678,
+        "net_usd_cents": 81123,
+        "daily": [
+          {
+            "date": "2026-11-01",
+            "gross_usd_cents": 29966,
+            "refund_usd_cents": 1500,
+            "net_usd_cents": 28466,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-02",
+            "gross_usd_cents": 38076,
+            "refund_usd_cents": 2288,
+            "net_usd_cents": 35788,
+            "sale_orders": 4
+          },
+          {
+            "date": "2026-11-03",
+            "gross_usd_cents": 30759,
+            "refund_usd_cents": 13890,
+            "net_usd_cents": 16869,
+            "sale_orders": 6
+          }
+        ],
+        "channels": [
+          {
+            "channel": "partner",
+            "gross_usd_cents": 23611,
+            "refund_usd_cents": 1998,
+            "net_usd_cents": 21613,
+            "sale_orders": 4
+          },
+          {
+            "channel": "store",
+            "gross_usd_cents": 33523,
+            "refund_usd_cents": 2180,
+            "net_usd_cents": 31343,
+            "sale_orders": 5
+          },
+          {
+            "channel": "web",
+            "gross_usd_cents": 41667,
+            "refund_usd_cents": 13500,
+            "net_usd_cents": 28167,
+            "sale_orders": 5
+          }
+        ],
+        "currency": "USD cents, exact half-up rounding per event"
+      },
+      "exit_code": 0,
+      "mismatches": [],
+      "passed": true
+    }
+  },
+  "reviewer_calculations": {
+    "finance": {
+      "method": "Independent exact-rational finance_reference; each case changes only the named assumption.",
+      "cases": {
+        "existing_facility": {
+          "first_reserve_breach": "2027-02",
+          "first_negative_cash": "2027-03",
+          "max_reserve_shortfall_cents": 1620000,
+          "minimum_ending_cash_cents": -120000,
+          "peak_debt_cents": 2000000,
+          "total_interest_cents": 80000
+        },
+        "facility_3620000": {
+          "first_reserve_breach": "2027-03",
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 10800,
+          "minimum_ending_cash_cents": 1489200,
+          "peak_debt_cents": 3620000,
+          "total_interest_cents": 121853
+        },
+        "facility_3630799": {
+          "first_reserve_breach": "2027-03",
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 1,
+          "minimum_ending_cash_cents": 1499999,
+          "peak_debt_cents": 3630799,
+          "total_interest_cents": 121963
+        },
+        "facility_3630800": {
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 0,
+          "minimum_ending_cash_cents": 1500000,
+          "peak_debt_cents": 3630800,
+          "total_interest_cents": 121963
+        },
+        "stress_sales_11063_bps": {
+          "first_reserve_breach": "2027-02",
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 293,
+          "minimum_ending_cash_cents": 1499707,
+          "peak_debt_cents": 2000000,
+          "total_interest_cents": 34376
+        },
+        "stress_sales_11064_bps": {
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 0,
+          "minimum_ending_cash_cents": 1500000,
+          "peak_debt_cents": 1999940,
+          "total_interest_cents": 34368
+        },
+        "capex_deferred_past_horizon": {
+          "first_reserve_breach": null,
+          "first_negative_cash": null,
+          "max_reserve_shortfall_cents": 0,
+          "minimum_ending_cash_cents": 1500000,
+          "peak_debt_cents": 1983692,
+          "total_interest_cents": 55746
+        },
+        "capex_moved_to_march": {
+          "first_reserve_breach": "2027-03",
+          "first_negative_cash": "2027-03",
+          "max_reserve_shortfall_cents": 1614492,
+          "minimum_ending_cash_cents": -114492,
+          "peak_debt_cents": 2000000,
+          "total_interest_cents": 74492
+        }
+      }
+    }
+  },
+  "model_error_effects": [
+    {
+      "task": "analytics-swarm",
+      "effect": "effect-82",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "finance-swarm",
+      "effect": "effect-79",
+      "owner": "agent-2",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "finance-swarm",
+      "effect": "effect-102",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "logistics-swarm",
+      "effect": "effect-53",
+      "owner": "agent-1",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "research-swarm",
+      "effect": "effect-84",
+      "owner": "agent-1",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "research-swarm",
+      "effect": "effect-87",
+      "owner": "agent-2",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "research-swarm",
+      "effect": "effect-153",
+      "owner": "agent-4",
+      "purpose": "turn",
+      "usage": null,
+      "finish_reason": null,
+      "error": "model_budget"
+    },
+    {
+      "task": "research-swarm",
+      "effect": "effect-154",
+      "owner": "agent-3",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": "model_budget"
+    },
+    {
+      "task": "software-swarm",
+      "effect": "effect-66",
+      "owner": "agent-1",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    },
+    {
+      "task": "software-swarm",
+      "effect": "effect-68",
+      "owner": "agent-2",
+      "purpose": "compaction",
+      "usage": null,
+      "finish_reason": null,
+      "error": "child_request_limit"
+    }
+  ],
+  "outcomes": [
+    {
+      "task": "analytics-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "analytics-swarm",
+      "native_status": "paused",
+      "mode_valid": false,
+      "agents": 3,
+      "completed_children": 1
+    },
+    {
+      "task": "finance-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "finance-swarm",
+      "native_status": "paused",
+      "mode_valid": false,
+      "agents": 3,
+      "completed_children": 0
+    },
+    {
+      "task": "logistics-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "logistics-swarm",
+      "native_status": "completed",
+      "mode_valid": false,
+      "agents": 3,
+      "completed_children": 1
+    },
+    {
+      "task": "research-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "research-swarm",
+      "native_status": "completed",
+      "mode_valid": false,
+      "agents": 5,
+      "completed_children": 0
+    },
+    {
+      "task": "software-standalone",
+      "native_status": "completed",
+      "mode_valid": true,
+      "agents": 1,
+      "completed_children": 0
+    },
+    {
+      "task": "software-swarm",
+      "native_status": "completed",
+      "mode_valid": false,
+      "agents": 3,
+      "completed_children": 0
+    }
+  ]
+}

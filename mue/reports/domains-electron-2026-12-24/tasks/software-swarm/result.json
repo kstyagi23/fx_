@@ -1,0 +1,44 @@
+{
+  "run_id": "run-18f41f69a82b75f8-4f70",
+  "status": "completed",
+  "text": "Deliverables are complete and verified.\n\n## Delivered files\n- **`billing.py`** (4,674 bytes) — repaired `invoice(lines, discount_bps=0, tax_bps=0) -> dict`:\n  - Strict validation via `_require_int` / `_require_int_in_range` / `_parse_lines`: `lines` must be a list of dicts; `unit_price_cents` an `int >= 0`; `quantity` an `int >= 1`; booleans rejected; `discount_bps` in 0..10000 and `tax_bps` in 0..5000; extra fields ignored; every invalid input raises `ValueError`; inputs are never mutated.\n  - Pure integer arithmetic: half-up rounding as `(2*numerator + denominator) // (2*denominator)`; invoice discount rounded once, then allocated by largest remainder (floors by exact share, leftover cents to `(-remainder, index)` so ties favour earlier indexes; zero subtotal or empty lines give all-zero allocations); tax rounded half-up once on the discounted subtotal.\n  - Returns exactly `subtotal_cents`, `discount_cents`, `line_discounts_cents`, `tax_cents`, `total_cents`. Standard library only.\n- **`test_billing.py`** (15,837 bytes) — 37 executable unittest cases covering the spec example/defaults/key set, half-up rounding boundaries, largest-remainder order and tie breaks, zero-price lines and quantities, empty/all-zero invoices, validation and error types, non-mutation/determinism, 10³⁰-scale exact integers, and a 400-case deterministic cross-check against an independent `fractions.Fraction` oracle.\n- **`NOTES.md`** (6,703 bytes) — documents each original defect (float/banker's rounding, per-line instead of invoice-level rounding, no largest-remainder allocation, tax on the undiscounted subtotal, missing validation, non-mutation), the design decisions, test coverage, verification results, and limitations.\n\n## Verification actually run\n- `python -m unittest -v test_billing` → `Ran 37 tests in 0.023s` / `OK`.\n- `SPEC.md` unchanged: SHA-256 `fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa`, 1,898 bytes.\n- `task_check` (pinned acceptance contract) → **status: `verified`**, `errors: []`, with recorded artifact hashes for all three outputs and the source spec.\n- Removed the generated `__pycache__` directory afterward; workspace now contains exactly `billing.py`, `test_billing.py`, `NOTES.md`, `SPEC.md`.\n\n## Limitations\n- Two read-only analysis subagents were spawned for an independent contract audit and an adversarial test matrix, but both hit the child request limit before returning final reports; only their intermediate exact-arithmetic evidence was available. I reconciled those facts against the implementation and re-ran all verification directly.\n- The `calculate` tool returned `invalid fraction numerator`/`invalid number` on simple expressions in this environment, so exact arithmetic checks were done with Python's arbitrary-precision integers instead.",
+  "agents": 3,
+  "tasks": 3,
+  "model_requests": 46,
+  "charged_tokens": 482995,
+  "run_file": "<local durable checkpoint in benchmarks/work>",
+  "publication": null,
+  "incomplete_agents": [
+    "agent-1",
+    "agent-2"
+  ],
+  "verification": {
+    "artifact_hashes": {
+      "output_0": {
+        "bytes": 4674,
+        "path": "billing.py",
+        "sha256": "4dfce499ff2e3e61379fd47d229c3a07bfd19a106192f5cdebd89153f09ba90b"
+      },
+      "output_1": {
+        "bytes": 15837,
+        "path": "test_billing.py",
+        "sha256": "33246a7bf476c0fad594d0e253f0bb1bd9b09b8205b446c8aec809c660685c07"
+      },
+      "output_2": {
+        "bytes": 6703,
+        "path": "NOTES.md",
+        "sha256": "a32a13a39bfac150217169818f174962cb2ce3fb6f2985bdb06540d6bfc63156"
+      },
+      "source_1": {
+        "bytes": 1898,
+        "path": "SPEC.md",
+        "sha256": "fab0b7565f47d854a026d15eb54033133b5f3b6870bc1f2248d4e45e145a6aaa"
+      }
+    },
+    "contract_sha256": "8e09b7dbcf651c1b04126177c93d216536141d32f28bc07793d6d02626a616c5",
+    "errors": [],
+    "facts": {},
+    "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+    "status": "verified"
+  }
+}

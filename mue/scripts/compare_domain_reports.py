@@ -14,8 +14,14 @@ from benchmark_domains import ROOT, save_json
 def totals(tasks):
     wall = sum(task["resources"]["wall_seconds"] for task in tasks)
     cpu = sum(task["resources"]["workload"]["cpu_seconds"] for task in tasks)
-    usage = {field: sum(task["evidence"]["provider_reported_usage"].get(field) or 0 for task in tasks)
-             for field in ("input_tokens", "output_tokens", "cache_read_tokens")}
+    fields = ("input_tokens", "output_tokens", "cache_read_tokens")
+    reported = {
+        field: [task["evidence"]["provider_reported_usage"].get(field) for task in tasks]
+        for field in fields
+    }
+    usage = {field: sum(values) if all(value is not None for value in values) else None
+             for field, values in reported.items()}
+    inputs, cached = usage["input_tokens"], usage["cache_read_tokens"]
     return {
         "attempts": len(tasks),
         "native_completed": sum(task["status"] == "completed" for task in tasks),
@@ -29,8 +35,44 @@ def totals(tasks):
                            for task in tasks) / wall,
         "ram_sampled_peak_mib": max(task["resources"]["workload"]["ram_max_mib"] for task in tasks),
         "provider_usage": usage,
-        "reported_cache_share_percent": usage["cache_read_tokens"] / usage["input_tokens"] * 100,
-        "reported_uncached_input_tokens": usage["input_tokens"] - usage["cache_read_tokens"],
+        "provider_usage_reported_tasks": {
+            field: sum(value is not None for value in values) for field, values in reported.items()
+        },
+        "reported_cache_share_percent": cached / inputs * 100 if inputs and cached is not None else None,
+        "reported_uncached_input_tokens": inputs - cached if inputs is not None and cached is not None else None,
+    }
+
+
+def configuration_delta(before, after):
+    keys = (
+        "binary_version", "binary_sha256", "harness_source_commit", "suite_files_sha256",
+        "effective_context_cap", "limits", "native_tools", "acceptance_contracts",
+        "platform", "processor", "logical_cpus", "physical_cpus", "host_ram_bytes",
+        "python", "psutil", "measurement_scope", "repetitions_per_cell",
+    )
+    pairs = {key: (before.get(key), after.get(key)) for key in keys}
+    for key in ("model", "api", "provider_host", "reasoning", "temperature"):
+        pairs[f"provider.{key}"] = (before["provider"].get(key), after["provider"].get(key))
+    return {
+        "identical_fields": [key for key, (left, right) in pairs.items() if left == right],
+        "changed_fields": {key: {"before": left, "after": right}
+                           for key, (left, right) in pairs.items() if left != right},
+    }
+
+
+def effect_coverage(output, tasks):
+    fields = ("input_tokens", "output_tokens", "cache_read_tokens")
+    effects = []
+    for task in tasks:
+        usage_path = output / "tasks" / task["id"] / "model-usage.json"
+        effects.extend(json.loads(usage_path.read_text(encoding="utf-8"))["effects"])
+    return {
+        "model_effect_records": len(effects),
+        "error_effect_records": sum(item.get("error") is not None for item in effects),
+        "effects_with_reported_usage": {
+            field: sum(item.get("usage") is not None and item["usage"].get(field) is not None for item in effects)
+            for field in fields
+        },
     }
 
 
@@ -65,20 +107,29 @@ def compare(baseline, current):
         assert a["input_sha256"] == b["input_sha256"]
         rows.append({
             "task": name, "identical_prompt_and_inputs": True,
+            "identical_mode_instructions": a["instructions"] == b["instructions"],
+            "identical_acceptance_contract": a.get("acceptance_contract") == b.get("acceptance_contract"),
+            "identical_normalized_command": a["command"] == b["command"],
             "before_status": old[name]["status"], "after_status": new[name]["status"],
             "before_mode_valid": old[name]["mode_valid"], "after_mode_valid": new[name]["mode_valid"],
             "before_score": old[name]["review"]["score"], "after_score": new[name]["review"]["score"],
+            "before_reviewer": old[name]["review"].get("reviewer"),
+            "after_reviewer": new[name]["review"].get("reviewer"),
             "before_requests": old[name]["model_requests"], "after_requests": new[name]["model_requests"],
         })
     summary = {
-        "comparison": "One attempt per domain/mode, same inputs and prompts, updated harness/workflow; not a repeated statistical experiment.",
-        "configuration_changes": [
-            "mue 0.2.0 to 0.3.0",
-            "native calculate/task_check added",
-            "artifact/invariant contracts enabled",
-            "soft step extensions, persistent retries, closing reserves and per-child allowances enabled",
-        ],
+        "comparison": "One preserved attempt per domain/mode in each run; not a repeated statistical experiment.",
+        "configuration": configuration_delta(before["metadata"], after["metadata"]),
+        "interpretation": (
+            "Provider/model aliases, host software and reviewers may differ. Scores are subjective and local resource "
+            "measurements exclude remote inference. Missing provider usage is unknown, not zero. "
+            "Reported token sums reflect the available per-task records, not necessarily every request."
+        ),
         "all": {"before": totals(before["tasks"]), "after": totals(after["tasks"])},
+        "provider_effect_coverage": {
+            "before": effect_coverage(baseline, before["tasks"]),
+            "after": effect_coverage(current, after["tasks"]),
+        },
         "by_requested_mode": {
             mode: {
                 "before": totals([task for task in before["tasks"] if task["mode"] == mode]),
@@ -88,7 +139,10 @@ def compare(baseline, current):
         "tasks": rows,
         "instruction_prefix_evidence": {
             "before": instruction_prefixes(baseline), "after": instruction_prefixes(current),
-            "interpretation": "Changing system/instruction prefixes is cache-hostile. Provider cache measurements are observational; this alone does not isolate all latency causes.",
+            "interpretation": (
+                "Counts are from local durable checkpoints where available. Instruction hashes alone do not establish "
+                "provider cache behavior or isolate latency causes."
+            ),
         },
     }
     save_json(current / "comparison.json", summary)
