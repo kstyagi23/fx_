@@ -90,6 +90,8 @@ observer-forced timeout or tool process left active at root exit.
 
 All eight reporting tests pass. The current checkout also passes Rust
 formatting, Clippy, workspace tests and a release build; it is not the
-historical executable used for the measured attempts. The optional TLA+ check
-did not run because the downloaded TLC jar did not match the project's pinned
-checksum; no unverified jar was executed.
+historical executable used for the measured attempts. Its executable/C suite
+passed 83 of 85 tests on the first run. Two Git-publication tests failed, then
+both passed in an isolated rerun; the cause is unconfirmed. The optional TLA+
+check did not run because the downloaded TLC jar did not match the project's
+pinned checksum; no unverified jar was executed.
