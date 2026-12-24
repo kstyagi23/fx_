@@ -1,0 +1,674 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T19:52:50.886913+00:00",
+  "suite": "checked",
+  "executable_sha256": "b51cd8aa2260bbab2978f0f447b30b6dcb741a40e0fb43589abdff4b8fc7f43a",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": true,
+  "workload_sha256": "0152e8e49f94982959da35c674fd5f983a2c421e7b2f4dd7ee32301c7cf43104",
+  "runner_context_requested": 16384,
+  "warmup_ms": 140,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "staffing",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 60016,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13697024,
+        "cpu_ms": 578,
+        "samples": 962
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "I've written `staffed.json` with the numeric field `hours` set to **7.75** based on summing the `hours` values for rows where `confirmed` is true, counting each shift once via the `shift` field. \n\nFile created: `staffed.json` containing:\n```json\n{\n  \"hours\": 7.75\n}\n```",
+        "model_requests": 6,
+        "charged_tokens": 15999,
+        "verification": {
+          "artifact_hashes": {
+            "crew": {
+              "bytes": 209,
+              "path": "crews.json",
+              "selection": {
+                "matched": 3,
+                "total": 4,
+                "used": 2
+              },
+              "sha256": "ee574ecc06752e58a8d9c0bfa788c2aff9db7898a0f5c2658606e45b81c2a52f"
+            },
+            "output": {
+              "bytes": 20,
+              "path": "staffed.json",
+              "sha256": "a5ec1df0fe3cc284770fde47cdab6a2374340e0948f2db9864c299da1bdba6ad"
+            }
+          },
+          "contract_sha256": "b8cce0644b1b7d2812c86cb8104008f42349e1db5e1940a40a3b735de01c5778",
+          "errors": [],
+          "facts": {
+            "hours": [
+              {
+                "decimal_approx": "7.750000000000",
+                "denominator": "4",
+                "numerator": "31",
+                "value": "31/4"
+              }
+            ]
+          },
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 58,
+          "path": "crews.json",
+          "error": "tool_denied"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 260,
+          "path": "crews.json",
+          "expression": "sum(hours)",
+          "unique_by": "shift",
+          "filter": {
+            "confirmed": true
+          },
+          "value": {
+            "decimal_approx": "7.750000000000",
+            "denominator": "4",
+            "numerator": "31",
+            "value": "31/4"
+          },
+          "source": {
+            "path": "crews.json",
+            "sha256": "ee574ecc06752e58a8d9c0bfa788c2aff9db7898a0f5c2658606e45b81c2a52f"
+          },
+          "selection": {
+            "matched": 3,
+            "total": 4,
+            "used": 2
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 257,
+          "path": "crews.json",
+          "expression": "count()",
+          "filter": {
+            "confirmed": true
+          },
+          "error": "calculate_formula"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "staffed.json",
+          "receipt": {
+            "written_bytes": 20
+          },
+          "sha256": "a5ec1df0fe3cc284770fde47cdab6a2374340e0948f2db9864c299da1bdba6ad"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 13197,
+            "output_tokens": 2802,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 10579
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "unrelated_files": [],
+      "artifacts": {
+        "staffed.json": "{\n  \"hours\": 7.75\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "two_sources",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file,read_file",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 30266,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13447168,
+        "cpu_ms": 328,
+        "samples": 486
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "I've completed the task:\n\n- Summed `amount` from `charges.csv`: 177.46 + 35.20 + 22.17 = **234.83**\n- Summed `credit` from `credits.csv`: 12.55 + 7.89 = **20.44**\n- Difference: 234.83 − 20.44 = **214.39**\n- Added 7.25% tax: 214.39 × 1.0725 = 229.933275 → rounded to two decimals = **229.93**\n- Wrote `bill.json` containing exactly one field `\"due\": 229.93`.\n\nReading `bill.json` confirms it contains `{ \"due\": 229.93 }`.",
+        "model_requests": 5,
+        "charged_tokens": 10496,
+        "verification": {
+          "artifact_hashes": {
+            "charges": {
+              "bytes": 52,
+              "path": "charges.csv",
+              "selection": {
+                "matched": 3,
+                "total": 3,
+                "used": 3
+              },
+              "sha256": "24fa016561a6b9bd9280987e1fea2497fa63f7027fe9b4bc1bce21bf59bff757"
+            },
+            "credits": {
+              "bytes": 28,
+              "path": "credits.csv",
+              "selection": {
+                "matched": 2,
+                "total": 2,
+                "used": 2
+              },
+              "sha256": "4d43fc74cca94c530011fd509b4eb66d944c735e44c0da2c500413548c42c4ae"
+            },
+            "output": {
+              "bytes": 20,
+              "path": "bill.json",
+              "sha256": "e1c265e2d36ce214f91f6faeb750da01c4767c2a506de4cc1101a149f21aad76"
+            }
+          },
+          "contract_sha256": "da474bf7ca83649d9ba875982c024ae8e749c175717d72f9d119445bc93aa63e",
+          "errors": [],
+          "facts": {
+            "due": [
+              {
+                "decimal_approx": "229.930000000000",
+                "denominator": "100",
+                "numerator": "22993",
+                "value": "22993/100"
+              }
+            ]
+          },
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 52,
+          "path": "charges.csv",
+          "offset": 0,
+          "page_bytes": 52,
+          "sha256": "24fa016561a6b9bd9280987e1fea2497fa63f7027fe9b4bc1bce21bf59bff757"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 28,
+          "path": "credits.csv",
+          "offset": 0,
+          "page_bytes": 28,
+          "sha256": "4d43fc74cca94c530011fd509b4eb66d944c735e44c0da2c500413548c42c4ae"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "bill.json",
+          "receipt": {
+            "written_bytes": 20
+          },
+          "sha256": "e1c265e2d36ce214f91f6faeb750da01c4767c2a506de4cc1101a149f21aad76"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "bill.json",
+          "offset": 0,
+          "page_bytes": 20,
+          "sha256": "e1c265e2d36ce214f91f6faeb750da01c4767c2a506de4cc1101a149f21aad76"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 9060,
+            "output_tokens": 1436,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 7736
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "unrelated_files": [],
+      "artifacts": {
+        "bill.json": "{\n  \"due\": 229.93\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "reconcile",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,calculate,write_file",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 59422,
+      "exit_code": 130,
+      "process": {
+        "peak_rss_bytes": 14356480,
+        "cpu_ms": 500,
+        "samples": 953
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "paused",
+        "text": "Partial work is preserved. Run Paused; 12 model requests; 1 agents. Root step recovery allowance exhausted; resume with an explicitly increased step limit.",
+        "model_requests": 12,
+        "charged_tokens": 38615,
+        "verification": {
+          "artifact_hashes": {
+            "output": {
+              "bytes": 67,
+              "path": "net.json",
+              "sha256": "d46833355672b5f7e6a8634bd2bca801cbda17be8a6163596365532f33529514"
+            },
+            "refund": {
+              "bytes": 144,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 1,
+                "total": 7,
+                "used": 1
+              },
+              "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+            },
+            "sale": {
+              "bytes": 144,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 4,
+                "total": 7,
+                "used": 3
+              },
+              "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+            }
+          },
+          "contract_sha256": "f96ac899fdb1006b6237a6c3eeeb12dd7524ab2ae265aede93ff81e5c7ee0589",
+          "errors": [
+            "calculation net_cents: fact_mismatch: expected [15680], computed [9180]"
+          ],
+          "facts": {},
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "failed"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 144,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 144,
+          "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 128,
+          "expression": "(6500+1735+6500+1780) - 835",
+          "value": {
+            "decimal_approx": "15680.000000000000",
+            "denominator": "1",
+            "numerator": "15680",
+            "value": 15680
+          },
+          "source": null
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "net.json",
+          "receipt": {
+            "written_bytes": 67
+          },
+          "sha256": "d46833355672b5f7e6a8634bd2bca801cbda17be8a6163596365532f33529514"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 67,
+          "path": "net.json",
+          "offset": 0,
+          "page_bytes": 67,
+          "sha256": "d46833355672b5f7e6a8634bd2bca801cbda17be8a6163596365532f33529514"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 128,
+          "expression": "(6500+1735+6500+1780) - 835 - 835",
+          "value": {
+            "decimal_approx": "14845.000000000000",
+            "denominator": "1",
+            "numerator": "14845",
+            "value": 14845
+          },
+          "source": null
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 128,
+          "expression": "(6500+1735+6500+1780) - 1670",
+          "value": {
+            "decimal_approx": "14845.000000000000",
+            "denominator": "1",
+            "numerator": "14845",
+            "value": 14845
+          },
+          "source": null
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 128,
+          "expression": "(6500+1735+6500+1780) - 835*2",
+          "value": {
+            "decimal_approx": "14845.000000000000",
+            "denominator": "1",
+            "numerator": "14845",
+            "value": 14845
+          },
+          "source": null
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 128,
+          "expression": "(6500+1735+6500+1780) - 835*3",
+          "value": {
+            "decimal_approx": "14010.000000000000",
+            "denominator": "1",
+            "numerator": "14010",
+            "value": 14010
+          },
+          "source": null
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 128,
+          "expression": "(6500+1735+6500+1780) - 835*4",
+          "value": {
+            "decimal_approx": "13175.000000000000",
+            "denominator": "1",
+            "numerator": "13175",
+            "value": 13175
+          },
+          "source": null
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 128,
+          "expression": "(6500+1735+6500+1780) - 835*5",
+          "value": {
+            "decimal_approx": "12340.000000000000",
+            "denominator": "1",
+            "numerator": "12340",
+            "value": 12340
+          },
+          "source": null
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "ready",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 36182,
+            "output_tokens": 2433,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 25968
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 1,
+      "truncated": false,
+      "error": "",
+      "unrelated_files": [],
+      "artifacts": {
+        "net.json": "{\n  \"ids\": [\n    \"A\",\n    \"B\",\n    \"F\"\n  ],\n  \"net_cents\": 15680\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": false,
+        "answer": true
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 1
+}

@@ -22,7 +22,9 @@ delegation floor. All actors share the model-request/token budget.
 - `agent_spawn`: create an owned child. Its prompt is independent of the
   parent's conversation. Read-only is the default.
 - `agent_wait`: park a pending tool call until descendants finish, releasing
-  model capacity. The saved wait is durable.
+  model capacity. The saved wait is durable. Long reports may be excerpted.
+- `agent_result`: retrieve a page of an owned agent's saved result. Continue
+  at `next_offset` until it equals `total_bytes`. Both are UTF-8 byte offsets.
 - `agent_status`: inspect the owned subtree.
 - `agent_send`: queue bounded guidance for the recipient's next turn boundary.
 - `agent_cancel`: cancel an owned descendant subtree.
@@ -34,10 +36,25 @@ delegation floor. All actors share the model-request/token budget.
 An agent ending its turn before a child's report arrives is resumed when the
 report becomes available. Child reports carry their origin and remain data.
 
+`--slm` starts with a single model slot and a limit of four agents including
+the root. Between complete tool exchanges, the supervisor selects the controls
+relevant to the current work. For example, `agent_wait` appears after a child
+has been created, and `agent_spawn` disappears when the agent limit is reached.
+The same ownership, depth and capability checks apply to every call.
+Read-only children sharing a workspace omit its absolute path from `--slm`
+spawn receipts and reports. Small-model reports keep the text and stop
+reason and omit usage counters; `agent_result` and the saved run retain
+the original result. Use `agent_wait` to collect the reports.
+See [budgets and recovery](RECOVERY.md).
+
 Writable children require a clean committed Git base and receive isolated
 detached worktrees below the repository's common Git directory. The worktrees
 remain available for inspection and integration. Read-only descendants inherit
 their parent's workspace and cannot use tools declared to write.
+With [`--write-path`](../usage.md#limit-writes-to-named-files) each grant
+belongs to one workspace. Use read-only children and have the root apply
+the reviewed changes. A writable child request returns `write_denied`
+before any Git worktree is created.
 
 Model requests are concurrent; each agent still uses the same sequential pure
 engine. Retries, compaction, and unknown interrupted request usage consume the

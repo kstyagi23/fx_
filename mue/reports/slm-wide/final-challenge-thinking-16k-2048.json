@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T21:39:40.091660+00:00",
+  "suite": "challenge",
+  "executable_sha256": "cc19f1c88e9835852c9f76958c399f3624835bdec28a5f48c23e951ffde1586b",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": "enabled",
+  "output_tokens": 2048,
+  "slm_rows": false,
+  "workload_sha256": "d60e1135667ee494737bb544daa07ead69b916d82912ce5907ca56bd6eaa524b",
+  "runner_context_requested": 16384,
+  "warmup_ms": 172,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "reconcile",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "2048",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,calculate,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 120094,
+      "exit_code": 130,
+      "process": {
+        "peak_rss_bytes": 13221888,
+        "cpu_ms": 1062,
+        "samples": 1925
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "paused",
+        "text": "Partial work is preserved. Run Paused; 4 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 4,
+        "charged_tokens": 14362,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 144,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 144,
+          "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "running",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 1905,
+            "output_tokens": 4171,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1377
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": 535,
+          "output_tokens": 75
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": 694,
+          "output_tokens": 2048
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": 676,
+          "output_tokens": 2048
+        },
+        {
+          "owner": "root",
+          "state": "uncertain",
+          "purpose": "turn",
+          "finish_reason": null,
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "order",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "2048",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 120110,
+      "exit_code": 130,
+      "process": {
+        "peak_rss_bytes": 13074432,
+        "cpu_ms": 1016,
+        "samples": 1926
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "paused",
+        "text": "Partial work is preserved. Run Paused; 4 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 4,
+        "charged_tokens": 13279,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 161,
+          "path": "plan.json",
+          "offset": 0,
+          "page_bytes": 161,
+          "sha256": "f34161b2f69811ae004ae22ce3cd257099ab5801628af4d3825ef397f0934bfa"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "running",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 1462,
+            "output_tokens": 4129,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1365
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": 399,
+          "output_tokens": 33
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": 520,
+          "output_tokens": 2048
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": 543,
+          "output_tokens": 2048
+        },
+        {
+          "owner": "root",
+          "state": "uncertain",
+          "purpose": "turn",
+          "finish_reason": null,
+          "omitted_messages": 0,
+          "max_output_tokens": 2048,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 0
+}

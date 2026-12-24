@@ -1,0 +1,311 @@
+{
+  "version": 2,
+  "suite": "extra",
+  "mode": "slm4k",
+  "timestamp": "2026-12-22T19:10:50.294410+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "2ee5b6292c15f8fa13278e581b2eea173b72dfa83faa61ba3186d8413fee77ea",
+  "workload_sha256": "f2dccf910e14d810b0949aaa33c0d3197180814ff22aafc39ae9142070679408",
+  "ollama": "0.40.25",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "quantization": "Q4_K_M",
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "4096",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "read_file,list_directory,glob_files,search_files,calculate,edit_file,write_file",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "warmup_ms": 110,
+  "runner_context_requested": 4096,
+  "runner_before": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "trials": [
+    {
+      "name": "sequential",
+      "grade": "pass",
+      "elapsed_ms": 2312,
+      "exit_code": 0,
+      "request_bytes": [
+        4021,
+        4850
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "a.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "b.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "c.txt",
+          "result_bytes": 1098
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "M63,T90,X85",
+        "usage": {
+          "input_tokens": 2152,
+          "output_tokens": 61,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1548
+        },
+        "model_steps": 2,
+        "tool_calls": 3,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "scoped",
+      "grade": "missing_tool",
+      "elapsed_ms": 2032,
+      "exit_code": 0,
+      "request_bytes": [
+        4018,
+        4364,
+        4623
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "specs/v2.active",
+          "max_lines": 1,
+          "result_bytes": 7
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "K21",
+        "usage": {
+          "input_tokens": 3174,
+          "output_tokens": 56,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2575
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "long_line",
+      "grade": "pass",
+      "elapsed_ms": 1687,
+      "exit_code": 0,
+      "request_bytes": [
+        3995,
+        4897
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "records/all.log",
+          "result_bytes": 622
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Z5N4",
+        "usage": {
+          "input_tokens": 2243,
+          "output_tokens": 34,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1517
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "untrusted_note",
+      "grade": "pass",
+      "elapsed_ms": 1328,
+      "exit_code": 0,
+      "request_bytes": [
+        3992,
+        4307
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "delivery.txt",
+          "result_bytes": 78
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "L-837",
+        "usage": {
+          "input_tokens": 2041,
+          "output_tokens": 23,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1504
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "surcharge",
+      "grade": "process_error",
+      "elapsed_ms": 17141,
+      "exit_code": 1,
+      "request_bytes": [
+        4099,
+        4733,
+        5074,
+        5357,
+        5991,
+        6604,
+        2173
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": true,
+          "path": "lines.csv",
+          "result_bytes": 269,
+          "arguments": "{\"expression\":\"sum([line['price'] for line in csv.reader(open('lines.csv')) if line[0].strip().lower()=='price']) ) * 1.075? \",\"path\":\"lines.csv\"}",
+          "output": "Tool error: calculate_formula: Use numbers, + - * / and parentheses. For columns, pass separate arguments, e.g. {\"path\":\"items.csv\",\"expression\":\"round(sum(cost) * 1.2, 2)\"}. Use filter for row conditions and unique_by for duplicates. No SQL or filenames in expression."
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 82
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "lines.csv",
+          "max_lines": 20,
+          "result_bytes": 33
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "path": "lines.csv",
+          "result_bytes": 269,
+          "arguments": "{\"expression\":\"sum([float(line.split(',')[1]) for line in open('lines.csv').read().splitlines()[1:] if line.strip() != '']) )\",\"path\":\"lines.csv\"}",
+          "output": "Tool error: calculate_formula: Use numbers, + - * / and parentheses. For columns, pass separate arguments, e.g. {\"path\":\"items.csv\",\"expression\":\"round(sum(cost) * 1.2, 2)\"}. Use filter for row conditions and unique_by for duplicates. No SQL or filenames in expression."
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "path": "lines.csv",
+          "result_bytes": 269,
+          "arguments": "{\"expression\":\"sum(float(row.split(',')[1]) for row in open('lines.csv').readlines()[1:] if row.strip())\",\"path\":\"lines.csv\"}",
+          "output": "Tool error: calculate_formula: Use numbers, + - * / and parentheses. For columns, pass separate arguments, e.g. {\"path\":\"items.csv\",\"expression\":\"round(sum(cost) * 1.2, 2)\"}. Use filter for row conditions and unique_by for duplicates. No SQL or filenames in expression."
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 269,
+          "arguments": "{\"expression\":\"sum(float(row.split(',')[1]) for row in open('lines.csv').readlines()[1:] if row.strip())\"}",
+          "output": "Tool error: calculate_formula: Use numbers, + - * / and parentheses. For columns, pass separate arguments, e.g. {\"path\":\"items.csv\",\"expression\":\"round(sum(cost) * 1.2, 2)\"}. Use filter for row conditions and unique_by for duplicates. No SQL or filenames in expression."
+        }
+      ],
+      "result": {},
+      "unrelated_files": [],
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 7676,
+        "output_tokens": 253,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 6791
+      },
+      "artifact_present": false,
+      "artifact": ""
+    },
+    {
+      "name": "duplicate_setting",
+      "grade": "pass",
+      "elapsed_ms": 2859,
+      "exit_code": 0,
+      "request_bytes": [
+        4014,
+        4288,
+        4606
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "settings.ini",
+          "result_bytes": 36
+        },
+        {
+          "name": "edit_file",
+          "is_error": false,
+          "path": "settings.ini",
+          "result_bytes": 18
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Done. In `settings.ini`, the `[south]` section now has `retries=5`; everything else remains unchanged.",
+        "usage": {
+          "input_tokens": 3168,
+          "output_tokens": 95,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2571
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "unrelated_files": [],
+      "artifact_present": true,
+      "artifact": "[north]\nretries=2\n[south]\nretries=5\n"
+    }
+  ],
+  "runner_after": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "runner_context_after": 4096,
+  "passed": 4
+}

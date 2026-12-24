@@ -1,0 +1,2 @@
+# Preserve the program hash used by the offline ledger controls.
+ledger.json text eol=lf

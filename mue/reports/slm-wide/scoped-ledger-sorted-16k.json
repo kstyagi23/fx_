@@ -1,0 +1,1562 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T23:16:40.112110+00:00",
+  "suite": "ledger_sorted",
+  "executable_sha256": "e07b6d6827be184f0918a9cf66ecf2d9b12bc8360edddaf82da8205626be278d",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": false,
+  "restrict_writes": true,
+  "workload_sha256": "831ac447d8c1c29d6fc4b085cb32881fcde2ae093342dfd6f41f5a3619c69d45",
+  "runner_context_requested": 16384,
+  "warmup_ms": 125,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "sale_32",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file,calculate,task_check",
+        "--contract",
+        "contract.json",
+        "--flow",
+        "ledger-flow.json",
+        "--write-path",
+        "review.json"
+      ],
+      "elapsed_ms": 4984,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 14249984,
+        "cpu_ms": 203,
+        "samples": 80
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "{\"duplicate_id\":\"T37253\",\"net_cents\":59357,\"paid_rows\":26,\"refund_cents\":31316,\"sales_cents\":90673,\"source_sha256\":\"2074fcd9c372f34ba0a818254687ff307c8ba16a7d7ac358e6554b0347b8a402\",\"unique_ids\":25}",
+        "model_requests": 4,
+        "charged_tokens": 8121,
+        "verification": {
+          "artifact_hashes": {
+            "ledger": {
+              "bytes": 746,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 26,
+                "total": 32,
+                "used": 25
+              },
+              "sha256": "2074fcd9c372f34ba0a818254687ff307c8ba16a7d7ac358e6554b0347b8a402"
+            },
+            "review": {
+              "bytes": 31,
+              "path": "review.json",
+              "sha256": "28e2760f540a23c4b59ff8344105a01ff12f9db859be92c984eb6a8ca4d05133"
+            }
+          },
+          "contract_sha256": "cbbb9d2c10b5e2b0f62f75fcf760a8ceb8bdd464a589220e2534b9a3d0d1dcc8",
+          "errors": [],
+          "facts": {},
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 746,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 746,
+          "sha256": "2074fcd9c372f34ba0a818254687ff307c8ba16a7d7ac358e6554b0347b8a402",
+          "max_lines": 100
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "review.json",
+          "receipt": {
+            "written_bytes": 31
+          },
+          "sha256": "28e2760f540a23c4b59ff8344105a01ff12f9db859be92c984eb6a8ca4d05133"
+        },
+        {
+          "name": "task_check",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 519,
+          "verified": true,
+          "hashes": {
+            "ledger": {
+              "bytes": 746,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 26,
+                "total": 32,
+                "used": 25
+              },
+              "sha256": "2074fcd9c372f34ba0a818254687ff307c8ba16a7d7ac358e6554b0347b8a402"
+            },
+            "review": {
+              "bytes": 31,
+              "path": "review.json",
+              "sha256": "28e2760f540a23c4b59ff8344105a01ff12f9db859be92c984eb6a8ca4d05133"
+            }
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "task_check",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 7947,
+            "output_tokens": 174,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 5663
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1598,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2004,
+          "output_tokens": 36,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2060,
+          "output_tokens": 10,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2285,
+          "output_tokens": 101,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "programs": [
+          "ledger"
+        ],
+        "calls": [
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "task_check",
+            "save": "check",
+            "is_error": false,
+            "sha256": "386b463e1a01dc79af649b7289c50517edefb2d6126762c457c1e78456274c11"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "read_file",
+            "save": "review",
+            "is_error": false,
+            "sha256": "28e2760f540a23c4b59ff8344105a01ff12f9db859be92c984eb6a8ca4d05133"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "copies",
+            "is_error": false,
+            "sha256": "d2c40789231d10261ca74cf7e134bb1c6ef87891408e0fd74a31a974775492ba",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "2074fcd9c372f34ba0a818254687ff307c8ba16a7d7ac358e6554b0347b8a402"
+            },
+            "selection": {
+              "matched": 2,
+              "total": 32,
+              "used": 2
+            },
+            "values": {
+              "result": 2
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "sales",
+            "is_error": false,
+            "sha256": "87a40f3061aae913d0c0cb788593be1a412892b0b47bc3b2b921066a3a9ccbda",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "2074fcd9c372f34ba0a818254687ff307c8ba16a7d7ac358e6554b0347b8a402"
+            },
+            "selection": {
+              "matched": 19,
+              "total": 32,
+              "used": 18
+            },
+            "values": {
+              "result": 90673
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "refunds",
+            "is_error": false,
+            "sha256": "7e72c7ed283f10c8dcd1aed8ab4a9e6d232d8f3483b5de5b23f638f8461b1bd2",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "2074fcd9c372f34ba0a818254687ff307c8ba16a7d7ac358e6554b0347b8a402"
+            },
+            "selection": {
+              "matched": 7,
+              "total": 32,
+              "used": 7
+            },
+            "values": {
+              "result": 31316
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "totals",
+            "is_error": false,
+            "sha256": "486600bf5b828633938fb91af93881d407b13ba24c8bdd405c29dc19ab063531",
+            "source": null,
+            "selection": null,
+            "values": {
+              "net": 59357,
+              "used": 25
+            }
+          }
+        ],
+        "instances": {
+          "ledger-1": "completed"
+        }
+      },
+      "unrelated_files": [],
+      "artifacts": {
+        "review.json": "{\n  \"duplicate_id\": \"T37253\"\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true,
+        "flow": true,
+        "write_paths": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "refund_32",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file,calculate,task_check",
+        "--contract",
+        "contract.json",
+        "--flow",
+        "ledger-flow.json",
+        "--write-path",
+        "review.json"
+      ],
+      "elapsed_ms": 5671,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 14340096,
+        "cpu_ms": 156,
+        "samples": 92
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "{\"duplicate_id\":\"T40642\",\"net_cents\":59357,\"paid_rows\":26,\"refund_cents\":31316,\"sales_cents\":90673,\"source_sha256\":\"22c88de1ab99c62b2b6c5c6ffb4495cf7df7931e6530ccb9ec7eac4a6324a4b7\",\"unique_ids\":25}",
+        "model_requests": 4,
+        "charged_tokens": 8188,
+        "verification": {
+          "artifact_hashes": {
+            "ledger": {
+              "bytes": 748,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 26,
+                "total": 32,
+                "used": 25
+              },
+              "sha256": "22c88de1ab99c62b2b6c5c6ffb4495cf7df7931e6530ccb9ec7eac4a6324a4b7"
+            },
+            "review": {
+              "bytes": 31,
+              "path": "review.json",
+              "sha256": "2332f12d78251f855bf47ed3e379eac0de1273bb9f793fbb2dcbab58bd0c2215"
+            }
+          },
+          "contract_sha256": "fc4dc7517782ed2ae4a1bb3662c96bf3e015391c0d51416fbec4570f10ac4a70",
+          "errors": [],
+          "facts": {},
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 748,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 748,
+          "sha256": "22c88de1ab99c62b2b6c5c6ffb4495cf7df7931e6530ccb9ec7eac4a6324a4b7",
+          "max_lines": 1000
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "review.json",
+          "receipt": {
+            "written_bytes": 31
+          },
+          "sha256": "2332f12d78251f855bf47ed3e379eac0de1273bb9f793fbb2dcbab58bd0c2215"
+        },
+        {
+          "name": "task_check",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 519,
+          "verified": true,
+          "hashes": {
+            "ledger": {
+              "bytes": 748,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 26,
+                "total": 32,
+                "used": 25
+              },
+              "sha256": "22c88de1ab99c62b2b6c5c6ffb4495cf7df7931e6530ccb9ec7eac4a6324a4b7"
+            },
+            "review": {
+              "bytes": 31,
+              "path": "review.json",
+              "sha256": "2332f12d78251f855bf47ed3e379eac0de1273bb9f793fbb2dcbab58bd0c2215"
+            }
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "task_check",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 7975,
+            "output_tokens": 213,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 6259
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1604,
+          "output_tokens": 28,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2012,
+          "output_tokens": 36,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2068,
+          "output_tokens": 10,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2291,
+          "output_tokens": 139,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "programs": [
+          "ledger"
+        ],
+        "calls": [
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "task_check",
+            "save": "check",
+            "is_error": false,
+            "sha256": "aed51e7c89a51376464fc00622f742a586a3790f4f72cf76f66a9d2f40ae3c40"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "read_file",
+            "save": "review",
+            "is_error": false,
+            "sha256": "2332f12d78251f855bf47ed3e379eac0de1273bb9f793fbb2dcbab58bd0c2215"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "copies",
+            "is_error": false,
+            "sha256": "2e6098719c2cf5fd2bbd1af94cdca6268464cead37abb30706c0efd35d568f0a",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "22c88de1ab99c62b2b6c5c6ffb4495cf7df7931e6530ccb9ec7eac4a6324a4b7"
+            },
+            "selection": {
+              "matched": 2,
+              "total": 32,
+              "used": 2
+            },
+            "values": {
+              "result": 2
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "sales",
+            "is_error": false,
+            "sha256": "b4c015ebbfcf1af3ab255086ada75e5b908cf239aca3985f98b0b80fe52194b8",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "22c88de1ab99c62b2b6c5c6ffb4495cf7df7931e6530ccb9ec7eac4a6324a4b7"
+            },
+            "selection": {
+              "matched": 18,
+              "total": 32,
+              "used": 18
+            },
+            "values": {
+              "result": 90673
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "refunds",
+            "is_error": false,
+            "sha256": "67365c6cdcf3b78b7f504699bce966bacc03bb6348ceca9ab2f8e9bda67e0f57",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "22c88de1ab99c62b2b6c5c6ffb4495cf7df7931e6530ccb9ec7eac4a6324a4b7"
+            },
+            "selection": {
+              "matched": 8,
+              "total": 32,
+              "used": 7
+            },
+            "values": {
+              "result": 31316
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "totals",
+            "is_error": false,
+            "sha256": "486600bf5b828633938fb91af93881d407b13ba24c8bdd405c29dc19ab063531",
+            "source": null,
+            "selection": null,
+            "values": {
+              "net": 59357,
+              "used": 25
+            }
+          }
+        ],
+        "instances": {
+          "ledger-1": "completed"
+        }
+      },
+      "unrelated_files": [],
+      "artifacts": {
+        "review.json": "{\n  \"duplicate_id\": \"T40642\"\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true,
+        "flow": true,
+        "write_paths": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "sale_128",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file,calculate,task_check",
+        "--contract",
+        "contract.json",
+        "--flow",
+        "ledger-flow.json",
+        "--write-path",
+        "review.json"
+      ],
+      "elapsed_ms": 6672,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 14393344,
+        "cpu_ms": 172,
+        "samples": 107
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "{\"duplicate_id\":\"T65966\",\"net_cents\":284710,\"paid_rows\":109,\"refund_cents\":120564,\"sales_cents\":405274,\"source_sha256\":\"7f10fc2078f1c15a28764e44e66a55d631d8750866871e02a261776756686ec8\",\"unique_ids\":108}",
+        "model_requests": 4,
+        "charged_tokens": 11374,
+        "verification": {
+          "artifact_hashes": {
+            "ledger": {
+              "bytes": 2918,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 109,
+                "total": 128,
+                "used": 108
+              },
+              "sha256": "7f10fc2078f1c15a28764e44e66a55d631d8750866871e02a261776756686ec8"
+            },
+            "review": {
+              "bytes": 30,
+              "path": "review.json",
+              "sha256": "c2f5b382fd67761c8a427c9003c2fe0458d61f0dd3f9c9356385364ccf9e6f7f"
+            }
+          },
+          "contract_sha256": "9a6fb43d33ec8ea5e3b4022084f4309620ee69cb2d500be3473d6a0708a66cf4",
+          "errors": [],
+          "facts": {},
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 2918,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 2918,
+          "sha256": "7f10fc2078f1c15a28764e44e66a55d631d8750866871e02a261776756686ec8",
+          "max_lines": 1000
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "review.json",
+          "receipt": {
+            "written_bytes": 30
+          },
+          "sha256": "c2f5b382fd67761c8a427c9003c2fe0458d61f0dd3f9c9356385364ccf9e6f7f"
+        },
+        {
+          "name": "task_check",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 523,
+          "verified": true,
+          "hashes": {
+            "ledger": {
+              "bytes": 2918,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 109,
+                "total": 128,
+                "used": 108
+              },
+              "sha256": "7f10fc2078f1c15a28764e44e66a55d631d8750866871e02a261776756686ec8"
+            },
+            "review": {
+              "bytes": 30,
+              "path": "review.json",
+              "sha256": "c2f5b382fd67761c8a427c9003c2fe0458d61f0dd3f9c9356385364ccf9e6f7f"
+            }
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "task_check",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 11153,
+            "output_tokens": 221,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 8381
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1596,
+          "output_tokens": 28,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3074,
+          "output_tokens": 36,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3130,
+          "output_tokens": 10,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3353,
+          "output_tokens": 147,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "programs": [
+          "ledger"
+        ],
+        "calls": [
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "task_check",
+            "save": "check",
+            "is_error": false,
+            "sha256": "c11316da3caf053a5d705b1fea202ab10acf89ffdcc569ff2af3f11c7804815a"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "read_file",
+            "save": "review",
+            "is_error": false,
+            "sha256": "c2f5b382fd67761c8a427c9003c2fe0458d61f0dd3f9c9356385364ccf9e6f7f"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "copies",
+            "is_error": false,
+            "sha256": "9d9554113ee3e247f3b1f9671ef55ba119a8825f2654bb42de5751af4acb4d9a",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "7f10fc2078f1c15a28764e44e66a55d631d8750866871e02a261776756686ec8"
+            },
+            "selection": {
+              "matched": 2,
+              "total": 128,
+              "used": 2
+            },
+            "values": {
+              "result": 2
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "sales",
+            "is_error": false,
+            "sha256": "7b7a2c9b29756db04998a759ae6ffc26774a2b574f01a0cd5d98bf0a4fa582ab",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "7f10fc2078f1c15a28764e44e66a55d631d8750866871e02a261776756686ec8"
+            },
+            "selection": {
+              "matched": 82,
+              "total": 128,
+              "used": 81
+            },
+            "values": {
+              "result": 405274
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "refunds",
+            "is_error": false,
+            "sha256": "8bc15d69b3b9b28330269d25ca59693b5dc19be75e4efba73edb846504397f61",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "7f10fc2078f1c15a28764e44e66a55d631d8750866871e02a261776756686ec8"
+            },
+            "selection": {
+              "matched": 27,
+              "total": 128,
+              "used": 27
+            },
+            "values": {
+              "result": 120564
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "totals",
+            "is_error": false,
+            "sha256": "01222294a60dcc8ffad82c4aadb3c8cb355c3439963cb7d48909e0562ec66b2a",
+            "source": null,
+            "selection": null,
+            "values": {
+              "net": 284710,
+              "used": 108
+            }
+          }
+        ],
+        "instances": {
+          "ledger-1": "completed"
+        }
+      },
+      "unrelated_files": [],
+      "artifacts": {
+        "review.json": "{\n  \"duplicate_id\": \"T65966\"\n}"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true,
+        "flow": true,
+        "write_paths": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "refund_128",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file,calculate,task_check",
+        "--contract",
+        "contract.json",
+        "--flow",
+        "ledger-flow.json",
+        "--write-path",
+        "review.json"
+      ],
+      "elapsed_ms": 26687,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 14811136,
+        "cpu_ms": 281,
+        "samples": 427
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "{\"duplicate_id\":\"T69355\",\"net_cents\":284710,\"paid_rows\":109,\"refund_cents\":120564,\"sales_cents\":405274,\"source_sha256\":\"c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a\",\"unique_ids\":108}",
+        "model_requests": 11,
+        "charged_tokens": 47472,
+        "verification": {
+          "artifact_hashes": {
+            "ledger": {
+              "bytes": 2920,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 109,
+                "total": 128,
+                "used": 108
+              },
+              "sha256": "c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a"
+            },
+            "review": {
+              "bytes": 30,
+              "path": "review.json",
+              "sha256": "0548c4f00525fb0a7adb2a123c7cfc0eb26619971dbf22b03ef343df97334e99"
+            }
+          },
+          "contract_sha256": "bec318942516aea6438d06952523c5942e1cfade7fc0d83d32acc15e3ada4f78",
+          "errors": [],
+          "facts": {},
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 2279,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 2240,
+          "sha256": "58b4b14b8c321224022057f89af36e041754fe5a3ad29563a5abc86d13809548",
+          "max_lines": 100
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 680,
+          "path": "ledger.csv",
+          "offset": 2240,
+          "page_bytes": 680,
+          "sha256": "1eb3b96650b69edd0eef4efd82c385fca40c42e8a2713940b8896031cc38054c"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 0,
+          "path": "ledger.csv",
+          "offset": 4480,
+          "page_bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 0,
+          "path": "ledger.csv",
+          "offset": 4480,
+          "page_bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 2920,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 2920,
+          "sha256": "c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a",
+          "max_lines": 200
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 0,
+          "path": "ledger.csv",
+          "offset": 4480,
+          "page_bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 2920,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 2920,
+          "sha256": "c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a",
+          "max_lines": 500
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 0,
+          "path": "ledger.csv",
+          "offset": 4480,
+          "page_bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "review.json",
+          "receipt": {
+            "written_bytes": 30
+          },
+          "sha256": "0548c4f00525fb0a7adb2a123c7cfc0eb26619971dbf22b03ef343df97334e99"
+        },
+        {
+          "name": "task_check",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 523,
+          "verified": true,
+          "hashes": {
+            "ledger": {
+              "bytes": 2920,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 109,
+                "total": 128,
+                "used": 108
+              },
+              "sha256": "c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a"
+            },
+            "review": {
+              "bytes": 30,
+              "path": "review.json",
+              "sha256": "0548c4f00525fb0a7adb2a123c7cfc0eb26619971dbf22b03ef343df97334e99"
+            }
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "task_check",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 46987,
+            "output_tokens": 485,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 27517
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1600,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2766,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3131,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3172,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3231,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 4691,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 4403,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5881,
+          "output_tokens": 27,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5922,
+          "output_tokens": 36,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5978,
+          "output_tokens": 10,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 6212,
+          "output_tokens": 223,
+          "write_paths": {
+            "write_file": [
+              "review.json"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "programs": [
+          "ledger"
+        ],
+        "calls": [
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "task_check",
+            "save": "check",
+            "is_error": false,
+            "sha256": "53c17b2977657dadc4811297889e70768c461c8692cdd3a4644b4fb63fa462ca"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "read_file",
+            "save": "review",
+            "is_error": false,
+            "sha256": "0548c4f00525fb0a7adb2a123c7cfc0eb26619971dbf22b03ef343df97334e99"
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "copies",
+            "is_error": false,
+            "sha256": "15beaa1c181b9d58cd50f32f99d7a6f9b7ceffb65f30b3ece140096572b54ac2",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a"
+            },
+            "selection": {
+              "matched": 2,
+              "total": 128,
+              "used": 2
+            },
+            "values": {
+              "result": 2
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "sales",
+            "is_error": false,
+            "sha256": "4552847cc5efc4077ad1b0771ccaf86fc6d050c59b9375fac830fefd2c380570",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a"
+            },
+            "selection": {
+              "matched": 81,
+              "total": 128,
+              "used": 81
+            },
+            "values": {
+              "result": 405274
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "refunds",
+            "is_error": false,
+            "sha256": "a06298bbff017b11e6c56f64d966a6c474bfcc0fa89ca9dfed9ce004489838c5",
+            "source": {
+              "path": "ledger.csv",
+              "sha256": "c39e7994449abd535a7c3f3b8aa5c7ae81125ed56d4e3d399311ae611e4ec96a"
+            },
+            "selection": {
+              "matched": 28,
+              "total": 128,
+              "used": 27
+            },
+            "values": {
+              "result": 120564
+            }
+          },
+          {
+            "owner": "flow:ledger-1",
+            "state": "completed",
+            "name": "calculate",
+            "save": "totals",
+            "is_error": false,
+            "sha256": "01222294a60dcc8ffad82c4aadb3c8cb355c3439963cb7d48909e0562ec66b2a",
+            "source": null,
+            "selection": null,
+            "values": {
+              "net": 284710,
+              "used": 108
+            }
+          }
+        ],
+        "instances": {
+          "ledger-1": "completed"
+        }
+      },
+      "unrelated_files": [],
+      "artifacts": {
+        "review.json": "{\n  \"duplicate_id\": \"T69355\"\n}"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true,
+        "flow": true,
+        "write_paths": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 4
+}

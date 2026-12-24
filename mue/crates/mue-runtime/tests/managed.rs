@@ -205,6 +205,103 @@ impl ModelProvider for Answer {
     }
 }
 
+struct CompactCatalog(bool);
+
+impl ModelProvider for CompactCatalog {
+    fn complete<'a>(
+        &'a self,
+        request: &'a ModelRequest,
+        _: usize,
+        _: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            let has = |name: &str| request.tools.iter().any(|t| t.name == name);
+            assert!(request.model_options.slm && has("read_file"));
+            assert!(!has("milestone") && !has("flow_install"));
+            assert!(!request.instructions.contains("Delegate a small number"));
+            if !self.0 {
+                assert_eq!(request.tools.len(), 7);
+                assert_eq!(request.instructions, "Solo task.");
+                return Ok(complete("Done", vec![]));
+            }
+            if request.messages[0].content == "Check only." {
+                assert!(!has("write_file") && !has("agent_spawn") && !has("agent_wait"));
+                return Ok(complete("Evidence verified.", vec![]));
+            }
+            assert!(has("write_file"));
+            let Some(message) = request.messages.iter().rev().find(|m| m.role == Role::Tool) else {
+                assert!(has("agent_spawn") && !has("agent_wait"));
+                return Ok(call("agent_spawn", json!({"prompt":"Check only."})));
+            };
+            assert!(!has("agent_spawn") && has("agent_result") && !has("task_handoff"));
+            let value: Value = serde_json::from_str(&message.content).unwrap();
+            if let Some(child) = value["agent_id"].as_str() {
+                assert!(has("agent_wait"));
+                assert!(value.get("workspace").is_none());
+                return Ok(call("agent_wait", json!({"agents":[child]})));
+            }
+            assert!(!has("agent_wait") && !has("agent_cancel") && !has("agent_send"));
+            assert_eq!(value["results"][0]["result"]["text"], "Evidence verified.");
+            assert_eq!(value["results"][0]["result"]["stop_reason"], "end_turn");
+            assert!(value["results"][0].get("workspace").is_none());
+            assert!(value["results"][0]["result"].get("usage").is_none());
+            Ok(complete("Done", vec![]))
+        })
+    }
+}
+
+#[tokio::test]
+async fn slm_exposes_only_relevant_controls_and_keeps_wait_results_in_small_pages() {
+    let dir = tempfile::tempdir().unwrap();
+    for swarm in [false, true] {
+        let mut config = config(swarm);
+        config.engine.instructions = "Solo task.".into();
+        config.engine.model_options.slm = true;
+        config.engine.model_options.context_window = 4096;
+        config.engine.limits.max_output_tokens = 1024;
+        config.engine.limits.max_tool_result_bytes = 1024;
+        config.limits = RunLimits {
+            max_agents: 2,
+            ..RunLimits::for_slm()
+        };
+        let cancel = CancellationToken::new();
+        let context = ToolContext::new(dir.path(), cancel.clone()).unwrap();
+        let mut tools = ToolRegistry::new();
+        tools.register_slm_builtins().unwrap();
+        tools
+            .retain(
+                &[
+                    "read_file",
+                    "list_directory",
+                    "glob_files",
+                    "search_files",
+                    "write_file",
+                    "edit_file",
+                    "calculate",
+                ]
+                .map(String::from),
+            )
+            .unwrap();
+        let mut run = ManagedRun::open(
+            config,
+            Arc::new(CompactCatalog(swarm)),
+            tools,
+            context,
+            None,
+            false,
+        )
+        .await
+        .unwrap();
+        let result = run
+            .run(cancel, Duration::from_secs(5), &mut |_| {})
+            .await
+            .unwrap();
+        assert_eq!(result.status, RunStatus::Completed);
+        assert_eq!(result.agents, if swarm { 2 } else { 1 });
+    }
+}
+
 struct FlowAnswer(AtomicUsize);
 impl ModelProvider for FlowAnswer {
     fn complete<'a>(
@@ -464,6 +561,114 @@ async fn acceptance_feedback_repairs_final_revision_across_a_soft_limit() {
             .iter()
             .all(|e| e.state == mue_runtime::EffectState::Completed)
     );
+}
+
+struct RepairReply(AtomicUsize);
+
+impl ModelProvider for RepairReply {
+    fn complete<'a>(
+        &'a self,
+        request: &'a ModelRequest,
+        _: usize,
+        _: &'a CancellationToken,
+        _: &'a mut (dyn FnMut(Event) + Send),
+    ) -> ModelFuture<'a> {
+        Box::pin(async move {
+            let index = self.0.fetch_add(1, Ordering::SeqCst);
+            if index == 0 {
+                assert!(request.tools.iter().any(|tool| tool.name == "write_file"));
+                return Ok(complete("The code is Z9.", vec![]));
+            }
+            assert!(request.tools.is_empty());
+            assert!(
+                request
+                    .messages
+                    .iter()
+                    .any(|m| m.content == "The code is Z9.")
+            );
+            if index == 1 {
+                // Even a provider ignoring the empty tools list cannot dispatch
+                // a previously permitted write or begin new delegated work.
+                let mut attempted = call("write_file", json!({"path":"wrong.txt","content":"bad"}));
+                attempted
+                    .tool_calls
+                    .extend(call("agent_spawn", json!({"prompt":"do more"})).tool_calls);
+                return Ok(attempted);
+            }
+            assert_eq!(
+                request
+                    .messages
+                    .iter()
+                    .filter(|m| { m.role == Role::Tool && m.content.contains("tool_denied") })
+                    .count(),
+                2
+            );
+            Ok(complete("Z9", vec![]))
+        })
+    }
+}
+
+#[tokio::test]
+async fn format_only_repair_survives_restart_without_repeating_tools() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("reply.sqlite");
+    let provider = Arc::new(RepairReply(AtomicUsize::new(0)));
+    let mut tools = ToolRegistry::new();
+    tools.register_slm_builtins().unwrap();
+    for resume in [false, true] {
+        let mut cfg = config(true);
+        cfg.engine.model_options.slm = true;
+        cfg.engine.recovery.retry.initial_delay_ms = 1;
+        cfg.limits.max_model_requests = 1;
+        let cancel = CancellationToken::new();
+        let mut run = ManagedRun::open(
+            cfg,
+            provider.clone(),
+            tools.clone(),
+            ToolContext::new(dir.path(), cancel.clone()).unwrap(),
+            Some(&path),
+            resume,
+        )
+        .await
+        .unwrap();
+        let pattern = if resume { ".*" } else { "[A-Z][0-9]" };
+        let pinned = run
+            .set_contract(
+                serde_json::from_value(json!({
+                    "version":1, "reply_pattern":pattern, "max_repairs":1
+                }))
+                .unwrap(),
+            )
+            .await;
+        if resume {
+            assert_eq!(pinned.unwrap_err().code, "task_contract");
+            let mut limits = run.state().limits.clone();
+            limits.max_model_requests = 15;
+            run.update_limits(limits).await.unwrap();
+        } else {
+            pinned.unwrap();
+        }
+        let result = run
+            .run(cancel, Duration::from_secs(5), &mut |_| {})
+            .await
+            .unwrap();
+        assert_eq!(result.agents, 1);
+        assert!(!dir.path().join("wrong.txt").exists());
+        if resume {
+            assert_eq!(result.status, RunStatus::Completed);
+            assert_eq!(result.model_requests, 3);
+            assert_eq!(result.verification["status"], "verified");
+            assert_eq!(result.verification["reply"]["status"], "verified");
+            assert_eq!(result.text, "Z9");
+        } else {
+            assert_eq!(result.status, RunStatus::Paused);
+            assert_eq!(result.model_requests, 1);
+            assert_eq!(result.verification["reply"]["status"], "failed");
+        }
+    }
+    let saved = RunStore::inspect(&path).unwrap().unwrap();
+    assert_eq!(saved.extension["verification_repairs"], 1);
+    assert_eq!(saved.extension["mutation_revision"], 0);
 }
 
 struct WriteThenFinish(AtomicUsize);

@@ -21,6 +21,16 @@ wait. Retry counters and absolute deadlines are saved with the checkpoint.
 | Provider request deadline | `--request-timeout-seconds` | 120 |
 | Provider stream idle deadline | `--idle-timeout-seconds` | 45 |
 
+For new sessions `--slm` selects 12 normal steps, one retry after 500 ms,
+zero soft extensions and a two-step warning. The supervised defaults become
+one model slot, four agents including root, 32 requests, 262,144 tokens and
+four reserved finalization requests. Unlisted bounds are unchanged. Explicit
+profile fields, environment settings and flags override the corresponding
+defaults; partial `recovery.retry` and `run_limits` objects preserve the
+other preset values. `--ollama` skips provider environment files and variables.
+With the shortcut and a window above 32,768 tokens the [deadline defaults](../usage.md#budgets-deadlines-and-retries)
+allow more time to process the initial prompt. Any explicit deadline still applies.
+
 Default waits are **10, 15, 20, 25, 30 seconds**. The provider's `Retry-After`
 minimum takes precedence over a shorter local delay. Integer seconds,
 HTTP dates, `retry-after-ms`, and `x-ms-retry-after-ms` are supported. Values
@@ -46,8 +56,15 @@ corresponding run ceiling, so small explicitly bounded runs remain usable.
 Children receive remaining-budget/finish guidance before their allowance ends.
 A child cannot enlarge the run's authority, depth, or budget.
 
-Agents are told their actual workspace and shell. Repetitive identical effects
-trigger finish guidance and close further delegation for that agent.
+Ordinary supervised prompts include the workspace and shell. Small-model
+prompts favor relative paths and show only relevant controls between complete
+tool exchanges. An identical call and result twice in a row, or two repeats
+of a sequence of two to four read-only calls with the same arguments and
+outputs, trigger a reminder to use the evidence or try another approach.
+This looks only at complete calls since the most recent user input or
+checkpoint. Batches and individual calls can match. Each call still executes
+and retains its own result and identity. The separate
+supervised repetition threshold closes further delegation for that agent.
 `agent_spawn` accepts an optional stable `task_key`: repeated keys under the same
 creator, ownership generation, and mutation revision reuse the existing child.
 Different work items and Flow activations retain their own identities.

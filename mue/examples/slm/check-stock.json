@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "stock",
+      "path": "stock.csv",
+      "sha256": "2b2f358ff76b8ca7035886fe0a03b6ca3613f8dbd3e3f71adf1121ac13cd11d4",
+      "rows": {"format": "csv", "filter": {"city": "Riga"}, "unique_by": "lot"}
+    },
+    {
+      "id": "report",
+      "path": "report.json",
+      "json": true,
+      "required_pointers": ["/kg"]
+    }
+  ],
+  "assertions": [
+    {
+      "op": "eq",
+      "left": {"ref": "artifacts.report"},
+      "right": {"kg": {"ref": "artifacts.report.kg"}}
+    },
+    {"op": "gt", "left": {"ref": "artifacts.report.kg"}, "right": 0}
+  ],
+  "calculations": [
+    {
+      "id": "weight",
+      "expression": {"op": "sum", "args": [{"ref": "/artifacts/stock/*/kg"}]},
+      "equals": {"ref": "/artifacts/report/kg"}
+    }
+  ],
+  "max_repairs": 1
+}

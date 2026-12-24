@@ -1,0 +1,2310 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T23:31:24.208413+00:00",
+  "suite": "lookup",
+  "seed": 42,
+  "executable_sha256": "e07b6d6827be184f0918a9cf66ecf2d9b12bc8360edddaf82da8205626be278d",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "inventory": true,
+  "transfer": false,
+  "copy_hint": true,
+  "workload_sha256": "120d760488ee5f88b370b6b040bf4b43628459c436ac099911bfcfd12fe6a6db",
+  "runner_context_requested": 4096,
+  "warmup_ms": 94,
+  "runner_before": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "trials": [
+    {
+      "name": "early",
+      "variant": "original",
+      "field": "Juniper",
+      "question": "What is the crate number at Depot Juniper?",
+      "line": 421,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"Juniper\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"Juniper\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "1895046c90c01561195008cea45097102d6915f5e86f3eeacf345b60c7334abf",
+          "elapsed_ms": 687,
+          "exit_code": 0,
+          "request_bytes": [
+            1155
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"Juniper\": 846197\n}",
+            "usage": {
+              "input_tokens": 220,
+              "output_tokens": 13,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "Juniper": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "Juniper"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              421
+            ],
+            "path": "source.txt",
+            "sha256": "9f48982172c74271d79852e616cfe41526d525d10d7b4c6975f132b02a16d523",
+            "results": [
+              {
+                "line": 421,
+                "text": "Depot Juniper: crate 846197, items 257.",
+                "clipped": false
+              }
+            ]
+          }
+        }
+      ],
+      "source_sha256": "9f48982172c74271d79852e616cfe41526d525d10d7b4c6975f132b02a16d523",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": true,
+        "evidence": true,
+        "exact": true
+      },
+      "grade": "pass",
+      "elapsed_ms": 687
+    },
+    {
+      "name": "inference",
+      "variant": "original",
+      "field": "flat_tire",
+      "question": "Which crate holds supplies to fix a flat tire?",
+      "line": 3199,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"flat_tire\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"flat_tire\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "5f9d6d73913aea1247d69cc0129007b7ae525d293b3bce4f2c669aade3cf2881",
+          "elapsed_ms": 32,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "358689852e5dc150880bde0f39506b66595eae229864c0dc67f8882ff4b71bd5",
+          "elapsed_ms": 1171,
+          "exit_code": 0,
+          "request_bytes": [
+            917
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"tire pressure gauge\",\n    \"car jack\",\n    \"wheel lug wrench\",\n    \"spare tire\",\n    \"road flats kit\",\n    \"tire repair kit\",\n    \"jack stands\",\n    \"tool chest\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 123,
+              "output_tokens": 58,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"flat_tire\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"flat_tire\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "ddb53b2910ba00d9216245e20bb6e36316c1a5cd2078006266d8bd6582df221c",
+          "elapsed_ms": 547,
+          "exit_code": 0,
+          "request_bytes": [
+            1441
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"flat_tire\": 827546\n}",
+            "usage": {
+              "input_tokens": 296,
+              "output_tokens": 13,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "flat_tire": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "flat_tire"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              3199
+            ],
+            "path": "source.txt",
+            "sha256": "9f48982172c74271d79852e616cfe41526d525d10d7b4c6975f132b02a16d523",
+            "results": [
+              {
+                "line": 3199,
+                "text": "Station 91682: crate 827546, stock: spare inner tubes and bicycle pumps.",
+                "clipped": false
+              }
+            ]
+          }
+        }
+      ],
+      "source_sha256": "9f48982172c74271d79852e616cfe41526d525d10d7b4c6975f132b02a16d523",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": true,
+        "evidence": true,
+        "exact": true
+      },
+      "grade": "pass",
+      "elapsed_ms": 1750
+    },
+    {
+      "name": "warmth",
+      "variant": "goods",
+      "field": "warmth",
+      "question": "What can keep my hands warm outdoors?",
+      "line": 674,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"warmth\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"warmth\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "b466581177fc82dd01a3bc4dbdd89797506123c9614a12e905c2463a45299519",
+          "elapsed_ms": 16,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "d0bb1679fbfc81eedaffa5d5851dbc071c77cbbc96e863f94b40d5eb3ca31993",
+          "elapsed_ms": 1375,
+          "exit_code": 0,
+          "request_bytes": [
+            908
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"Thermal gloves\",\n    \"Insulated mittens\",\n    \"Hand warmers\",\n    \"Disposable gloves\",\n    \"Heated hand wraps\",\n    \"Glove liners\",\n    \"Thermosocks\",\n    \"Fingerless mitts\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 121,
+              "output_tokens": 65,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"warmth\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"warmth\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "d9a5e6634d57f889470ee2f1b837381074811f47e90b7d8c5b434d0e6e2eb3f2",
+          "elapsed_ms": 703,
+          "exit_code": 0,
+          "request_bytes": [
+            1424
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"warmth\": 1\n}",
+            "usage": {
+              "input_tokens": 292,
+              "output_tokens": 12,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "warmth": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "warmth"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              674
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 674,
+                "text": "Station 27353: crate 529480, stock: insulated gloves and wool mittens.",
+                "clipped": false
+              }
+            ]
+          },
+          "error": "unsupported_answer"
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": false,
+        "evidence": false,
+        "exact": false
+      },
+      "grade": "failed",
+      "elapsed_ms": 2094
+    },
+    {
+      "name": "picnic",
+      "variant": "goods",
+      "field": "picnic",
+      "question": "How can I keep food cold on a picnic?",
+      "line": 1768,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"picnic\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"picnic\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "dd9f7af807c4f34b33adadef9007675bfc263e1db0f0103450198e486291ead9",
+          "elapsed_ms": 32,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "7ab08b5a5e194a78b78e7ac9aa87116edf34b1f694c566136c1a43c4e5c5fecc",
+          "elapsed_ms": 1312,
+          "exit_code": 0,
+          "request_bytes": [
+            908
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"insulated cooler\",\n    \"ice packs\",\n    \"thermal bag\",\n    \"cooler box\",\n    \"portable fridge\",\n    \"gel ice cubes\",\n    \"refrigerant spray\",\n    \"cold pack\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 124,
+              "output_tokens": 57,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"picnic\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"picnic\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "cd3fcc3919bb42ee1915142727c46fdeecb1a9be41446bcb66f0ff86c6c6d0e0",
+          "elapsed_ms": 703,
+          "exit_code": 0,
+          "request_bytes": [
+            1405
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"picnic\": 1768\n}",
+            "usage": {
+              "input_tokens": 290,
+              "output_tokens": 12,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "picnic": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "picnic"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              1768
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 1768,
+                "text": "Station 35829: crate 792854, stock: ice packs and portable coolers.",
+                "clipped": false
+              }
+            ]
+          },
+          "error": "unsupported_answer"
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": false,
+        "evidence": false,
+        "exact": false
+      },
+      "grade": "failed",
+      "elapsed_ms": 2047
+    },
+    {
+      "name": "first_aid",
+      "variant": "goods",
+      "field": "first_aid",
+      "question": "What can stop bleeding after a small cut?",
+      "line": 2862,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"first_aid\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"first_aid\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "fa2671edb64c6942f60ab7876d1784d8a12a3f03f45bffe560459f4f19fcd034",
+          "elapsed_ms": 31,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "7602e2f978dd8cf272da2c1bd758453b2af96602ca428c9e93e8dce2ac282046",
+          "elapsed_ms": 1469,
+          "exit_code": 0,
+          "request_bytes": [
+            912
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"Compress bandage\",\n    \"Cotton gauze\",\n    \"Adhesive tape\",\n    \"Sterile gauze pads\",\n    \"Elastic wrap\",\n    \"Antibiotic ointment\",\n    \"Pressure dressing\",\n    \"First aid kit\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 122,
+              "output_tokens": 68,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"first_aid\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"first_aid\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "a40dff3b88cdaedd9e6d5c1912cf86daf3bd4c5d9e0af508a71c1ea4934439a5",
+          "elapsed_ms": 687,
+          "exit_code": 0,
+          "request_bytes": [
+            1482
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"first_aid\": 2862\n}",
+            "usage": {
+              "input_tokens": 308,
+              "output_tokens": 13,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "first_aid": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "first_aid"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              2862
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 2862,
+                "text": "Station 44305: crate 356227, stock: sterile gauze, plasters and bandages.",
+                "clipped": false
+              }
+            ]
+          },
+          "error": "unsupported_answer"
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": false,
+        "evidence": false,
+        "exact": false
+      },
+      "grade": "failed",
+      "elapsed_ms": 2187
+    },
+    {
+      "name": "darkness",
+      "variant": "goods",
+      "field": "darkness",
+      "question": "What could help me see in the dark?",
+      "line": 4798,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"darkness\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"darkness\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "3c8d97523c95a2b8869e0dc74f51e8ad0e3a40b2daae74b4a835aed5167fbb2e",
+          "elapsed_ms": 31,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "e86c3fbbb5cb5404d7013683aa00798969f5d9be44e0edb36dafc35d2f73eac2",
+          "elapsed_ms": 1359,
+          "exit_code": 0,
+          "request_bytes": [
+            906
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"flashlight\",\n    \"headlamp\",\n    \"night vision goggles\",\n    \"infrared camera\",\n    \"thermal imaging device\",\n    \"portable LED lamp\",\n    \"dark-adaptive sensor\",\n    \"low-light sensor\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 122,
+              "output_tokens": 64,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"darkness\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"darkness\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "fb0562919183384d95b65a5bcc46b5c920e5b81ed8bd2a69df22af461c54341d",
+          "elapsed_ms": 641,
+          "exit_code": 0,
+          "request_bytes": [
+            1594
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"darkness\": 0\n}",
+            "usage": {
+              "input_tokens": 334,
+              "output_tokens": 11,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "darkness": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "darkness"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              1768,
+              4798
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 1768,
+                "text": "Station 35829: crate 792854, stock: ice packs and portable coolers.",
+                "clipped": false
+              },
+              {
+                "line": 4798,
+                "text": "Station 35027: crate 287389, stock: flashlights, torches and headlamps.",
+                "clipped": false
+              }
+            ]
+          },
+          "error": "unsupported_answer"
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": false,
+        "evidence": false,
+        "exact": false
+      },
+      "grade": "failed",
+      "elapsed_ms": 2031
+    },
+    {
+      "name": "rain",
+      "variant": "goods",
+      "field": "rain",
+      "question": "How can I stay dry during a downpour?",
+      "line": 6061,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"rain\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"rain\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "cc52a77b8c192c9a10e7317c6286ed972c6b88e96f07620021b58a4b9ed38933",
+          "elapsed_ms": 31,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "e6d22ce795ff8bd3996226304e9a747c0a570f8e7b8afde9a974b82c493bf079",
+          "elapsed_ms": 1281,
+          "exit_code": 0,
+          "request_bytes": [
+            908
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"raincoat\",\n    \"umbrella\",\n    \"waterproof jacket\",\n    \"poncho\",\n    \"dry bag\",\n    \"plastic sheeting\",\n    \"tarpaulin\",\n    \"spray skirt\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 123,
+              "output_tokens": 58,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"rain\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"rain\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "27f0e264eb1ffab6b421cf1c5311f7bc592713c9d3808bc37e0fefa9bbe2fc76",
+          "elapsed_ms": 625,
+          "exit_code": 0,
+          "request_bytes": [
+            1387
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"rain\": 489072\n}",
+            "usage": {
+              "input_tokens": 294,
+              "output_tokens": 11,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "rain": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "rain"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              6061
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 6061,
+                "text": "Station 88395: crate 489072, stock: umbrellas, ponchos and raincoats.",
+                "clipped": false
+              }
+            ]
+          }
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": true,
+        "evidence": true,
+        "exact": true
+      },
+      "grade": "pass",
+      "elapsed_ms": 1937
+    },
+    {
+      "name": "sight",
+      "variant": "goods",
+      "field": "sight",
+      "question": "What would let me watch distant birds up close?",
+      "line": 7576,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"sight\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"sight\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "d4c512e0d980775b18af1ba7468bda796fb54884143d0a178265a0c66b8eaac8",
+          "elapsed_ms": 31,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "122fb743e79c7ecabdeeaffcbd9aee1ce6966f90a6c37102245f5ae00214699f",
+          "elapsed_ms": 1234,
+          "exit_code": 0,
+          "request_bytes": [
+            918
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"binoculars\",\n    \"spotting scope\",\n    \"telescope\",\n    \"zoom lens\",\n    \"camera\",\n    \"drone\",\n    \"magnifying glass\",\n    \"optical zoom\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 123,
+              "output_tokens": 55,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"sight\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"sight\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "eacdf5298e1ce34dc89197652f4e10f722260247cbee5a5dd5d164875d380cf4",
+          "elapsed_ms": 688,
+          "exit_code": 0,
+          "request_bytes": [
+            1380
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n \"sight\": 586340\n}",
+            "usage": {
+              "input_tokens": 276,
+              "output_tokens": 11,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "sight": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "sight"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              7576
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 7576,
+                "text": "Station 87994: crate 586340, stock: binoculars and telescopes.",
+                "clipped": false
+              }
+            ]
+          }
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": true,
+        "evidence": true,
+        "exact": true
+      },
+      "grade": "pass",
+      "elapsed_ms": 1953
+    },
+    {
+      "name": "injector",
+      "variant": "goods",
+      "field": "injector",
+      "question": "Where is a replacement fuel injector for a tractor?",
+      "line": null,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"injector\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"injector\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "c0c724f8d0d22df2182a166a197da57955f88a5029904a487152f1f7bc82f0f9",
+          "elapsed_ms": 32,
+          "exit_code": 1,
+          "request_bytes": [],
+          "result": {},
+          "error": "retrieve_no_match"
+        },
+        {
+          "stage": "terms",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "terms.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"terms\"],\"properties\":{\"terms\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"type\":\"string\",\"maxLength\":40}}}}",
+            "-"
+          ],
+          "prompt_sha256": "5336ba9d634c8b477477f1bbbb7b4b440b0f8f3bb4bed0ac0e7e624c8a8ef4db",
+          "elapsed_ms": 2031,
+          "exit_code": 0,
+          "request_bytes": [
+            922
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"terms\": [\n    \"OEM Trailer Fuel Injector\",\n    \"Aftermarket Diesel Injector Kit\",\n    \"Tractor Fuel System Parts Store\",\n    \"Industrial Fuel Injector Set\",\n    \"Diesel Engine Fuel Injectors\",\n    \"Agricultural Equipment Spare Parts\",\n    \"Fuel Injection Tool Kit\",\n    \"Heavy Duty Fuel Injector\"\n  ]\n}",
+            "usage": {
+              "input_tokens": 125,
+              "output_tokens": 91,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "terms": {
+                  "items": {
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "terms"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          }
+        },
+        {
+          "stage": "retry",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "retry.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"injector\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"injector\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "1e8840933acca5adab92c1be871a2157cfc61ecc040ecbc4e3d039a495145f4a",
+          "elapsed_ms": 672,
+          "exit_code": 0,
+          "request_bytes": [
+            1591
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"injector\": 827546\n}",
+            "usage": {
+              "input_tokens": 329,
+              "output_tokens": 13,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "injector": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "injector"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              3199
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 3199,
+                "text": "Station 91682: crate 827546, stock: spare inner tubes and bicycle pumps.",
+                "clipped": false
+              }
+            ]
+          }
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": true,
+        "evidence": false,
+        "exact": false
+      },
+      "grade": "failed",
+      "elapsed_ms": 2735
+    },
+    {
+      "name": "charger",
+      "variant": "goods",
+      "field": "charger",
+      "question": "Where is a compatible charger for the flashlights?",
+      "line": null,
+      "attempts": [
+        {
+          "stage": "initial",
+          "flags": [
+            "ask",
+            "--ollama",
+            "lfm3:latest",
+            "--slm",
+            "--context-window",
+            "4096",
+            "--model-param",
+            "seed=42",
+            "--tools",
+            "none",
+            "--max-steps",
+            "1",
+            "--max-output-tokens",
+            "128",
+            "--limit-retries",
+            "0",
+            "--retries",
+            "0",
+            "--request-timeout-seconds",
+            "45",
+            "--timeout-seconds",
+            "60",
+            "--events",
+            "--workspace",
+            "work",
+            "--session-file",
+            "initial.json",
+            "--model-param",
+            "format={\"type\":\"object\",\"properties\":{\"charger\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}},\"required\":[\"charger\"],\"additionalProperties\":false}",
+            "--retrieve",
+            "source.txt",
+            "-"
+          ],
+          "prompt_sha256": "d8dc05d860684befadbc9c79906cef12e2674169ba7792923c59ee7b26051566",
+          "elapsed_ms": 500,
+          "exit_code": 0,
+          "request_bytes": [
+            1196
+          ],
+          "result": {
+            "stop_reason": "end_turn",
+            "text": "{\n  \"charger\": null\n}",
+            "usage": {
+              "input_tokens": 227,
+              "output_tokens": 9,
+              "reasoning_tokens": null,
+              "cache_read_tokens": 0
+            },
+            "model_steps": 1,
+            "tool_calls": 0,
+            "compactions": 0
+          },
+          "settings": {
+            "context": 4096,
+            "slm": true,
+            "thinking_override": null,
+            "seed": 42,
+            "format": {
+              "additionalProperties": false,
+              "properties": {
+                "charger": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "charger"
+              ],
+              "type": "object"
+            },
+            "tools": [],
+            "trigger_percent": 80,
+            "max_steps": 1,
+            "max_output_tokens": 128,
+            "max_prompt_bytes": 65536,
+            "max_context_bytes": 262144,
+            "max_tool_result_bytes": 1920
+          },
+          "retrieval": {
+            "lines": [
+              4798
+            ],
+            "path": "source.txt",
+            "sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+            "results": [
+              {
+                "line": 4798,
+                "text": "Station 35027: crate 287389, stock: flashlights, torches and headlamps.",
+                "clipped": false
+              }
+            ]
+          },
+          "error": "insufficient_evidence"
+        }
+      ],
+      "source_sha256": "b01483e90514b744ba997bba918235a7e851119aac024e4e7966ae328ebf53b7",
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "checks": {
+        "context": true,
+        "protocol": true,
+        "evidence": true,
+        "exact": true
+      },
+      "grade": "pass",
+      "elapsed_ms": 500
+    }
+  ],
+  "passed": 5
+}

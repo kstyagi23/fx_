@@ -49,6 +49,12 @@ different candidate invalidate the gate. A publishing run is successful only
 when its final candidate is verified and published. Generated Flow conditions
 cannot manufacture that receipt.
 
+If a required workflow has failed, been disabled or been cancelled, the
+supervisor blocks `git_publish` even if the candidate passed `git_verify`
+earlier. A later failure cannot retract an earlier push. Order any required
+reviews before the publishing step. Use `required: false` for a reminder
+or other workflow that an agent can safely cancel.
+
 The sample finalization flow has at most four activations. Failed checks return
 diagnostics to the root for bounded repair; the root remains within the same
 run-wide budget.

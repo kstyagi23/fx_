@@ -33,6 +33,11 @@ pub async fn run_turn(
 ) -> Result<RunResult> {
     options.retries.validate()?;
     let mut context = context.clone();
+    // The saved session can have a smaller budget than the current host.
+    // Paginate at the source so JSON and continuation offsets remain usable.
+    context.max_output_bytes = context
+        .max_output_bytes
+        .min(engine.config().limits.max_tool_result_bytes);
     context.cancel = context.cancel.child_token();
     let cancellation = context.cancel.clone();
     let drive = drive(engine, provider, tools, &context, store, options, emit);
@@ -77,13 +82,24 @@ async fn drive(
             }
         }
         engine.clear_retry_wait();
+        let from = engine.checkpoint().map_or(0, |c| c.through);
         let action = engine.next_action()?;
         save(store, engine)?;
+        if let Some(checkpoint) = engine.checkpoint().filter(|c| c.through > from) {
+            // The core retained the visible transcript without an extra call.
+            emit(Event::CompactionStart {
+                from_message: from + 1,
+                through_message: checkpoint.through,
+            });
+            emit(Event::CompactionEnd {
+                through_message: checkpoint.through,
+                summary_bytes: checkpoint.summary.len(),
+            });
+        }
         match action {
             Action::Model { request } => {
                 let compacting = request.purpose == RequestPurpose::Compaction;
                 if compacting {
-                    let from = engine.checkpoint().map_or(0, |c| c.through);
                     emit(Event::CompactionStart {
                         from_message: from + 1,
                         through_message: from + request.omitted_messages,
@@ -176,9 +192,18 @@ async fn drive(
                     id: call.id.clone(),
                     name: call.name.clone(),
                 });
-                let result = tools
-                    .execute(&call.name, &call.id, &call.arguments, context)
-                    .await;
+                // Reopening with more tools installed must not grant a saved
+                // conversation new capabilities through a hallucinated call.
+                let result = if engine.tools().iter().any(|tool| tool.name == call.name) {
+                    tools
+                        .execute(&call.name, &call.id, &call.arguments, context)
+                        .await
+                } else {
+                    Err(Error::new(
+                        "tool_denied",
+                        "tool is not in this session's capability registry",
+                    ))
+                };
                 let output = match result {
                     Ok(output) => output,
                     Err(error) if error.code == "cancelled" => return cancel(engine, store, emit),

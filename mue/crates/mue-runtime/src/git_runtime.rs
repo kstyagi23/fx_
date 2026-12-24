@@ -68,6 +68,9 @@ impl ManagedRun {
     }
 
     pub(crate) fn publication_ready(&self, current: Option<&EffectRecord>) -> bool {
+        if self.metadata.flows.failed_required() {
+            return false;
+        }
         let native_actor = current
             .filter(|e| e.request["type"] != "flow_tool")
             .map(|e| e.owner.as_str());

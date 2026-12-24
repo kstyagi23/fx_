@@ -1,4 +1,4 @@
-use crate::{ProviderConfig, responses::ResponsesAccumulator, sse::SseDecoder};
+use crate::{ProviderConfig, frames::FrameDecoder, ollama, responses::ResponsesAccumulator};
 use futures_util::StreamExt;
 use mue_core::{
     Api, ChatReasoningField, Completion, Error, Event, Failure, FinishReason, ModelRequest, Role,
@@ -9,7 +9,7 @@ use std::{collections::BTreeMap, future::Future, pin::Pin};
 use tokio::time::timeout;
 use tokio_util::sync::CancellationToken;
 
-const MAX_SSE_FRAME_BYTES: usize = 1024 * 1024;
+const MAX_FRAME_BYTES: usize = 1024 * 1024;
 
 pub struct ProviderFailure {
     pub error: Error,
@@ -54,19 +54,23 @@ pub trait ModelProvider: Send + Sync {
 }
 
 #[derive(Clone)]
-pub struct OpenAiProvider {
+pub struct HttpProvider {
     config: ProviderConfig,
     client: reqwest::Client,
 }
 
-impl OpenAiProvider {
+impl HttpProvider {
     pub fn new(config: ProviderConfig) -> mue_core::Result<Self> {
         config.validate()?;
-        let client = reqwest::Client::builder()
+        let mut client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(std::time::Duration::from_secs(15))
             .timeout(config.request_timeout)
-            .pool_max_idle_per_host(1)
+            .pool_max_idle_per_host(1);
+        if config.model_options.api == Api::Ollama && config.is_loopback() {
+            client = client.no_proxy();
+        }
+        let client = client
             .build()
             .map_err(|_| Error::new("http_client", "could not initialize the model HTTP client"))?;
         Ok(Self { config, client })
@@ -84,7 +88,13 @@ impl OpenAiProvider {
                 "request API differs from the configured transport",
             )));
         }
-        let body = request_body(request, &self.config);
+        let native = request.model_options.api == Api::Ollama;
+        let body = if native {
+            ollama::request_body(request, self.config.temperature)
+                .map_err(ProviderFailure::response)?
+        } else {
+            request_body(request, &self.config)
+        };
         let encoded = serde_json::to_vec(&body).map_err(|_| {
             ProviderFailure::response(Error::new(
                 "model_request",
@@ -117,21 +127,22 @@ impl OpenAiProvider {
                 }
                 bytes.extend_from_slice(&chunk);
             }
+            let detail = serde_json::from_slice::<Value>(&bytes).unwrap_or(Value::Null);
             if matches!(status, 400 | 413 | 422)
-                && serde_json::from_slice::<Value>(&bytes)
-                    .ok()
-                    .is_some_and(|value| is_context_error(&value))
+                && (is_context_error(&detail) || native && ollama::is_context_error(&detail))
             {
                 return Err(ProviderFailure::response(Error::new(
                     "model_context_overflow",
                     "model rejected the input context length",
                 )));
             }
+            let message = if native && status == 500 && ollama::is_xml_error(&detail) {
+                "Ollama returned HTTP 500 reporting malformed XML. No calls from this response were executed.".to_owned()
+            } else {
+                format!("model endpoint returned HTTP {status}")
+            };
             return Err(ProviderFailure {
-                error: Error::new(
-                    "model_http",
-                    format!("model endpoint returned HTTP {status}"),
-                ),
+                error: Error::new("model_http", message),
                 kind: Failure::Http(status),
                 retry_after_ms,
             });
@@ -142,7 +153,11 @@ impl OpenAiProvider {
             .and_then(|value| value.to_str().ok())
             .is_some_and(|value| value.contains("application/json"));
         let mut stream = response.bytes_stream();
-        let mut decoder = SseDecoder::new(MAX_SSE_FRAME_BYTES);
+        let mut decoder = if native {
+            FrameDecoder::ndjson(MAX_FRAME_BYTES)
+        } else {
+            FrameDecoder::sse(MAX_FRAME_BYTES)
+        };
         let mut accumulator = WireAccumulator::new(request.model_options.api, max_output_bytes);
         let mut json_body = Vec::new();
         let mut done = false;
@@ -153,7 +168,7 @@ impl OpenAiProvider {
             let chunk =
                 chunk.map_err(|_| ProviderFailure::transport("model stream was interrupted"))?;
             if is_json {
-                if json_body.len() + chunk.len() > MAX_SSE_FRAME_BYTES {
+                if json_body.len() + chunk.len() > MAX_FRAME_BYTES {
                     return Err(ProviderFailure::response(Error::new(
                         "stream_limit",
                         "JSON response too large",
@@ -163,7 +178,7 @@ impl OpenAiProvider {
                 continue;
             }
             for data in decoder.feed(&chunk).map_err(ProviderFailure::response)? {
-                if data.trim() == "[DONE]" {
+                if !native && data.trim() == "[DONE]" {
                     done = true;
                     break;
                 }
@@ -180,15 +195,15 @@ impl OpenAiProvider {
             }
         }
         if is_json {
-            let value: Value = serde_json::from_slice(&json_body).map_err(|_| {
-                ProviderFailure::response(Error::new("invalid_response", "invalid model JSON"))
-            })?;
+            let value = accumulator
+                .decode(&json_body, "invalid_response")
+                .map_err(ProviderFailure::response)?;
             accumulator
                 .push_value(value, emit)
                 .map_err(ProviderFailure::response)?;
         } else if !done {
             for data in decoder.finish().map_err(ProviderFailure::response)? {
-                if data.trim() != "[DONE]" {
+                if native || data.trim() != "[DONE]" {
                     accumulator
                         .push(&data, emit)
                         .map_err(ProviderFailure::response)?;
@@ -221,7 +236,7 @@ fn retry_after(headers: &reqwest::header::HeaderMap, now: std::time::SystemTime)
     })
 }
 
-impl ModelProvider for OpenAiProvider {
+impl ModelProvider for HttpProvider {
     fn complete<'a>(
         &'a self,
         request: &'a ModelRequest,
@@ -241,6 +256,13 @@ impl ModelProvider for OpenAiProvider {
             }
         })
     }
+}
+
+pub(crate) fn function_tools(request: &ModelRequest) -> Value {
+    json!(request.tools.iter().map(|tool| json!({
+        "type":"function",
+        "function":{"name":tool.name,"description":tool.description,"parameters":tool.input_schema}
+    })).collect::<Vec<_>>())
 }
 
 fn request_body(request: &ModelRequest, config: &ProviderConfig) -> Value {
@@ -298,10 +320,7 @@ fn request_body(request: &ModelRequest, config: &ProviderConfig) -> Value {
         body["temperature"] = json!(temperature);
     }
     if !request.tools.is_empty() {
-        body["tools"] = json!(request.tools.iter().map(|tool| json!({
-            "type":"function",
-            "function":{"name":tool.name,"description":tool.description,"parameters":tool.input_schema}
-        })).collect::<Vec<_>>());
+        body["tools"] = function_tools(request);
         body["tool_choice"] = json!("auto");
     }
     for (key, value) in &request.model_options.parameters {
@@ -320,6 +339,7 @@ fn request_body(request: &ModelRequest, config: &ProviderConfig) -> Value {
 enum WireAccumulator {
     Chat(Accumulator),
     Responses(ResponsesAccumulator),
+    Ollama(ollama::Accumulator),
 }
 
 impl WireAccumulator {
@@ -327,12 +347,23 @@ impl WireAccumulator {
         match api {
             Api::ChatCompletions => Self::Chat(Accumulator::new(limit)),
             Api::Responses => Self::Responses(ResponsesAccumulator::new(limit)),
+            Api::Ollama => Self::Ollama(ollama::Accumulator::new(limit)),
         }
     }
 
+    fn decode(&self, data: &[u8], code: &'static str) -> mue_core::Result<Value> {
+        // Native calls carry objects. Once decoded, duplicate arguments and
+        // rounded numbers would be lost before the tool can check them.
+        // Never expose the original frame or its parse details in an error.
+        if matches!(self, Self::Ollama(_)) {
+            return crate::calculate::checked_json(data, code)
+                .map_err(|_| Error::new(code, "invalid, ambiguous or lossy Ollama JSON"));
+        }
+        serde_json::from_slice(data).map_err(|_| Error::new(code, "invalid model JSON"))
+    }
+
     fn push(&mut self, data: &str, emit: &mut (dyn FnMut(Event) + Send)) -> mue_core::Result<()> {
-        let value = serde_json::from_str(data)
-            .map_err(|_| Error::new("invalid_stream", "model sent invalid SSE JSON"))?;
+        let value = self.decode(data.as_bytes(), "invalid_stream")?;
         self.push_value(value, emit)
     }
 
@@ -341,7 +372,9 @@ impl WireAccumulator {
         value: Value,
         emit: &mut (dyn FnMut(Event) + Send),
     ) -> mue_core::Result<()> {
-        if is_context_error(&value) {
+        if is_context_error(&value)
+            || matches!(self, Self::Ollama(_)) && ollama::is_context_error(&value)
+        {
             return Err(Error::new(
                 "model_context_overflow",
                 "model rejected the input context length",
@@ -350,17 +383,23 @@ impl WireAccumulator {
         match self {
             Self::Chat(acc) => acc.push_value(value, emit),
             Self::Responses(acc) => acc.push_value(value, emit),
+            Self::Ollama(acc) => acc.push_value(value, emit),
         }
     }
 
     fn terminal(&self) -> bool {
-        matches!(self, Self::Responses(acc) if acc.is_terminal())
+        match self {
+            Self::Chat(_) => false,
+            Self::Responses(acc) => acc.is_terminal(),
+            Self::Ollama(acc) => acc.is_terminal(),
+        }
     }
 
     fn finish(self) -> mue_core::Result<Completion> {
         match self {
             Self::Chat(acc) => acc.finish(),
             Self::Responses(acc) => acc.finish(),
+            Self::Ollama(acc) => acc.finish(),
         }
     }
 }
@@ -592,6 +631,25 @@ mod tests {
         );
     }
     use mue_core::{Engine, EngineConfig, Message, ModelOptions, ReasoningConfig, ReasoningEffort};
+
+    #[test]
+    fn ollama_rejects_ambiguous_frames_before_emitting_their_contents() {
+        for bad in [
+            r#"{"path":"a","p\u0061th":"b"}"#,
+            r#"{"data":[{"cost":0.070000000000000001}]}"#,
+        ] {
+            let mut acc = WireAccumulator::new(Api::Ollama, 4096);
+            let data = r#"{"done":true,"done_reason":"stop","message":{"role":"assistant","content":"private-fragment","tool_calls":[{"function":{"name":"calculate","arguments":ARGS}}]}}"#.replace("ARGS",bad);
+            let err = acc
+                .push(&data, &mut |_| panic!("invalid frame was emitted"))
+                .unwrap_err();
+            assert_eq!(err.code, "invalid_stream");
+            assert!(!err.message.contains("private-fragment"));
+            assert!(!acc.terminal());
+            let err = acc.decode(data.as_bytes(), "invalid_response").unwrap_err();
+            assert_eq!(err.code, "invalid_response");
+        }
+    }
 
     #[test]
     fn fragmented_tool_arguments_require_a_complete_response() {

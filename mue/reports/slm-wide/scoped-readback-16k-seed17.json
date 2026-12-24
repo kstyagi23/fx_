@@ -1,0 +1,690 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T22:27:14.823470+00:00",
+  "suite": "readback",
+  "executable_sha256": "e07b6d6827be184f0918a9cf66ecf2d9b12bc8360edddaf82da8205626be278d",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 17,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": false,
+  "restrict_writes": true,
+  "workload_sha256": "b712c0017a5b855334f2a5ae52af8310f26e87c03fac30956f5b35ade9a11c38",
+  "runner_context_requested": 16384,
+  "warmup_ms": 140,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "quote",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17",
+        "--tools",
+        "calculate,write_file,read_file",
+        "--write-path",
+        "cost.json"
+      ],
+      "elapsed_ms": 4672,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13234176,
+        "cpu_ms": 0,
+        "samples": 75
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "The `cost.json` file contains:\n\n```json\n{\n  \"shipping\": 114.49\n}\n```\n\nThis reflects the computed value from `parcel.csv`: `round(sum(weight) * 3.175, 2)` = **114.49**.",
+        "model_requests": 4,
+        "charged_tokens": 3178,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 227,
+          "path": "parcel.csv",
+          "expression": "round(sum(weight) * 3.175, 2)",
+          "value": {
+            "decimal_approx": "114.490000000000",
+            "denominator": "100",
+            "numerator": "11449",
+            "value": "11449/100"
+          },
+          "source": {
+            "path": "parcel.csv",
+            "sha256": "f4f026fd0ee4cab041606d81fc7b0c3713348b61c31559b5e7e37c1e564f87dd"
+          }
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "cost.json",
+          "receipt": {
+            "written_bytes": 25
+          },
+          "sha256": "73ea9188e6f2c10a0b88dddf00a0fdf8ba040b72ccdafc65c9dae7906b967d66"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 25,
+          "path": "cost.json",
+          "offset": 0,
+          "page_bytes": 25,
+          "sha256": "73ea9188e6f2c10a0b88dddf00a0fdf8ba040b72ccdafc65c9dae7906b967d66",
+          "max_lines": 200
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 3023,
+            "output_tokens": 155,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2195
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 614,
+          "output_tokens": 37,
+          "write_paths": {
+            "write_file": [
+              "cost.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 749,
+          "output_tokens": 35,
+          "write_paths": {
+            "write_file": [
+              "cost.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 804,
+          "output_tokens": 26,
+          "write_paths": {
+            "write_file": [
+              "cost.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 856,
+          "output_tokens": 57,
+          "write_paths": {
+            "write_file": [
+              "cost.json"
+            ]
+          }
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "cost.json": "{\n  \"shipping\": 114.49\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true,
+        "write_paths": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "energy",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17",
+        "--tools",
+        "calculate,write_file,read_file",
+        "--write-path",
+        "charge.json"
+      ],
+      "elapsed_ms": 4593,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13279232,
+        "cpu_ms": 47,
+        "samples": 74
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "The `charge.json` file contains:\n\n```json\n{\n  \"charge\": 17.09\n}\n```\n\nThis reflects the computed value from `readings.csv`: sum of the **energy kWh** column multiplied by 0.317, rounded to two decimal places.",
+        "model_requests": 4,
+        "charged_tokens": 3218,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 226,
+          "path": "readings.csv",
+          "expression": "round(sum('energy kWh') * 0.317, 2)",
+          "value": {
+            "decimal_approx": "17.090000000000",
+            "denominator": "100",
+            "numerator": "1709",
+            "value": "1709/100"
+          },
+          "source": {
+            "path": "readings.csv",
+            "sha256": "14fba84e8451fb5c1ab072325e548d29a248d6e8f929d74ddcb4f5d424d150b3"
+          }
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "charge.json",
+          "receipt": {
+            "written_bytes": 22
+          },
+          "sha256": "fd94cf2e47351129bb532d39f711e1757e7c79288b0fa6c20ccaec08f83c8385"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 22,
+          "path": "charge.json",
+          "offset": 0,
+          "page_bytes": 22,
+          "sha256": "fd94cf2e47351129bb532d39f711e1757e7c79288b0fa6c20ccaec08f83c8385",
+          "max_lines": 200
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 3064,
+            "output_tokens": 154,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2228
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 625,
+          "output_tokens": 38,
+          "write_paths": {
+            "write_file": [
+              "charge.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 760,
+          "output_tokens": 34,
+          "write_paths": {
+            "write_file": [
+              "charge.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 814,
+          "output_tokens": 26,
+          "write_paths": {
+            "write_file": [
+              "charge.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 865,
+          "output_tokens": 56,
+          "write_paths": {
+            "write_file": [
+              "charge.json"
+            ]
+          }
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "charge.json": "{\n  \"charge\": 17.09\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true,
+        "write_paths": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "two_sources",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17",
+        "--tools",
+        "calculate,write_file,read_file",
+        "--write-path",
+        "bill.json"
+      ],
+      "elapsed_ms": 5531,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13717504,
+        "cpu_ms": 62,
+        "samples": 89
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "Done. `bill.json` contains `\"due\": 229.93`. The file reads back as:\n\n```\n{\n  \"due\": 229.93\n}\n```",
+        "model_requests": 5,
+        "charged_tokens": 4924,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 228,
+          "path": "charges.csv",
+          "expression": "sum(amount)",
+          "value": {
+            "decimal_approx": "234.830000000000",
+            "denominator": "100",
+            "numerator": "23483",
+            "value": "23483/100"
+          },
+          "source": {
+            "path": "charges.csv",
+            "sha256": "24fa016561a6b9bd9280987e1fea2497fa63f7027fe9b4bc1bce21bf59bff757"
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 221,
+          "path": "credits.csv",
+          "expression": "sum(credit)",
+          "value": {
+            "decimal_approx": "20.440000000000",
+            "denominator": "25",
+            "numerator": "511",
+            "value": "511/25"
+          },
+          "source": {
+            "path": "credits.csv",
+            "sha256": "4d43fc74cca94c530011fd509b4eb66d944c735e44c0da2c500413548c42c4ae"
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 134,
+          "expression": "round((234.83 - 20.44) * 1.0725, 2)",
+          "value": {
+            "decimal_approx": "229.930000000000",
+            "denominator": "100",
+            "numerator": "22993",
+            "value": "22993/100"
+          },
+          "source": null
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "bill.json",
+          "receipt": {
+            "written_bytes": 20
+          },
+          "sha256": "e1c265e2d36ce214f91f6faeb750da01c4767c2a506de4cc1101a149f21aad76"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "bill.json",
+          "offset": 0,
+          "page_bytes": 20,
+          "sha256": "e1c265e2d36ce214f91f6faeb750da01c4767c2a506de4cc1101a149f21aad76",
+          "max_lines": 5
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 4740,
+            "output_tokens": 184,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 3717
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 678,
+          "output_tokens": 54,
+          "write_paths": {
+            "write_file": [
+              "bill.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 912,
+          "output_tokens": 35,
+          "write_paths": {
+            "write_file": [
+              "bill.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 997,
+          "output_tokens": 34,
+          "write_paths": {
+            "write_file": [
+              "bill.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1051,
+          "output_tokens": 26,
+          "write_paths": {
+            "write_file": [
+              "bill.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1102,
+          "output_tokens": 35,
+          "write_paths": {
+            "write_file": [
+              "bill.json"
+            ]
+          }
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "bill.json": "{\n  \"due\": 229.93\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true,
+        "write_paths": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 3
+}

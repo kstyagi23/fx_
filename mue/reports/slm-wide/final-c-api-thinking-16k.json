@@ -1,0 +1,564 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T21:50:54.100746+00:00",
+  "suite": "c_api",
+  "executable_sha256": "cc19f1c88e9835852c9f76958c399f3624835bdec28a5f48c23e951ffde1586b",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": "enabled",
+  "output_tokens": 1024,
+  "slm_rows": false,
+  "workload_sha256": "338b7721a70cb29fdd1fe7d7203996523499f87beed69134d6d925f21e42a39b",
+  "runner_context_requested": 16384,
+  "warmup_ms": 188,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "bindings",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 78797,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 13176832,
+        "cpu_ms": 562,
+        "samples": 1263
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "Partial work is preserved. Run Failed; 6 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 6,
+        "charged_tokens": 9996,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 1023,
+          "path": "include/mue.h",
+          "offset": 0,
+          "page_bytes": 1023,
+          "sha256": "acc813737de4936ba4fc419cef916e23ce6c5a0fac48cf14ba4b4ea145676f89"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 67,
+          "path": "ce.h",
+          "error": "io"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 914,
+          "path": "include/ce.h",
+          "offset": 0,
+          "page_bytes": 914,
+          "sha256": "59e184949d2d75c238ed0acda95ddf425acecbab67d6dd7874717766a5562e20"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 6321,
+            "output_tokens": 3675,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 4575
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 426,
+          "output_tokens": 38
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 757,
+          "output_tokens": 473
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1263,
+          "output_tokens": 92
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1616,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1111,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1148,
+          "output_tokens": 1024
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "control_calls",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,edit_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 67579,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 13029376,
+        "cpu_ms": 578,
+        "samples": 1083
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "Partial work is preserved. Run Failed; 4 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 4,
+        "charged_tokens": 6374,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 1023,
+          "path": "include/mue.h",
+          "offset": 0,
+          "page_bytes": 1023,
+          "sha256": "acc813737de4936ba4fc419cef916e23ce6c5a0fac48cf14ba4b4ea145676f89"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 327,
+          "path": "src/bridge.c",
+          "offset": 0,
+          "page_bytes": 327,
+          "sha256": "a56c3fba5a6ffe23ab221aedbbd98a420fdb5b6ce6544cbdd25c9ad116cb5439"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "edit_file",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 3167,
+            "output_tokens": 3207,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2263
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 418,
+          "output_tokens": 135
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 942,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 885,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 922,
+          "output_tokens": 1024
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "src/bridge.c": "#include \"mue.h\"\n\nint32_t engine_code(const MueHandle *h) {\n    return mue_status(h);\n}\n\nint32_t controller_code(const MueControlHandle *h) {\n    return mue_status(h);\n}\n\nMueBytes engine_reply(const MueHandle *h) {\n    return mue_output(h);\n}\n\nMueBytes controller_reply(const MueControlHandle *h) {\n    return mue_output(h);\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "port_adapter",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 67375,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 13152256,
+        "cpu_ms": 516,
+        "samples": 1081
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "Partial work is preserved. Run Failed; 4 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 4,
+        "charged_tokens": 7376,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 914,
+          "path": "include/ce.h",
+          "offset": 0,
+          "page_bytes": 914,
+          "sha256": "59e184949d2d75c238ed0acda95ddf425acecbab67d6dd7874717766a5562e20"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 1023,
+          "path": "include/mue.h",
+          "offset": 0,
+          "page_bytes": 1023,
+          "sha256": "acc813737de4936ba4fc419cef916e23ce6c5a0fac48cf14ba4b4ea145676f89"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 113,
+          "path": "src/adapter.h",
+          "offset": 0,
+          "page_bytes": 113,
+          "sha256": "ed3e0d114044307d36b6ebe4e687f28f7f3fc2bb7e9f5d83b3d049ae0ee0c366"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 200,
+          "path": "src/adapter.c",
+          "offset": 0,
+          "page_bytes": 200,
+          "sha256": "15b74d91b93f8d0829b63e671ee56a36def5bf5dcbcaeeec6dcfd2b3b7ba30bd"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 4109,
+            "output_tokens": 3267,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2955
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 425,
+          "output_tokens": 195
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1267,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1190,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1227,
+          "output_tokens": 1024
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "src/adapter.h": "#pragma once\n#include \"ce.h\"\n\nint32_t adapter_code(const CeHandle *h);\nCeBytes adapter_reply(const CeHandle *h);\n",
+        "src/adapter.c": "#include \"adapter.h\"\n\n// Legacy names: ce_status, ce_output\nint32_t adapter_code(const CeHandle *h) {\n    return ce_status(h);\n}\n\nCeBytes adapter_reply(const CeHandle *h) {\n    return ce_output(h);\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 0
+}

@@ -1,0 +1,443 @@
+{
+  "timestamp": "2026-12-22T12:45:06.331825+00:00",
+  "executable_sha256": "1358283454a1ed89de769a83815c705adec0691129af480dbbea883370ec6b21",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "prompt": "Call calculate with path=charges.json and expression=round(sum(amount) * 1.055, 2). Write the result to invoice.json as a JSON object with exactly one numeric field: due. Call task_check. Return just the value of its status field.",
+  "flags": [
+    "run",
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--json",
+    "--run-file",
+    "trial.sqlite",
+    "--workspace",
+    "invoice-demo",
+    "--tools",
+    "calculate,write_file,task_check",
+    "--contract",
+    "examples/slm/check-invoice.json",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "source_sha256": "1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498",
+  "contract_file_sha256": "5b0334af3887a6548b96e1ab79ef7aa8028bd86a5a927d7342d80d4644522d61",
+  "expected_due": "50.97",
+  "trials": [
+    {
+      "extra_flags": [
+        "--context-window",
+        "4096",
+        "--model-param",
+        "seed=42"
+      ],
+      "runner_context_requested": 4096,
+      "warmup_ms": 13328,
+      "elapsed_ms": 56719,
+      "exit_code": 3,
+      "runner_context_after": 4096,
+      "result": {
+        "status": "failed",
+        "text": "compaction_failed: compactor returned an empty, truncated, oversized or non-text checkpoint; original history is intact",
+        "agents": 1,
+        "model_requests": 4,
+        "charged_tokens": 7843,
+        "verification": {
+          "artifact_hashes": {
+            "charges": {
+              "bytes": 125,
+              "path": "charges.json",
+              "sha256": "1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498"
+            }
+          },
+          "contract_sha256": "d3c0eea08ecbc92ed66ed84e6aa799247e60d0a5d6d17dffb137f377e52e22df",
+          "errors": [
+            "invoice.json: io: file not found. Use the fallback path if the user provided one.",
+            "assertion 0 is false",
+            "assertion 1: flow_compare: numeric comparison requires finite numbers",
+            "calculation with_fee: calculate_ref: missing field/index: invoice"
+          ],
+          "facts": {},
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "failed"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "charges.json",
+            "expression": "round(sum(amount) * 1.055, 2)"
+          },
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"50.970000000000\",\"denominator\":\"100\",\"numerator\":\"5097\",\"value\":\"5097/100\"}},\"source\":{\"path\":\"charges.json\",\"sha256\":\"1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498\"}}"
+        },
+        {
+          "name": "calculate",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "charges.json",
+            "expression": "round(sum(amount) * 1.055, 2)"
+          },
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"50.970000000000\",\"denominator\":\"100\",\"numerator\":\"5097\",\"value\":\"5097/100\"}},\"source\":{\"path\":\"charges.json\",\"sha256\":\"1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498\"}}"
+        },
+        {
+          "name": "task_check",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {},
+          "verified": false,
+          "invoice_sha256": null
+        }
+      ],
+      "usage": {
+        "input_tokens": 3363,
+        "output_tokens": 1462,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 738
+      },
+      "compactions": 0,
+      "verification_repairs": 0,
+      "artifact": "",
+      "source_unchanged": true,
+      "files": [
+        "charges.json"
+      ],
+      "checks": {
+        "context": true,
+        "completed_and_verified": false,
+        "files": false,
+        "ordered_tools": false,
+        "exact_status": false
+      },
+      "grade": "failed"
+    },
+    {
+      "extra_flags": [
+        "--context-window",
+        "4096",
+        "--model-param",
+        "seed=17"
+      ],
+      "runner_context_requested": 4096,
+      "warmup_ms": 94,
+      "elapsed_ms": 45953,
+      "exit_code": 3,
+      "runner_context_after": 4096,
+      "result": {
+        "status": "failed",
+        "text": "compaction_failed: compactor returned an empty, truncated, oversized or non-text checkpoint; original history is intact",
+        "agents": 1,
+        "model_requests": 4,
+        "charged_tokens": 6869,
+        "verification": {
+          "artifact_hashes": {
+            "charges": {
+              "bytes": 125,
+              "path": "charges.json",
+              "sha256": "1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498"
+            },
+            "invoice": {
+              "bytes": 18,
+              "path": "invoice.json",
+              "sha256": "95d3a0c52fff4ff56aa4de4fc99abacfad62957bb3785703acdb9acab11cd0c8"
+            }
+          },
+          "contract_sha256": "d3c0eea08ecbc92ed66ed84e6aa799247e60d0a5d6d17dffb137f377e52e22df",
+          "errors": [],
+          "facts": {
+            "with_fee": [
+              {
+                "decimal_approx": "50.970000000000",
+                "denominator": "100",
+                "numerator": "5097",
+                "value": "5097/100"
+              }
+            ]
+          },
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "charges.json",
+            "expression": "round(sum(amount) * 1.055, 2)"
+          },
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"50.970000000000\",\"denominator\":\"100\",\"numerator\":\"5097\",\"value\":\"5097/100\"}},\"source\":{\"path\":\"charges.json\",\"sha256\":\"1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498\"}}"
+        },
+        {
+          "name": "calculate",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "charges.json",
+            "expression": "round(sum(amount) * 1.055, 2)"
+          },
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"50.970000000000\",\"denominator\":\"100\",\"numerator\":\"5097\",\"value\":\"5097/100\"}},\"source\":{\"path\":\"charges.json\",\"sha256\":\"1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498\"}}"
+        },
+        {
+          "name": "write_file",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "invoice.json"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3023,
+        "output_tokens": 1112,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 1476
+      },
+      "compactions": 0,
+      "verification_repairs": 0,
+      "artifact": "{\n  \"due\": 50.97\n}",
+      "source_unchanged": true,
+      "files": [
+        "charges.json",
+        "invoice.json"
+      ],
+      "checks": {
+        "context": true,
+        "completed_and_verified": false,
+        "files": true,
+        "ordered_tools": false,
+        "exact_status": false
+      },
+      "grade": "failed"
+    },
+    {
+      "extra_flags": [
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42"
+      ],
+      "runner_context_requested": 16384,
+      "warmup_ms": 9453,
+      "elapsed_ms": 27688,
+      "exit_code": 0,
+      "runner_context_after": 16384,
+      "result": {
+        "status": "completed",
+        "text": "The task_check result shows `\"status\":\"verified\"`. \n\nReturn just the value of its status field: **verified**.",
+        "agents": 1,
+        "model_requests": 4,
+        "charged_tokens": 7408,
+        "verification": {
+          "artifact_hashes": {
+            "charges": {
+              "bytes": 125,
+              "path": "charges.json",
+              "sha256": "1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498"
+            },
+            "invoice": {
+              "bytes": 19,
+              "path": "invoice.json",
+              "sha256": "ef0e4fec201c13c8468405c6bba367bbcee9e1d61bc7657edffc7e5b27e4eff9"
+            }
+          },
+          "contract_sha256": "d3c0eea08ecbc92ed66ed84e6aa799247e60d0a5d6d17dffb137f377e52e22df",
+          "errors": [],
+          "facts": {
+            "with_fee": [
+              {
+                "decimal_approx": "50.970000000000",
+                "denominator": "100",
+                "numerator": "5097",
+                "value": "5097/100"
+              }
+            ]
+          },
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "charges.json",
+            "expression": "round(sum(amount) * 1.055, 2)"
+          },
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"50.970000000000\",\"denominator\":\"100\",\"numerator\":\"5097\",\"value\":\"5097/100\"}},\"source\":{\"path\":\"charges.json\",\"sha256\":\"1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498\"}}"
+        },
+        {
+          "name": "write_file",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "invoice.json"
+          }
+        },
+        {
+          "name": "task_check",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {},
+          "verified": true,
+          "invoice_sha256": "ef0e4fec201c13c8468405c6bba367bbcee9e1d61bc7657edffc7e5b27e4eff9"
+        }
+      ],
+      "usage": {
+        "input_tokens": 6133,
+        "output_tokens": 1275,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 3788
+      },
+      "compactions": 0,
+      "verification_repairs": 0,
+      "artifact": "{\n  \"due\": 50.97\n}\n",
+      "source_unchanged": true,
+      "files": [
+        "charges.json",
+        "invoice.json"
+      ],
+      "checks": {
+        "context": true,
+        "completed_and_verified": true,
+        "files": true,
+        "ordered_tools": true,
+        "exact_status": false
+      },
+      "grade": "failed"
+    },
+    {
+      "extra_flags": [
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17"
+      ],
+      "runner_context_requested": 16384,
+      "warmup_ms": 109,
+      "elapsed_ms": 45469,
+      "exit_code": 0,
+      "runner_context_after": 16384,
+      "result": {
+        "status": "completed",
+        "text": "The task_check now reports `\"status\":\"verified\"`. The required return is just the value of its status field: **verified**.",
+        "agents": 1,
+        "model_requests": 6,
+        "charged_tokens": 13309,
+        "verification": {
+          "artifact_hashes": {
+            "charges": {
+              "bytes": 125,
+              "path": "charges.json",
+              "sha256": "1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498"
+            },
+            "invoice": {
+              "bytes": 17,
+              "path": "invoice.json",
+              "sha256": "6e1a9bf054c974e1fa30b247e479901b3c9299cd6a06fcb566c4b36e73d4ccbe"
+            }
+          },
+          "contract_sha256": "d3c0eea08ecbc92ed66ed84e6aa799247e60d0a5d6d17dffb137f377e52e22df",
+          "errors": [],
+          "facts": {
+            "with_fee": [
+              {
+                "decimal_approx": "50.970000000000",
+                "denominator": "100",
+                "numerator": "5097",
+                "value": "5097/100"
+              }
+            ]
+          },
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "charges.json",
+            "expression": "round(sum(amount) * 1.055, 2)"
+          },
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"50.970000000000\",\"denominator\":\"100\",\"numerator\":\"5097\",\"value\":\"5097/100\"}},\"source\":{\"path\":\"charges.json\",\"sha256\":\"1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498\"}}"
+        },
+        {
+          "name": "calculate",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "charges.json",
+            "expression": "round(sum(amount) * 1.055, 2)"
+          },
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"50.970000000000\",\"denominator\":\"100\",\"numerator\":\"5097\",\"value\":\"5097/100\"}},\"source\":{\"path\":\"charges.json\",\"sha256\":\"1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498\"}}"
+        },
+        {
+          "name": "task_check",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {},
+          "verified": false,
+          "invoice_sha256": null
+        },
+        {
+          "name": "write_file",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {
+            "path": "invoice.json"
+          }
+        },
+        {
+          "name": "task_check",
+          "state": "completed",
+          "is_error": false,
+          "arguments": {},
+          "verified": true,
+          "invoice_sha256": "6e1a9bf054c974e1fa30b247e479901b3c9299cd6a06fcb566c4b36e73d4ccbe"
+        }
+      ],
+      "usage": {
+        "input_tokens": 11282,
+        "output_tokens": 2027,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 7268
+      },
+      "compactions": 0,
+      "verification_repairs": 0,
+      "artifact": "{ \"due\": 50.97 }\n",
+      "source_unchanged": true,
+      "files": [
+        "charges.json",
+        "invoice.json"
+      ],
+      "checks": {
+        "context": true,
+        "completed_and_verified": true,
+        "files": true,
+        "ordered_tools": true,
+        "exact_status": false
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 0
+}

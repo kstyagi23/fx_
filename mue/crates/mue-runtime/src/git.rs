@@ -51,6 +51,16 @@ pub struct GitPolicy {
 }
 
 impl GitPolicy {
+    pub fn validate_contract(&self, contract: &crate::TaskContract) -> Result<()> {
+        if self.publish && contract.reply_pattern.is_some() {
+            return Err(Error::new(
+                "task_contract",
+                "reply_pattern cannot be verified before Git publication; use a separate reporting run",
+            ));
+        }
+        Ok(())
+    }
+
     pub fn validate(&self) -> Result<()> {
         if self.checks.is_empty() || self.checks.len() > 32 {
             return Err(Error::new(
@@ -159,6 +169,10 @@ pub struct GitService {
 }
 
 impl GitService {
+    pub(crate) fn validate_contract(&self, contract: &crate::TaskContract) -> Result<()> {
+        self.policy.validate_contract(contract)
+    }
+
     pub async fn create(
         workspace: &Path,
         run_id: &str,

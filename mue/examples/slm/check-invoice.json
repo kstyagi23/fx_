@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "charges",
+      "path": "charges.json",
+      "json": true,
+      "sha256": "1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498"
+    },
+    {
+      "id": "invoice",
+      "path": "invoice.json",
+      "json": true,
+      "required_pointers": ["/due"]
+    }
+  ],
+  "assertions": [
+    {
+      "op": "eq",
+      "left": {"ref": "artifacts.invoice"},
+      "right": {"due": {"ref": "artifacts.invoice.due"}}
+    },
+    {"op": "gt", "left": {"ref": "artifacts.invoice.due"}, "right": 0}
+  ],
+  "calculations": [
+    {
+      "id": "with_fee",
+      "expression": {
+        "op": "round",
+        "args": [
+          {"op": "mul", "args": [
+            {"op": "sum", "args": [{"ref": "/artifacts/charges/*/amount"}]},
+            "1.055"
+          ]},
+          2
+        ]
+      },
+      "equals": {"ref": "/artifacts/invoice/due"}
+    }
+  ],
+  "max_repairs": 1
+}

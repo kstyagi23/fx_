@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T21:28:01.952694+00:00",
+  "suite": "net",
+  "executable_sha256": "cc19f1c88e9835852c9f76958c399f3624835bdec28a5f48c23e951ffde1586b",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": true,
+  "workload_sha256": "8160f8d02f57f6fae4576bae1d5cee891c5de88537825f38de2af17771fe7704",
+  "runner_context_requested": 16384,
+  "warmup_ms": 140,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "reconcile",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,calculate,write_file",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 120110,
+      "exit_code": 130,
+      "process": {
+        "peak_rss_bytes": 14413824,
+        "cpu_ms": 719,
+        "samples": 1924
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "paused",
+        "text": "Partial work is preserved. Run Paused; 12 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 12,
+        "charged_tokens": 56122,
+        "verification": {
+          "artifact_hashes": {
+            "output": {
+              "bytes": 56,
+              "path": "net.json",
+              "sha256": "ca5fe6b6999bb7fa9a38be86c5b5da986a76ff5ef166d0af904f58ebf844cc7d"
+            },
+            "paid": {
+              "bytes": 144,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 5,
+                "total": 7,
+                "used": 4
+              },
+              "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+            },
+            "refund": {
+              "bytes": 144,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 1,
+                "total": 7,
+                "used": 1
+              },
+              "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+            },
+            "sale": {
+              "bytes": 144,
+              "path": "ledger.csv",
+              "selection": {
+                "matched": 4,
+                "total": 7,
+                "used": 3
+              },
+              "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+            }
+          },
+          "contract_sha256": "45ea232408be78d5a8743b8a4b780571ac726467784fa7b0b90c5e63b84a8ae7",
+          "errors": [
+            "calculation net_cents: fact_mismatch: expected [15680], computed [9180]"
+          ],
+          "facts": {},
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "failed"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 144,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 144,
+          "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+          "max_lines": 200
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 144,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 144,
+          "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+          "max_lines": 10
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 257,
+          "expression": "sum([6500,1735,6500,1780])",
+          "error": "calculate_formula"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "net.json",
+          "receipt": {
+            "written_bytes": 56
+          },
+          "sha256": "ca5fe6b6999bb7fa9a38be86c5b5da986a76ff5ef166d0af904f58ebf844cc7d"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 56,
+          "path": "net.json",
+          "offset": 0,
+          "page_bytes": 56,
+          "sha256": "ca5fe6b6999bb7fa9a38be86c5b5da986a76ff5ef166d0af904f58ebf844cc7d",
+          "max_lines": 20
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 257,
+          "expression": "sum([6500,1735,1780]) - 835",
+          "error": "calculate_formula"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "running",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 43114,
+            "output_tokens": 4885,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 35509
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 1,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1121,
+          "output_tokens": 220
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1425,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2486,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3547,
+          "output_tokens": 27
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3659,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 4720,
+          "output_tokens": 28
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 4832,
+          "output_tokens": 314
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5165,
+          "output_tokens": 34
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5241,
+          "output_tokens": 137
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5432,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5486,
+          "output_tokens": 29
+        },
+        {
+          "owner": "root",
+          "state": "uncertain",
+          "purpose": "turn",
+          "finish_reason": null,
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "net.json": "{\n  \"ids\": [\"A\", \"B\", \"D\", \"F\"],\n  \"net_cents\": 15680\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": false,
+        "answer": true
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 0
+}

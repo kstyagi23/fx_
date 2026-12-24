@@ -1,4 +1,4 @@
-use crate::compaction::{SUMMARY_INSTRUCTIONS, safe_boundaries, transcript};
+use crate::compaction::{fold_tool_output, safe_boundaries, summary_instructions, transcript};
 use crate::limits::{MAX_INSTRUCTIONS_BYTES, MAX_SNAPSHOT_BYTES, MAX_TOOL_SCHEMA_BYTES, MAX_TOOLS};
 use crate::*;
 use serde::{Deserialize, Serialize};
@@ -179,7 +179,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        if serde_json::to_value(&self.tools).ok() == serde_json::to_value(&tools).ok() {
+        if self.tools == tools {
             return Ok(false);
         }
         validate_config(&self.config, &tools)?;
@@ -392,10 +392,11 @@ impl Engine {
         options.validate(self.config.limits.max_output_tokens)?;
         if options.api != self.config.model_options.api
             || options.reasoning != self.config.model_options.reasoning
+            || options.slm != self.config.model_options.slm
         {
             return Err(Error::new(
                 "session_model_options",
-                "saved API or reasoning settings differ; use a new session",
+                "saved API, reasoning or SLM settings differ; use a new session",
             ));
         }
         self.config.model_options = options;
@@ -475,14 +476,22 @@ impl Engine {
                 result: self.finish(StopReason::MaxSteps, "Step allowance exhausted. Completed tool results and partial work are preserved in the checkpoint.".into()),
             });
         }
-        let bytes = self.context_bytes();
+        let mut bytes = self.context_bytes();
         let budget = self.context_budget();
-        if self.config.compaction.enabled
-            && (self.force_compaction
-                || bytes > budget * self.config.compaction.trigger_percent as usize / 100)
-            && let Some(action) = self.prepare_compaction(bytes, budget)?
-        {
-            return Ok(action);
+        let trigger = budget * self.config.compaction.trigger_percent as usize / 100;
+        if self.config.compaction.enabled && (self.force_compaction || bytes > trigger) {
+            if self.config.model_options.slm && !self.force_compaction {
+                let mut messages = self.context_messages();
+                let folded_bytes = bytes - fold_tool_output(&mut messages);
+                if folded_bytes <= trigger {
+                    return Ok(self.start_model(messages, folded_bytes));
+                }
+            }
+            if let Some(action) = self.prepare_compaction(bytes, budget)? {
+                return Ok(action);
+            }
+            // A complete visible transcript can fit without a model request.
+            bytes = self.context_bytes();
         }
         if bytes > budget || self.force_compaction {
             return Err(Error::new(
@@ -490,10 +499,7 @@ impl Engine {
                 "instructions, tools or the remaining prompt cannot fit the configured context; reduce them or increase the correct model window",
             ));
         }
-        let request = self.model_request();
-        self.last_input_bytes = bytes;
-        self.phase = Phase::Model;
-        Ok(Action::Model { request })
+        Ok(self.start_model(self.context_messages(), bytes))
     }
 
     pub fn accept_model(&mut self, completion: Completion) -> Result<()> {
@@ -820,8 +826,14 @@ impl Engine {
                 ),
             );
             summary.internal = true;
+            let pinned = self.turn_start < first;
+            // Small models can interpret a repeated user request after a
+            // checkpoint as an instruction to start the task all over again.
+            if pinned && self.config.model_options.slm {
+                messages.push(self.messages[self.turn_start].clone());
+            }
             messages.push(summary);
-            if self.turn_start < first {
+            if pinned && !self.config.model_options.slm {
                 messages.push(self.messages[self.turn_start].clone());
             }
         }
@@ -829,23 +841,82 @@ impl Engine {
         messages
     }
 
-    fn model_request(&self) -> ModelRequest {
+    fn start_model(&mut self, messages: Vec<Message>, bytes: usize) -> Action {
         let remaining = self.step_limit().saturating_sub(self.steps);
         let mut instructions = self.config.instructions.clone();
-        if remaining <= self.config.recovery.warning_steps {
+        if self.config.model_options.slm {
+            if self.context_start() > self.turn_start {
+                instructions.push_str("\nContinue from the checkpoint. Use completed results and avoid repeating those actions.");
+            }
+            match self.repeated_exchange() {
+                0 => {}
+                1 => instructions.push_str("\nThe same call returned the same result twice. Use that evidence or try a different approach."),
+                _ => instructions.push_str("\nThe last sequence of read-only calls repeated with unchanged results. Use the evidence already collected. Give only the requested answer if the work is complete."),
+            }
+            if remaining <= self.config.recovery.warning_steps {
+                instructions.push_str(&format!("\n{remaining} model steps left. Finish the required work and answer in the requested format."));
+            }
+        } else if remaining <= self.config.recovery.warning_steps {
             instructions.push_str(&format!("\nBudget notice: {remaining} model steps remain in this allowance. Finish deliverables and actual verification now; then summarize. Do not spend the remaining steps on cosmetic edits or repeated reviews."));
         }
-        ModelRequest {
+        let request = ModelRequest {
             model: self.config.model.clone(),
             model_options: self.config.model_options.clone(),
             purpose: RequestPurpose::Turn,
             instructions,
-            messages: self.context_messages(),
+            messages,
             tools: self.tools.clone(),
             max_output_tokens: self.config.limits.max_output_tokens,
             omitted_messages: self.context_start(),
-            estimated_input_tokens: self.estimate_tokens(self.context_bytes().saturating_add(256)),
+            estimated_input_tokens: self.estimate_tokens(bytes.saturating_add(256)),
+        };
+        self.last_input_bytes = bytes;
+        self.phase = Phase::Model;
+        Action::Model { request }
+    }
+
+    // Look for the same call twice or two cycles of up to four read-only
+    // calls. A batch can arrive in one reply or several. Compare complete
+    // pairs, ignoring the wire IDs only after checking each association.
+    // This only guides the next request; it never suppresses a tool call.
+    fn repeated_exchange(&self) -> usize {
+        let start = self.turn_start.max(self.context_start());
+        let mut history = &self.messages[start..];
+        let mut recent = Vec::new();
+        while recent.len() < 8 {
+            let count = history
+                .iter()
+                .rev()
+                .take(9)
+                .take_while(|m| m.role == Role::Tool)
+                .count();
+            if count == 0 || recent.len() + count > 8 {
+                break;
+            }
+            let (head, outputs) = history.split_at(history.len() - count);
+            let Some((assistant, earlier)) = head.split_last() else {
+                break;
+            };
+            if assistant.role != Role::Assistant || assistant.tool_calls.len() != count {
+                break;
+            }
+            for (call, output) in assistant.tool_calls.iter().zip(outputs).rev() {
+                if output.tool_call_id.as_ref() != Some(&call.id) {
+                    return 0;
+                }
+                recent.push((&call.name, &call.arguments, &output.content));
+            }
+            history = earlier;
         }
+        (1..=recent.len() / 2)
+            .find(|&n| {
+                recent[..n] == recent[n..2 * n]
+                    && (n == 1
+                        || recent[..n].iter().all(|(name, _, _)| {
+                            self.tools.iter().any(|t| !t.writes && t.name == **name)
+                        }))
+            })
+            .unwrap_or(0)
     }
 
     fn prepare_compaction(&mut self, before_bytes: usize, budget: usize) -> Result<Option<Action>> {
@@ -861,7 +932,17 @@ impl Engine {
             return Ok(None);
         }
         let boundaries = safe_boundaries(&self.messages, from);
-        let target = budget * self.config.compaction.target_percent as usize / 100;
+        let slm = self.config.model_options.slm;
+        let trigger = budget * self.config.compaction.trigger_percent as usize / 100;
+        let target_percent = self.config.compaction.target_percent as usize;
+        let target = if slm {
+            // At 4K the pinned prompt and schemas can already fill half the
+            // budget. Target the remaining space so recent evidence survives
+            // verbatim when it fits below the next compaction trigger.
+            (irreducible + (budget - irreducible) * target_percent / 100).min(trigger)
+        } else {
+            budget * target_percent / 100
+        };
         let mut chosen = None;
         let mut tail_bytes = self.messages[from..]
             .iter()
@@ -884,15 +965,16 @@ impl Engine {
                 + tail_bytes
                 + if self.turn_start < through { pinned } else { 0 };
             if after + 64 < before_bytes {
-                chosen = Some(through);
+                chosen = Some((through, after));
                 if after <= target {
                     break;
                 }
             }
         }
-        let Some(mut through) = chosen else {
+        let Some((selected, after)) = chosen else {
             return Ok(None);
         };
+        let mut through = selected;
         if self.compaction_attempts >= self.config.compaction.max_per_turn {
             return Err(Error::new(
                 "compaction_limit",
@@ -900,12 +982,7 @@ impl Engine {
             ));
         }
         let previous_summary = self.checkpoint.as_ref().map_or("", |c| c.summary.as_str());
-        let target_bytes =
-            (summary_limit / (2usize.saturating_add(self.compaction_repairs as usize))).max(128);
-        let instructions = format!(
-            "{SUMMARY_INSTRUCTIONS}\nTarget at most {target_bytes} UTF-8 bytes; the hard ceiling is {summary_limit} bytes. Omit copied code, lengthy tables and repeated history. Repair attempt {}.",
-            self.compaction_repairs
-        );
+        let instructions = summary_instructions(summary_limit, self.compaction_repairs, slm);
         let lead = format!("Previous checkpoint:\n{previous_summary}\n\nNew historical records:\n");
         let input_budget = budget.saturating_sub(instructions.len() + lead.len() + 256);
         // A very long backlog is summarized in complete, bounded batches.
@@ -921,7 +998,36 @@ impl Engine {
             };
             through = smaller;
         }
-        let text = transcript(&self.messages, from, through, input_budget)?;
+        let (text, clipped) = transcript(&self.messages, from, through, input_budget, slm)?;
+        // When reasoning dominates the exchange, the complete visible record
+        // can already be smaller than a model-written summary. Preserve every
+        // observation and the previous checkpoint, or use the normal compactor.
+        // Only take the local path if it saves at least half of the replaced
+        // bytes and leaves the request below the next compaction trigger.
+        let retained = after - summary_limit;
+        let local_limit = self
+            .config
+            .compaction
+            .max_summary_bytes
+            .min((before_bytes - retained) / 2)
+            .min(trigger.saturating_sub(retained));
+        if slm
+            && !self.force_compaction
+            && self.retry_count == 0
+            && through == selected
+            && !clipped
+            && previous_summary.len() + usize::from(!previous_summary.is_empty()) + text.len()
+                <= local_limit
+        {
+            let summary = if previous_summary.is_empty() {
+                text
+            } else {
+                format!("{previous_summary}\n{text}")
+            };
+            self.commit_checkpoint(through, summary, before_bytes)?;
+            self.compaction_attempts += 1;
+            return Ok(None);
+        }
         let input_bytes = instructions.len() + lead.len() + text.len() + 256;
         let request = ModelRequest {
             model: self.config.model.clone(),
@@ -930,11 +1036,14 @@ impl Engine {
             instructions,
             messages: vec![Message::text(Role::User, format!("{lead}{text}"))],
             tools: Vec::new(),
-            max_output_tokens: self
-                .config
-                .limits
-                .max_output_tokens
-                .min((summary_limit / 4).max(128) as u32),
+            // The input budget already reserves the normal generation ceiling.
+            // Allow room for reasoning even on a small checkpoint. Its visible
+            // text still has to meet the separate byte and progress checks.
+            max_output_tokens: self.config.limits.max_output_tokens.min(if slm {
+                2048
+            } else {
+                (summary_limit / 4).max(128) as u32
+            }),
             omitted_messages: through - from,
             estimated_input_tokens: self.estimate_tokens(input_bytes),
         };
@@ -968,9 +1077,21 @@ impl Engine {
                 "compactor returned an empty, truncated, oversized or non-text checkpoint; original history is intact",
             ));
         }
+        self.commit_checkpoint(through, completion.text.trim().to_owned(), before_bytes)?;
+        self.observe_tokens(completion.usage.input_tokens);
+        self.usage.add(&completion.usage);
+        Ok(())
+    }
+
+    fn commit_checkpoint(
+        &mut self,
+        through: usize,
+        summary: String,
+        before_bytes: usize,
+    ) -> Result<()> {
         let checkpoint = CompactionCheckpoint {
             through,
-            summary: completion.text.trim().to_owned(),
+            summary,
             sequence: self
                 .checkpoint
                 .as_ref()
@@ -984,8 +1105,6 @@ impl Engine {
                 "checkpoint did not reduce context; original history is intact",
             ));
         }
-        self.observe_tokens(completion.usage.input_tokens);
-        self.usage.add(&completion.usage);
         self.compactions += 1;
         self.compaction_repairs = 0;
         self.retry_count = 0;
@@ -1360,6 +1479,107 @@ mod tests {
     }
 
     #[test]
+    fn slm_guidance_tracks_real_repeated_results_and_survives_a_restart() {
+        for (slm, last, expected) in [
+            (true, "ok", true),
+            (true, "changed", false),
+            (false, "ok", false),
+        ] {
+            let mut agent = engine(false);
+            agent.config.model_options.slm = slm;
+            start_tools(&mut agent, vec![call("first")]);
+            agent.next_action().unwrap();
+            agent
+                .accept_tool("first", ToolOutput::success("ok"))
+                .unwrap();
+            agent.next_action().unwrap();
+            agent
+                .accept_model(completion(vec![call("second")]))
+                .unwrap();
+            agent.next_action().unwrap();
+            agent
+                .accept_tool("second", ToolOutput::success(last))
+                .unwrap();
+            let mut restored = Engine::restore(&agent.snapshot().unwrap()).unwrap();
+            let Action::Model { request } = restored.next_action().unwrap() else {
+                panic!("model");
+            };
+            assert_eq!(request.instructions.contains("same result twice"), expected);
+            assert_eq!(request.messages.len(), 5);
+            assert_eq!(request.messages[4].content, last);
+            assert_eq!(restored.config().instructions, "Do the task.");
+        }
+    }
+
+    #[test]
+    fn slm_identifies_repeated_read_sequences_without_skipping_or_reordering_calls() {
+        for changed in ["none", "data", "args", "writes", "steering"] {
+            let mut agent = engine(true);
+            agent.config.model_options.slm = true;
+            agent.tools[0].writes = changed == "writes";
+            let read = |id, path| ToolCall {
+                arguments: json!({"path":path}).to_string(),
+                ..call(id)
+            };
+            start_tools(&mut agent, vec![read("a", "one"), read("b", "two")]);
+            for (id, value) in [("a", "first"), ("b", "second")] {
+                agent.next_action().unwrap();
+                agent.accept_tool(id, ToolOutput::success(value)).unwrap();
+            }
+            if changed == "steering" {
+                assert!(agent.steer("Read those again.").unwrap());
+            }
+            for (id, path, value) in [
+                (
+                    "c",
+                    if changed == "args" { "other" } else { "one" },
+                    "first",
+                ),
+                ("d", "two", if changed == "data" { "new" } else { "second" }),
+            ] {
+                agent.next_action().unwrap();
+                agent
+                    .accept_model(completion(vec![read(id, path)]))
+                    .unwrap();
+                agent.next_action().unwrap();
+                agent.accept_tool(id, ToolOutput::success(value)).unwrap();
+            }
+            let mut restored = Engine::restore(&agent.snapshot().unwrap()).unwrap();
+            let Action::Model { request } = restored.next_action().unwrap() else {
+                panic!("model");
+            };
+            assert_eq!(
+                request.instructions.contains("read-only calls repeated"),
+                changed == "none"
+            );
+            assert_eq!(
+                request
+                    .messages
+                    .iter()
+                    .filter_map(|m| m.tool_call_id.as_deref())
+                    .collect::<Vec<_>>(),
+                ["a", "b", "c", "d"]
+            );
+        }
+    }
+
+    #[test]
+    fn slm_is_opt_in_and_cannot_change_under_an_existing_session() {
+        let mut agent = engine(false);
+        let snapshot: serde_json::Value =
+            serde_json::from_slice(&agent.snapshot().unwrap()).unwrap();
+        assert!(snapshot["config"]["model_options"].get("slm").is_none());
+        let options = ModelOptions {
+            slm: true,
+            ..ModelOptions::default()
+        };
+        assert_eq!(
+            agent.set_model_options(options).unwrap_err().code,
+            "session_model_options"
+        );
+    }
+
+    #[test]
     fn interrupted_write_is_not_replayed_and_unstarted_call_still_runs() {
         let mut engine = engine(false);
         start_tools(&mut engine, vec![call("a"), call("b")]);
@@ -1599,6 +1819,175 @@ mod tests {
             .accept_tool("once", ToolOutput::success("evidence ".repeat(1000)))
             .unwrap();
         engine
+    }
+
+    #[test]
+    fn slm_compacts_old_evidence_without_losing_the_latest_exchange_at_4k() {
+        let mut engine = engine(true);
+        engine.config.model_options.slm = true;
+        engine.config.model_options.context_window = 4096;
+        engine.config.limits.max_output_tokens = 1024;
+        engine.config.limits.max_context_bytes = 8192;
+        engine.config.instructions = "x".repeat(3200);
+        start_tools(&mut engine, vec![call("first")]);
+        engine.next_action().unwrap();
+        engine
+            .accept_tool("first", ToolOutput::success("a".repeat(1950)))
+            .unwrap();
+        assert!(
+            matches!(engine.next_action().unwrap(), Action::Model { request } if request.purpose == RequestPurpose::Turn)
+        );
+        engine.accept_model(completion(vec![call("last")])).unwrap();
+        engine.next_action().unwrap();
+        let recent = "new value ".repeat(100);
+        engine
+            .accept_tool("last", ToolOutput::success(&recent))
+            .unwrap();
+
+        let Action::Model { request } = engine.next_action().unwrap() else {
+            panic!("summary")
+        };
+        assert_eq!(request.purpose, RequestPurpose::Compaction);
+        assert_eq!(request.max_output_tokens, 1024);
+        assert_eq!(request.omitted_messages, 3);
+        assert!(!request.messages[0].content.contains(&recent));
+        assert!(request.tools.is_empty());
+        let mut summary = completion(vec![]);
+        summary.text = "z".repeat(1024);
+        let error = engine.accept_model(summary).unwrap_err();
+        assert_eq!(error.code, "compaction_failed");
+        assert!(engine.checkpoint().is_none());
+        assert!(engine.retry_compaction(&error, 1).unwrap().is_some());
+        let Action::Model { request: repair } = engine.next_action().unwrap() else {
+            panic!("repair")
+        };
+        assert_ne!(request.instructions, repair.instructions);
+        engine.accept_model(completion(vec![])).unwrap();
+        let Action::Model { request } = engine.next_action().unwrap() else {
+            panic!("continue")
+        };
+        assert_eq!(request.purpose, RequestPurpose::Turn);
+        assert_eq!(request.messages[0].content, "Create a file");
+        assert!(request.messages[1].internal);
+        assert!(
+            request.messages[1]
+                .content
+                .contains("[μe context checkpoint")
+        );
+        assert_eq!(request.messages[2].tool_calls[0].id, "last");
+        assert_eq!(request.messages[3].content, recent);
+        assert_eq!(engine.messages().len(), 5);
+    }
+
+    #[test]
+    fn slm_keeps_tool_roles_and_ids_when_line_folding_alone_relaxes_context_pressure() {
+        let mut engine = engine(false);
+        engine.config.model_options.slm = true;
+        start_tools(&mut engine, vec![call("first"), call("second")]);
+        let text = format!("header\n{}tail\n", "unchanged\r\n".repeat(300));
+        for id in ["first", "second"] {
+            engine.next_action().unwrap();
+            engine.accept_tool(id, ToolOutput::success(&text)).unwrap();
+        }
+        let original = engine.snapshot().unwrap();
+        let Action::Model { request } = engine.next_action().unwrap() else {
+            panic!("turn");
+        };
+        assert_eq!(request.messages[2].content, text);
+        let mut engine = Engine::restore(&original).unwrap();
+        engine.config.limits.max_context_bytes = 4096;
+        let full_size = engine.context_bytes();
+        assert!(full_size > engine.context_budget());
+        let Action::Model { request } = engine.next_action().unwrap() else {
+            panic!("turn");
+        };
+        assert_eq!(request.purpose, RequestPurpose::Turn);
+        assert_eq!(request.omitted_messages, 0);
+        assert_eq!(request.messages.len(), 4);
+        assert_eq!(engine.compaction_attempts, 0);
+        let folded = "header\nunchanged\r\n[μe: preceding line repeated 299 more times]\ntail\n";
+        for (slot, id) in ["first", "second"].iter().enumerate() {
+            let result = &request.messages[2 + slot];
+            assert_eq!(request.messages[1].tool_calls[slot].id, *id);
+            assert_eq!(result.role, Role::Tool);
+            assert_eq!(result.tool_call_id.as_ref().unwrap(), id);
+            assert_eq!(result.content, folded);
+            assert_eq!(engine.messages()[2 + slot].content, text);
+        }
+        assert_eq!(
+            engine.last_input_bytes,
+            full_size - 2 * (text.len() - folded.len())
+        );
+        assert_eq!(
+            request.estimated_input_tokens,
+            engine.estimate_tokens(engine.last_input_bytes + 256)
+        );
+        engine.context_overflow().unwrap();
+        assert!(matches!(
+            engine.next_action().unwrap(),
+            Action::Model { request } if request.purpose == RequestPurpose::Compaction
+        ));
+        let mut engine = Engine::restore(&original).unwrap();
+        engine.config.limits.max_context_bytes = 4096;
+        engine.config.compaction.enabled = false;
+        assert_eq!(engine.next_action().unwrap_err().code, "context_limit");
+    }
+
+    #[test]
+    fn slm_can_checkpoint_all_visible_evidence_locally_and_preserve_the_original_exchange() {
+        let mut engine = engine(false);
+        engine.config.model_options.slm = true;
+        engine.config.limits.max_context_bytes = 4096;
+        engine.submit("Create a file").unwrap();
+        engine.next_action().unwrap();
+        let mut answer = completion(vec![call("wire-a"), call("wire-b")]);
+        answer.reasoning = "hidden".repeat(550);
+        answer.text = "Checking.".into();
+        answer.usage.output_tokens = Some(750);
+        engine.accept_model(answer).unwrap();
+        for (id, text) in [("wire-a", "Saved Ω."), ("wire-b", "Already exists.")] {
+            assert!(matches!(engine.next_action().unwrap(), Action::Tool { .. }));
+            engine
+                .accept_tool(
+                    id,
+                    ToolOutput {
+                        content: text.into(),
+                        is_error: id == "wire-b",
+                    },
+                )
+                .unwrap();
+        }
+        let original = serde_json::to_value(engine.messages()).unwrap();
+        let Action::Model { request } = engine.next_action().unwrap() else {
+            panic!("turn")
+        };
+        assert_eq!(request.purpose, RequestPurpose::Turn);
+        assert_eq!(request.omitted_messages, 4);
+        assert_eq!(request.messages.len(), 2);
+        assert_eq!(request.messages[0].content, "Create a file");
+        let note = &request.messages[1].content;
+        assert!(note.contains("Checking.") && note.contains("Call M2.1 write_file: {}"));
+        assert!(note.contains("Result for M2.1:\nSaved Ω."));
+        assert!(note.contains("Result for M2.2:\nTool error: Already exists."));
+        assert!(!note.contains("hidden") && !note.contains("wire-"));
+        assert_eq!(engine.compaction_attempts, 1);
+        let mut restored = Engine::restore(&engine.snapshot().unwrap()).unwrap();
+        assert_eq!(serde_json::to_value(restored.messages()).unwrap(), original);
+        restored.accept_model(completion(vec![])).unwrap();
+        let Action::Done { result } = restored.next_action().unwrap() else {
+            panic!("done")
+        };
+        assert_eq!(
+            (result.compactions, result.tool_calls, result.model_steps),
+            (1, 2, 2)
+        );
+        assert_eq!(result.usage.output_tokens, Some(750));
+        restored.submit("Next task").unwrap();
+        let Action::Model { request } = restored.next_action().unwrap() else {
+            panic!("turn")
+        };
+        assert!(request.messages[0].internal);
+        assert_eq!(request.messages.last().unwrap().content, "Next task");
     }
 
     #[test]

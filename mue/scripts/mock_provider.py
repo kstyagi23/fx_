@@ -1,4 +1,4 @@
-"""Deterministic, loopback-only Chat Completions fixtures for tests and benchmarks."""
+"""Deterministic, loopback-only model fixtures for tests and benchmarks."""
 
 import contextlib
 import json
@@ -73,10 +73,11 @@ def handler_for(scenario):
                 with scenario.lock:
                     scenario.requests.append(request)
                     number = len(scenario.requests)
+                local = scenario.mode.startswith("ollama-")
                 expected_path = "/v1/responses" if scenario.mode.startswith("responses-") else "/v1/chat/completions"
-                if self.path != expected_path:
+                if self.path != ("/api/chat" if local else expected_path):
                     raise AssertionError("wrong endpoint path")
-                if self.headers.get("Authorization") != "Bearer fixture-key":
+                if self.headers.get("Authorization") != (None if local else "Bearer fixture-key"):
                     raise AssertionError("wrong fixture authorization")
                 if handle_model_fixture(self, scenario, request, number):
                     return
@@ -179,6 +180,45 @@ def handler_for(scenario):
                         calls=[call("sum_numbers", {"numbers": NUMBERS})]
                     )])
                     return
+                if scenario.mode in ("skills", "mcp", "mcp-wait", "mcp-recover"):
+                    results = [m for m in request["messages"] if m["role"] == "tool"]
+                    if scenario.mode == "skills":
+                        catalog = next(t for t in request["tools"] if t["function"]["name"] == "skill")
+                        assert "Review fixture changes." in catalog["function"]["description"]
+                        assert "SKILL_BODY_MARKER" not in catalog["function"]["description"]
+                        if not results:
+                            self.sse([response(calls=[call("skill", {"name": "review"}, "load-skill")])])
+                        elif len(results) == 1:
+                            assert "SKILL_BODY_MARKER" in results[0]["content"]
+                            self.sse([response(calls=[call("skill_read", {
+                                "name": "review", "path": "references/guide.md"}, "read-skill")])])
+                        else:
+                            assert "SKILL_RESOURCE_MARKER" in results[-1]["content"]
+                            self.sse([response("SKILLS_OK")])
+                    elif results:
+                        assert "MCP_OK" in results[-1]["content"]
+                        if scenario.mode == "mcp-recover":
+                            self.send_response(200)
+                            self.send_header("Content-Type", "text/event-stream")
+                            self.send_header("Connection", "close")
+                            self.end_headers()
+                            self.wfile.write(b": MCP result saved; model request held\n\n")
+                            self.wfile.flush()
+                            scenario.started.set()
+                            self.connection.settimeout(15)
+                            try:
+                                if self.connection.recv(1) == b"":
+                                    scenario.disconnected.set()
+                            except (ConnectionResetError, ConnectionAbortedError):
+                                scenario.disconnected.set()
+                            self.close_connection = True
+                            return
+                        self.sse([response("MCP_LOOP_OK")])
+                    elif scenario.mode == "mcp-wait":
+                        self.sse([response(calls=[call("mcp_fixture_wait", {}, "mcp-wait")])])
+                    else:
+                        self.sse([response(calls=[call("mcp_fixture_echo", {"message": "MCP_OK"}, "mcp-echo")])])
+                    return
                 if scenario.mode == "hold_tool":
                     self.sse([response(calls=[call("hold_tool", {})])])
                     return
@@ -245,7 +285,8 @@ def provider(mode="tools"):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield scenario, f"http://127.0.0.1:{server.server_port}/v1"
+        prefix = "" if mode.startswith("ollama-") else "/v1"
+        yield scenario, f"http://127.0.0.1:{server.server_port}{prefix}"
     finally:
         scenario.release.set()
         server.shutdown()

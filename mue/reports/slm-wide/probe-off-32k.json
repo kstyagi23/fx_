@@ -1,0 +1,407 @@
+{
+  "version": 2,
+  "timestamp": "2026-12-22T17:44:11.034215+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "d58927e23b34dcd66ce9c298e42706477314d1a3cff3287f7ae25999dd19592c",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "access": "inline",
+  "size": 32768,
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "32768",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "none",
+    "--max-steps",
+    "3",
+    "--max-output-tokens",
+    "512",
+    "--retries",
+    "0",
+    "--limit-retries",
+    "0",
+    "--request-timeout-seconds",
+    "300",
+    "--idle-timeout-seconds",
+    "290",
+    "--timeout-seconds",
+    "380",
+    "--compact-percent",
+    "95"
+  ],
+  "archive_sha256": "754d83e9524536f5fd94027abf48ee92e2e5f42ee706ffa6d970e4a7ec7e4122",
+  "archive_bytes": 83919,
+  "rows": 2097,
+  "cases_sha256": "4f56b094b9bf599fad829dba11e695c055fcb1e7aa94fb110b8c93fa40d8d929",
+  "runner_context_requested": 32768,
+  "warmup_ms": 12485,
+  "runner_before": {
+    "context_length": 32768,
+    "size": 1294435614,
+    "size_vram": 1294435614
+  },
+  "trials": [
+    {
+      "name": "early",
+      "depths": [
+        5
+      ],
+      "answer": "846197",
+      "query": "What is the crate number at Depot Juniper? Return only its six digits.",
+      "prompt_bytes": 84050,
+      "prompt_sha256": "3b2c28de151d5537d4c3683299478cfa73d7aad1e6710cec46e877456a651b73",
+      "exit_code": 0,
+      "elapsed_ms": 33640,
+      "process": {
+        "peak_rss_bytes": 9846784,
+        "cpu_ms": 31,
+        "samples": 536
+      },
+      "runner": {
+        "context_length": 32768,
+        "size": 1294435614,
+        "size_vram": 1294435614
+      },
+      "request_bytes": [
+        86442
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The inventory lists \"Depot Juniper: crate 846197, items 257.\" So the crate number for Depot Juniper is 846197.\n\nAnswer: 846197\n\nWe need to return only its six digits. The crate number is 846197 (six digits). \n\nThus final answer: 846197.\n\n846197",
+        "usage": {
+          "input_tokens": 29424,
+          "output_tokens": 72,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "middle",
+      "depths": [
+        50
+      ],
+      "answer": "854603",
+      "query": "What is the crate number at Depot Aspen? Return only its six digits.",
+      "prompt_bytes": 84048,
+      "prompt_sha256": "293e1eb62026d525c31311f585819cf2803a77196bdccf3b6fa775141e452353",
+      "exit_code": 0,
+      "elapsed_ms": 2718,
+      "process": {
+        "peak_rss_bytes": 9887744,
+        "cpu_ms": 47,
+        "samples": 44
+      },
+      "runner": {
+        "context_length": 32768,
+        "size": 1294435614,
+        "size_vram": 1294435614
+      },
+      "request_bytes": [
+        86440
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "From the inventory list near the end:\n\n\"Depot Aspen: crate 854603, items 341.\"\n\nThus crate number for Depot Aspen is 854603.\n\nAnswer: 854603.\n\n854603",
+        "usage": {
+          "input_tokens": 29424,
+          "output_tokens": 47,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 28400
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "late",
+      "depths": [
+        95
+      ],
+      "answer": "863942",
+      "query": "What is the crate number at Depot Willow? Return only its six digits.",
+      "prompt_bytes": 84049,
+      "prompt_sha256": "a043af74c58626640d68350d93b1543c9a7eb0d770d82d0cecfae59fe977a170",
+      "exit_code": 0,
+      "elapsed_ms": 9609,
+      "process": {
+        "peak_rss_bytes": 9908224,
+        "cpu_ms": 109,
+        "samples": 154
+      },
+      "runner": {
+        "context_length": 32768,
+        "size": 1294435614,
+        "size_vram": 1294435614
+      },
+      "request_bytes": [
+        86441
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The user asks: \"What is the crate number at Depot Willow? Return only its six digits.\"\n\nWe need to parse the provided text. It's a long list of entries like:\n\n\"Station 10000: crate 100000, items 100.\"\n...\nThen later there is a line: \"Depot Juniper: crate 846197, items 257.\"\n...\nLater:\n\"Depot Aspen: crate 854603, items 341.\"\n...\n\"Depot Willow: crate 863942, items 682.\"\n\nWe need to find the entry for \"Depot Willow\". Scanning near the end:\n\nThere is a section:\n\n\"Depot Willow: crate 863942, items 682.\"\n\nLet's locate that exactly. In the given text, I see:\n\n... (many lines) ...\n\n\"Depot Willow: crate 863942, items 682.\"\n\nYes, earlier we saw:\n\n\"Depot Willow: crate 863942, items 682.\"\n\nThus the crate number for Depot Willow is 863942.\n\nBut let's double-check if any other mention of Depot Willow appears earlier. Searching mentally: The list includes many stations and then \"Depot Juniper\", \"Station ...\", etc., then \"Depot Aspen\", \"Depot Willow\". Indeed near the bottom:\n\n\"Depot Willow: crate 863942, items 682.\"\n\nSo answer: 863942.\n\nReturn only its six digits. So just \"863942\".\n\nThus final answer: 863942.\n\n863942",
+        "usage": {
+          "input_tokens": 29424,
+          "output_tokens": 330,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 28400
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "combine",
+      "depths": [
+        95,
+        5,
+        50
+      ],
+      "answer": "863942,846197,854603",
+      "query": "Return the crate numbers at depots Willow, Juniper, Aspen in that order. Separate them with commas. No spaces or other text.",
+      "prompt_bytes": 84104,
+      "prompt_sha256": "cca9fe4ce9e5353cc2b816a9b83dc0057f741871d3d0f26498bf02f08c38c922",
+      "exit_code": 3,
+      "elapsed_ms": 116281,
+      "process": {
+        "peak_rss_bytes": 10145792,
+        "cpu_ms": 266,
+        "samples": 1859
+      },
+      "runner": {
+        "context_length": 32768,
+        "size": 1294435614,
+        "size_vram": 1294435614
+      },
+      "request_bytes": [
+        86496,
+        88480,
+        27497,
+        87214
+      ],
+      "omitted_messages": 4,
+      "result": {
+        "stop_reason": "max_output_tokens",
+        "text": "",
+        "usage": {
+          "input_tokens": 98121,
+          "output_tokens": 1609,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 28400
+        },
+        "model_steps": 3,
+        "tool_calls": 0,
+        "compactions": 1
+      },
+      "source_intact": true,
+      "searches": [],
+      "error": "",
+      "checks": {
+        "context": true,
+        "completed": false,
+        "evidence": true,
+        "full_input": false,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "trace",
+      "depths": [
+        16,
+        68
+      ],
+      "answer": "872051",
+      "query": "Use the dispatch assignment to identify the station for the violet route. What is the crate number at that station? Return only its six digits.",
+      "prompt_bytes": 84123,
+      "prompt_sha256": "8f05469870f59779bf6b55717fb0a216b766d0b7823eb12ea5c8a59673fec35e",
+      "exit_code": 0,
+      "elapsed_ms": 12125,
+      "process": {
+        "peak_rss_bytes": 9924608,
+        "cpu_ms": 94,
+        "samples": 195
+      },
+      "runner": {
+        "context_length": 32768,
+        "size": 1294435614,
+        "size_vram": 1294435614
+      },
+      "request_bytes": [
+        86515
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "We need to parse the given text. It's a list of stations with \"crate\" numbers and \"items\". Then there is a line:\n\n\"Dispatch: the violet route serves station 93512.\"\n\nSo we need to find the crate number at station 93512 from the list.\n\nSearch the list for \"Station 93512:\" or similar. Scanning near the end:\n\n\"Dispatch: the violet route serves station 93512.\" appears after many entries. Let's locate earlier entries around that point.\n\nScrolling up: I see lines like:\n\n... Station 93512: crate 872051, items 305. (found earlier)\n\nBut also later: \"Dispatch: the violet route serves station 93512.\" That seems separate.\n\nLet's search manually: In the provided block, there is a section:\n\n\"Dispatch: the violet route serves station 93512.\"\n\nThen before that, there were many stations listed. We need the crate number for station 93512.\n\nLooking at the list: I recall seeing \"Station 93512: crate 872051, items 305.\" Indeed earlier:\n\n\"Station 93512: crate 872051, items 305.\" Yes, near the bottom:\n\n\"Station 93512: crate 872051, items 305.\"\n\nThus crate number = 872051? Wait check: The pattern: For each station, they give \"Station X: crate Y, items Z.\" So for station 93512, crate is 872051.\n\nBut let's verify if any other entry for 93512 exists. Search again: At the very top, there was \"Station 93512: crate 872051, items 305.\" Also earlier maybe \"Dispatch: the violet route serves station 93512.\" So yes.\n\nThus answer: six digits of crate number: 872051.\n\nReturn only its six digits. 872051 has six digits? Actually 872051 is six digits (8-7-2-0-5-1). Yes.\n\nTherefore final answer: 872051.\n\n872051",
+        "usage": {
+          "input_tokens": 29435,
+          "output_tokens": 430,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 28414
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "inference",
+      "depths": [
+        38
+      ],
+      "answer": "827546",
+      "query": "Which crate holds supplies to fix a flat tire? Return only its six-digit number.",
+      "prompt_bytes": 84060,
+      "prompt_sha256": "d621fd4fa4f3181503da15593f8100b9e5137bd859cf0a19442c60dcf05e7259",
+      "exit_code": 0,
+      "elapsed_ms": 10063,
+      "process": {
+        "peak_rss_bytes": 9924608,
+        "cpu_ms": 109,
+        "samples": 162
+      },
+      "runner": {
+        "context_length": 32768,
+        "size": 1294435614,
+        "size_vram": 1294435614
+      },
+      "request_bytes": [
+        86452
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "We need to parse the inventory data. The user asks: \"Which crate holds supplies to fix a flat tire? Return only its six-digit number.\"\n\nLooking at the list of stations and crates, we see many entries like:\n\n- Station 91682: crate 827546, items 914.\n...\nLater near the end there is an entry for \"Stock\" or something about spare inner tubes and bicycle pumps. Let's search for \"flat tire\". In the text earlier I saw: \"Stock 91682: crate 827546, stock: spare inner tubes and bicycle pumps.\" That seems related to fixing a flat tire (spare inner tubes). Indeed, \"stock: spare inner tubes and bicycle pumps\" would be used to fix a flat tire. So the crate associated with that entry is crate 827546.\n\nLet's verify: scanning up near the bottom:\n\n\"Station 91682: crate 827546, stock: spare inner tubes and bicycle pumps.\"\n\nYes, earlier I saw:\n\n\"Station 91682: crate 827546, stock: spare inner tubes and bicycle pumps.\"\n\nThus the crate holding supplies to fix a flat tire is crate 827546.\n\nBut let's double-check if any other mention of flat tire appears. Searching mentally: There's no explicit \"flat tire\", but typical supply for flat tire is inner tubes and maybe pneumatic tires. The line \"stock: spare inner tubes and bicycle pumps.\" matches.\n\nThus answer: 827546.\n\nReturn only its six-digit number: 827546.\n\nCheck if any other similar entry: Also earlier \"Depot Willow: crate 863942...\" etc. Not relevant.\n\nSo final answer: 827546.\n\n827546",
+        "usage": {
+          "input_tokens": 29424,
+          "output_tokens": 352,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 28414
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "reopen",
+      "depths": [
+        27,
+        79
+      ],
+      "answer": "891354,823745",
+      "after": "late",
+      "query": "From the same inventory, give the crate numbers at station 96814 and station 95741, in that order. Separate them with a comma. No spaces or other text.",
+      "prompt_bytes": 151,
+      "prompt_sha256": "85fa00b9c4799b43dd6f70caaa1be59f11e7c84b515eefb8472670760c1c471f",
+      "exit_code": 0,
+      "elapsed_ms": 45875,
+      "process": {
+        "peak_rss_bytes": 10219520,
+        "cpu_ms": 219,
+        "samples": 734
+      },
+      "runner": {
+        "context_length": 32768,
+        "size": 1294435614,
+        "size_vram": 1294435614
+      },
+      "request_bytes": [
+        87844,
+        48369,
+        2744,
+        5356
+      ],
+      "omitted_messages": 2,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "**Step 1: Locate the relevant lines in the previously saved inventory.**  \nRecall the inventory excerpts mentioned earlier. Scan for entries beginning with “Station 96814:” and “Station 95741:”.\n\n**Found:**\n- `Station 96814: crate 96814, items 856.`  \n- `Station 95741: crate 95741, items 538.`\n\n**Step 2: Extract the crate numbers.**\n- For station **96814**, the crate number is **96814**.\n- For station **95741**, the crate number is **95741**.\n\n**Step 3: Format the answer – two numbers separated by a comma, no extra spaces or text.**\n\n```\n96814, 95741\n```",
+        "usage": {
+          "input_tokens": 47996,
+          "output_tokens": 1183,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 28414
+        },
+        "model_steps": 3,
+        "tool_calls": 0,
+        "compactions": 1
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": false,
+        "exact": false
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 0
+}

@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T18:30:36.725389+00:00",
+  "suite": "rows",
+  "executable_sha256": "7caaea9dbeb9604b0f288b445bc541245400d672975df9f10332f6eb764fd62e",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": null,
+  "workload_sha256": "c2fcf81c963009fbb15b0906b2caae999d412f8d3ab9f0984f27a062c04c2abf",
+  "runner_context_requested": 16384,
+  "warmup_ms": 110,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "loads",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate"
+      ],
+      "elapsed_ms": 2078,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 20692992,
+        "cpu_ms": 78,
+        "samples": 34
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "23.17",
+        "model_requests": 2,
+        "charged_tokens": 976,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 268,
+          "path": "loads.csv",
+          "expression": "sum(kg)",
+          "unique_by": "load",
+          "filter": {
+            "site": "L8",
+            "verified": "yes"
+          },
+          "value": {
+            "decimal_approx": "23.170000000000",
+            "denominator": "100",
+            "numerator": "2317",
+            "value": "2317/100"
+          },
+          "source": {
+            "path": "loads.csv",
+            "sha256": "a979a88329a1be5ea54a6804dd99d0863b7d9020e236dfb187d2ad22d118bf86"
+          },
+          "selection": {
+            "matched": 3,
+            "total": 5,
+            "used": 2
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": 921,
+            "output_tokens": 55,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 374
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "staffing",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file"
+      ],
+      "elapsed_ms": 120125,
+      "exit_code": 130,
+      "process": {
+        "peak_rss_bytes": 21409792,
+        "cpu_ms": 4328,
+        "samples": 1925
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "paused",
+        "text": "Partial work is preserved. Run Paused; 12 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 12,
+        "charged_tokens": 44474,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 75,
+          "expression": "sum(hours where (confirmed == true)) from crews.json? ",
+          "filter": {
+            "confirmed": "true"
+          },
+          "error": "calculate_filter"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 75,
+          "expression": "sum(hours) for rows in crews.json where confirmed == true",
+          "filter": {
+            "confirmed": "true"
+          },
+          "error": "calculate_filter"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 212,
+          "path": "crews.json",
+          "expression": "sum(hours)",
+          "value": {
+            "decimal_approx": "16.000000000000",
+            "denominator": "1",
+            "numerator": "16",
+            "value": 16
+          },
+          "source": {
+            "path": "crews.json",
+            "sha256": "ee574ecc06752e58a8d9c0bfa788c2aff9db7898a0f5c2658606e45b81c2a52f"
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 180,
+          "expression": "sum(hours) for rows in crews.json where confirmed == true",
+          "error": "calculate_formula"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 180,
+          "path": "crews.json",
+          "expression": "sum(hours) for rows in crews.json where confirmed == true",
+          "error": "calculate_formula"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 83,
+          "path": "crews.json",
+          "expression": "sum(hours)",
+          "filter": "[{\"confirmed\": \"true\"}]",
+          "error": "calculate_input"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 70,
+          "path": "crews.json",
+          "expression": "sum(hours)",
+          "filter": {
+            "confirmed": "true"
+          },
+          "error": "calculate_filter"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 180,
+          "path": "crews.json",
+          "expression": "sum(hours where confirmed == true)",
+          "error": "calculate_formula"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 212,
+          "path": "crews.json",
+          "expression": "sum(hours)",
+          "value": {
+            "decimal_approx": "16.000000000000",
+            "denominator": "1",
+            "numerator": "16",
+            "value": 16
+          },
+          "source": {
+            "path": "crews.json",
+            "sha256": "ee574ecc06752e58a8d9c0bfa788c2aff9db7898a0f5c2658606e45b81c2a52f"
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "running",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 29733,
+            "output_tokens": 4788,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 20376
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "duplicate_conflict",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate"
+      ],
+      "elapsed_ms": 1578,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 19582976,
+        "cpu_ms": 62,
+        "samples": 26
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "model_http: model endpoint returned HTTP 500",
+        "model_requests": 1,
+        "charged_tokens": 1724,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "reasoning_tokens": null,
+            "cache_read_tokens": null
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": false
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 1
+}

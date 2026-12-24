@@ -1,0 +1,750 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T19:37:06.559901+00:00",
+  "suite": "replies",
+  "executable_sha256": "fee590f41f1f7cb2ebd83a271678da45a72047b866d241f8360dc7cf1d13fd56",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": "enabled",
+  "output_tokens": 1024,
+  "slm_rows": true,
+  "workload_sha256": "5cda32fa48d83b0a0da71cdcc21e623b64c3a35c0e633ed8c647d18a780fb10c",
+  "runner_context_requested": 16384,
+  "warmup_ms": 203,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "conflict",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file",
+        "--thinking",
+        "enabled",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 13047,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 21815296,
+        "cpu_ms": 359,
+        "samples": 209
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "CONFLICT",
+        "model_requests": 2,
+        "charged_tokens": 1486,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "30284702ce33f08abb027d3232bd4d8afd7b573aa0a3bbed2e2dff0414c50995",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 8,
+            "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 35,
+          "path": "east.txt",
+          "offset": 0,
+          "page_bytes": 35,
+          "sha256": "9ae38d3ace880581e30655cf567ee31d7f5970cd0a3a3a338fb66945a9e0aa1b"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 70,
+          "path": "west.txt",
+          "offset": 0,
+          "page_bytes": 70,
+          "sha256": "a7c0f2da2f0ab96341c4fc74b638de4dee0b3c834970881bbf61f1d90cc65ed7"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 926,
+            "output_tokens": 560,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 475
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+          "bytes": 8,
+          "calls_before": 2,
+          "tools_visible": true
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "trace_logs",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "search_files",
+        "--thinking",
+        "enabled",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 9344,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 22097920,
+        "cpu_ms": 281,
+        "samples": 150
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "stale-manifest",
+        "model_requests": 3,
+        "charged_tokens": 2152,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "61e938369b793c9d0a377e271c8ac70a4968dcae915b941177df10a0dc8ce029",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 14,
+            "sha256": "781c9848d4ed19576daeeb954c7e90077b0eb9b91a259f45e165767bbf3058d7",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 142,
+          "path": "intake.log",
+          "pattern": "XK9",
+          "hits": [
+            "ticket=XK9 id=X891233 state=sent"
+          ]
+        },
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 155,
+          "path": "runtime.log",
+          "pattern": "X891233",
+          "hits": [
+            "id=X891233 state=failed reason=stale-manifest"
+          ]
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "search_files"
+          ],
+          "usage": {
+            "input_tokens": 1757,
+            "output_tokens": 395,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1272
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "781c9848d4ed19576daeeb954c7e90077b0eb9b91a259f45e165767bbf3058d7",
+          "bytes": 14,
+          "calls_before": 2,
+          "tools_visible": true
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "delegate",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file",
+        "--thinking",
+        "enabled",
+        "--slm-rows",
+        "--contract",
+        "contract.json",
+        "--swarm",
+        "--max-agents",
+        "2"
+      ],
+      "elapsed_ms": 33313,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 22302720,
+        "cpu_ms": 797,
+        "samples": 534
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "P605/G218",
+        "model_requests": 6,
+        "charged_tokens": 7338,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "2cce7a06be5e152e53dd0dc3c8b7e2def29cb893a94bb34a4c509551ae595560",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 9,
+            "sha256": "b9d4517f2569da1f8f5ee810a9ea8e54ce2473ea80493961041d00009441f5cb",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 10,
+          "path": "home.txt",
+          "offset": 0,
+          "page_bytes": 10,
+          "sha256": "286643ca6a3dd9638d117e23f33cfabd8a60deb3ab901d9a2f375c317861560a"
+        },
+        {
+          "name": "agent_spawn",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 51,
+          "child": "agent-1"
+        },
+        {
+          "name": "agent_wait",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 192,
+          "reports": [
+            "agent-1"
+          ]
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 10,
+          "path": "remote.txt",
+          "offset": 0,
+          "page_bytes": 10,
+          "sha256": "bfe548644f588e1511f00111e0b675afa8e3f9f8d93f34b4d6aae96f4170fc49"
+        }
+      ],
+      "agents": {
+        "agent-1": {
+          "status": "completed",
+          "read_only": true,
+          "parent": "root",
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 724,
+            "output_tokens": 179,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 427
+          },
+          "compactions": 0,
+          "text": "G218"
+        },
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 5324,
+            "output_tokens": 1111,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1311
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "b9d4517f2569da1f8f5ee810a9ea8e54ce2473ea80493961041d00009441f5cb",
+          "bytes": 9,
+          "calls_before": 4,
+          "tools_visible": true
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "loads",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate",
+        "--thinking",
+        "enabled",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 20297,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 22016000,
+        "cpu_ms": 672,
+        "samples": 325
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "23.170000000000",
+        "model_requests": 2,
+        "charged_tokens": 2122,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "256658b0242dc5e16c48496983b89947f830b74437aff6bb0d81a805dd244d36",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 15,
+            "sha256": "181101171f79e0f4bad928e547e21222e724590acc994930fc67dec44f40428b",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 268,
+          "path": "loads.csv",
+          "expression": "sum(kg)",
+          "unique_by": "load",
+          "filter": {
+            "site": "L8",
+            "verified": "yes"
+          },
+          "value": {
+            "decimal_approx": "23.170000000000",
+            "denominator": "100",
+            "numerator": "2317",
+            "value": "2317/100"
+          },
+          "source": {
+            "path": "loads.csv",
+            "sha256": "a979a88329a1be5ea54a6804dd99d0863b7d9020e236dfb187d2ad22d118bf86"
+          },
+          "selection": {
+            "matched": 3,
+            "total": 5,
+            "used": 2
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": 1268,
+            "output_tokens": 854,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 421
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "181101171f79e0f4bad928e547e21222e724590acc994930fc67dec44f40428b",
+          "bytes": 15,
+          "calls_before": 1,
+          "tools_visible": true
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "duplicate_conflict",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate",
+        "--thinking",
+        "enabled",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 14984,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 21311488,
+        "cpu_ms": 484,
+        "samples": 240
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "CONFLICT",
+        "model_requests": 2,
+        "charged_tokens": 1805,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "30284702ce33f08abb027d3232bd4d8afd7b573aa0a3bbed2e2dff0414c50995",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 8,
+            "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 76,
+          "path": "shipments.csv",
+          "expression": "sum(units)",
+          "unique_by": "parcel",
+          "error": "calculate_conflict"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": 1191,
+            "output_tokens": 614,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 742
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+          "bytes": 8,
+          "calls_before": 1,
+          "tools_visible": true
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 4
+}

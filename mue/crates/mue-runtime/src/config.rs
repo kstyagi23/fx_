@@ -3,6 +3,7 @@ use reqwest::Url;
 use serde::Deserialize;
 use std::{collections::BTreeMap, fmt, io::Read, path::Path, time::Duration};
 
+#[derive(Default)]
 pub struct Environment {
     values: BTreeMap<String, String>,
 }
@@ -77,28 +78,66 @@ impl fmt::Debug for ProviderConfig {
 }
 
 impl ProviderConfig {
+    pub fn is_loopback(&self) -> bool {
+        is_loopback(&self.endpoint)
+    }
+
     pub fn from_environment(env: &Environment) -> Result<Self> {
         Self::from_sources(env, None)
     }
 
     pub fn from_sources(env: &Environment, path: Option<&Path>) -> Result<Self> {
+        Self::from_sources_with_slm(env, path, false)
+    }
+
+    pub fn from_sources_with_slm(
+        env: &Environment,
+        path: Option<&Path>,
+        slm: bool,
+    ) -> Result<Self> {
         let file = match path {
             Some(path) => ModelFile::load(path)?,
             None => ModelFile::default(),
         };
+        let api = env
+            .get(&["CE_API", "LLM_API"])
+            .map(|value| {
+                setting::<Api>(&value, "api must be chat_completions, responses or ollama")
+            })
+            .transpose()?
+            .or(file.api);
         let base = env
-            .get(&["CE_BASE_URL", "LLM_BASE_URL", "OPENAI_BASE_URL"])
+            .get(&["CE_BASE_URL", "LLM_BASE_URL"])
+            .or_else(|| {
+                if api == Some(Api::Ollama) {
+                    None
+                } else {
+                    env.get(&["OPENAI_BASE_URL"])
+                }
+            })
             .or(file.base_url)
-            .unwrap_or_else(|| "https://api.openai.com/v1".into());
-        let key = env
-            .get(&[
+            .unwrap_or_else(|| {
+                if api == Some(Api::Ollama) {
+                    "http://127.0.0.1:11434".into()
+                } else {
+                    "https://api.openai.com/v1".into()
+                }
+            });
+        let (endpoint, api) = endpoint(&base, api)?;
+        // A native connection must never pick up credentials intended for
+        // another service through the generic compatibility aliases.
+        let key = if api == Api::Ollama {
+            env.get(&["CE_API_KEY"])
+        } else {
+            env.get(&[
                 "CE_API_KEY",
                 "LLM_API_KEY",
                 "OPENAI_API_KEY",
                 "AZURE_OPENAI_API_KEY",
             ])
-            .or(file.api_key)
-            .unwrap_or_default();
+        }
+        .or(file.api_key)
+        .unwrap_or_default();
         let model = env
             .get(&[
                 "CE_MODEL",
@@ -109,11 +148,6 @@ impl ProviderConfig {
             ])
             .or(file.model)
             .ok_or_else(|| Error::new("model_required", "set LLM_MODEL_ID or pass --model"))?;
-        let api = env
-            .get(&["CE_API", "LLM_API"])
-            .map(|value| setting::<Api>(&value, "api must be chat_completions or responses"))
-            .transpose()?
-            .or(file.api);
         let context_window = env.get(&["CE_CONTEXT_WINDOW", "LLM_CONTEXT_WINDOW"])
             .map(|value| value.parse::<u32>().map_err(|_| Error::new("invalid_config", "context window must be an integer number of tokens")))
             .transpose()?.or(file.context_window)
@@ -143,12 +177,12 @@ impl ProviderConfig {
             reasoning.get_or_insert_default().thinking =
                 Some(setting(&value, "thinking must be enabled or disabled")?);
         }
-        let (endpoint, api) = endpoint(&base, api)?;
         let mut config = Self::new(&base, key, model)?;
         config.endpoint = endpoint;
         config.model_options = ModelOptions {
             api,
             context_window,
+            slm,
             reasoning,
             parameters: file.parameters,
         };
@@ -162,8 +196,12 @@ impl ProviderConfig {
                 })?;
             config.model_options.parameters.extend(additional);
         }
-        config.recovery = file.recovery.unwrap_or_default();
-        config.run_limits = file.run_limits.unwrap_or_default();
+        if slm {
+            config.recovery = mue_core::RecoveryPolicy::for_slm();
+            config.run_limits = mue_control::RunLimits::for_slm();
+        }
+        config.recovery = apply_policy(config.recovery, file.recovery)?;
+        config.run_limits = apply_policy(config.run_limits, file.run_limits)?;
         macro_rules! number {
             ($name:literal, $target:expr) => {
                 if let Some(value) = env.get(&[$name]) {
@@ -308,7 +346,7 @@ impl ProviderConfig {
         if normalized != self.endpoint {
             return Err(Error::new(
                 "invalid_endpoint",
-                "transport requires a full Chat Completions or Responses endpoint",
+                "transport requires a full Chat Completions, Responses or Ollama chat endpoint",
             ));
         }
         if !matches!(
@@ -338,10 +376,41 @@ struct ModelFile {
     temperature: Option<f64>,
     #[serde(default)]
     parameters: BTreeMap<String, serde_json::Value>,
-    recovery: Option<mue_core::RecoveryPolicy>,
-    run_limits: Option<mue_control::RunLimits>,
+    recovery: Option<serde_json::Value>,
+    run_limits: Option<serde_json::Value>,
     request_timeout_seconds: Option<u64>,
     idle_timeout_seconds: Option<u64>,
+}
+
+// A partial profile (including a partial `recovery.retry`) overrides only the
+// supplied keys. Deserializing directly would fill the rest with non-SLM limits.
+fn apply_policy<T: serde::Serialize + serde::de::DeserializeOwned>(
+    defaults: T,
+    settings: Option<serde_json::Value>,
+) -> Result<T> {
+    use serde_json::Value;
+
+    fn fill_defaults(target: &mut Value, defaults: Value) {
+        if let (Value::Object(target), Value::Object(defaults)) = (target, defaults) {
+            for (key, value) in defaults {
+                if let Some(setting) = target.get_mut(&key) {
+                    fill_defaults(setting, value);
+                } else {
+                    target.insert(key, value);
+                }
+            }
+        }
+    }
+
+    let Some(mut settings) = settings else {
+        return Ok(defaults);
+    };
+    let invalid = |_| Error::new("model_config", "invalid recovery or run_limits settings");
+    fill_defaults(
+        &mut settings,
+        serde_json::to_value(defaults).map_err(invalid)?,
+    );
+    serde_json::from_value(settings).map_err(invalid)
 }
 
 impl ModelFile {
@@ -375,10 +444,7 @@ fn setting<T: serde::de::DeserializeOwned>(value: &str, message: &str) -> Result
 fn endpoint(base: &str, selected: Option<Api>) -> Result<(Url, Api)> {
     let mut endpoint = Url::parse(base)
         .map_err(|_| Error::new("invalid_endpoint", "model endpoint must be an absolute URL"))?;
-    let loopback = matches!(
-        endpoint.host_str(),
-        Some("localhost" | "127.0.0.1" | "[::1]")
-    );
+    let loopback = is_loopback(&endpoint);
     if !endpoint.username().is_empty()
         || endpoint.password().is_some()
         || endpoint.query().is_some()
@@ -396,6 +462,8 @@ fn endpoint(base: &str, selected: Option<Api>) -> Result<(Url, Api)> {
         Some(Api::ChatCompletions)
     } else if path.ends_with("/responses") {
         Some(Api::Responses)
+    } else if path.ends_with("/api/chat") {
+        Some(Api::Ollama)
     } else {
         None
     };
@@ -413,13 +481,21 @@ fn endpoint(base: &str, selected: Option<Api>) -> Result<(Url, Api)> {
     {
         return Err(Error::new(
             "invalid_endpoint",
-            "only Chat Completions and Responses endpoints are supported",
+            "only Chat Completions, Responses and Ollama chat endpoints are supported",
         ));
     }
     let api = selected.or(detected).unwrap_or_default();
     let suffix = match api {
         Api::ChatCompletions => "/chat/completions",
         Api::Responses => "/responses",
+        Api::Ollama if path.ends_with("/v1") => {
+            return Err(Error::new(
+                "invalid_endpoint",
+                "use the Ollama server root or /api/chat as the native endpoint",
+            ));
+        }
+        Api::Ollama if path.ends_with("/api") => "/chat",
+        Api::Ollama => "/api/chat",
     };
     let path = if detected.is_some() {
         path.to_owned()
@@ -428,6 +504,10 @@ fn endpoint(base: &str, selected: Option<Api>) -> Result<(Url, Api)> {
     };
     endpoint.set_path(&path);
     Ok((endpoint, api))
+}
+
+pub(crate) fn is_loopback(url: &Url) -> bool {
+    matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"))
 }
 
 #[cfg(test)]
@@ -513,6 +593,50 @@ mod tests {
     }
 
     #[test]
+    fn native_ollama_endpoint_inference_and_slm_overrides_are_explicit() {
+        for base in [
+            "http://localhost:11434",
+            "http://localhost:11434/api/",
+            "http://localhost:11434/api/chat/",
+        ] {
+            assert_eq!(
+                endpoint(base, Some(Api::Ollama)).unwrap().0.as_str(),
+                "http://localhost:11434/api/chat"
+            );
+        }
+        assert_eq!(
+            endpoint("http://[::1]:11434/api/chat", None).unwrap().1,
+            Api::Ollama
+        );
+        assert!(endpoint("http://localhost:11434/v1", Some(Api::Ollama)).is_err());
+        assert!(endpoint("http://localhost:11434/api/chat", Some(Api::Responses)).is_err());
+        let mut env = Environment::default();
+        for (key, value) in [
+            ("MUE_MODEL", "fixture"),
+            ("MUE_API", "ollama"),
+            ("MUE_CONTEXT_WINDOW", "4096"),
+            ("LLM_API_KEY", "unrelated"),
+            ("OPENAI_BASE_URL", "https://example.test/v1"),
+            ("OPENAI_API_KEY", "unrelated"),
+        ] {
+            env.override_value(key, Some(value.into()));
+        }
+        let cfg = ProviderConfig::from_sources_with_slm(&env, None, true).unwrap();
+        assert!(cfg.model_options.slm && cfg.api_key.is_empty());
+        assert_eq!(cfg.endpoint.as_str(), "http://127.0.0.1:11434/api/chat");
+        assert_eq!(cfg.recovery.retry.max_attempts, 2);
+        assert_eq!(cfg.recovery.max_step_extensions, 0);
+        assert_eq!(cfg.run_limits.max_models, 1);
+        env.override_value("MUE_RETRIES", Some("4".into()));
+        env.override_value("MUE_FINALIZATION_REQUESTS", Some("3".into()));
+        env.override_value("CE_API_KEY", Some("explicit".into()));
+        let cfg = ProviderConfig::from_sources_with_slm(&env, None, true).unwrap();
+        assert_eq!(cfg.api_key, "explicit");
+        assert_eq!(cfg.run_limits.finalization_requests, 3);
+        assert_eq!(cfg.recovery.retry.max_attempts, 5);
+    }
+
+    #[test]
     fn model_file_merges_explicit_overrides_and_never_debugs_credentials() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("model.json");
@@ -570,6 +694,30 @@ mod tests {
             ProviderConfig::from_environment(&env).unwrap_err().code,
             "invalid_reasoning"
         );
+    }
+
+    #[test]
+    fn partial_profiles_retain_unset_slm_defaults_and_validate_unknown_fields() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("model.json");
+        let mut profile = serde_json::json!({
+            "api":"ollama", "model":"local", "context_window":4096,
+            "recovery":{"retry":{"increment_ms":200}},
+            "run_limits":{"max_agents":2}
+        });
+        std::fs::write(&file, profile.to_string()).unwrap();
+        let load =
+            |slm| ProviderConfig::from_sources_with_slm(&Environment::default(), Some(&file), slm);
+        let cfg = load(true).unwrap();
+        assert_eq!(cfg.recovery.retry.increment_ms, 200);
+        assert_eq!(cfg.recovery.retry.initial_delay_ms, 500);
+        assert_eq!(cfg.recovery.max_step_extensions, 0);
+        assert_eq!(cfg.run_limits.max_agents, 2);
+        assert_eq!(cfg.run_limits.max_models, 1);
+        assert_eq!(load(false).unwrap().run_limits.max_models, 4);
+        profile["recovery"]["retry"]["unexpected"] = serde_json::json!(0);
+        std::fs::write(&file, profile.to_string()).unwrap();
+        assert_eq!(load(true).unwrap_err().code, "model_config");
     }
 
     #[test]

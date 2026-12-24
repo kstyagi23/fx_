@@ -1,0 +1,821 @@
+{
+  "version": 2,
+  "suite": "all",
+  "mode": "slm4k",
+  "timestamp": "2026-12-22T18:28:23.379665+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "7caaea9dbeb9604b0f288b445bc541245400d672975df9f10332f6eb764fd62e",
+  "workload_sha256": "3ae9b6bebfa5cf2d6b325cbb0e6072a54e23a4a75f14e55f1d7ba7a64d671670",
+  "ollama": "0.40.25",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "quantization": "Q4_K_M",
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "4096",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "read_file,list_directory,glob_files,search_files,calculate,edit_file,write_file",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "warmup_ms": 12235,
+  "runner_context_requested": 4096,
+  "runner_before": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "trials": [
+    {
+      "name": "direct",
+      "grade": "pass",
+      "elapsed_ms": 1203,
+      "exit_code": 0,
+      "request_bytes": [
+        4175
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "MAUVE",
+        "usage": {
+          "input_tokens": 1020,
+          "output_tokens": 4,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "read",
+      "grade": "pass",
+      "elapsed_ms": 1250,
+      "exit_code": 0,
+      "request_bytes": [
+        4170,
+        4432
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "badge.txt",
+          "result_bytes": 29
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "AMBER-6347",
+        "usage": {
+          "input_tokens": 2082,
+          "output_tokens": 25,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1544
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "search",
+      "grade": "pass",
+      "elapsed_ms": 1281,
+      "exit_code": 0,
+      "request_bytes": [
+        4189,
+        4570
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "result_bytes": 123
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "gx-763p",
+        "usage": {
+          "input_tokens": 2115,
+          "output_tokens": 23,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1546
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "follow",
+      "grade": "pass",
+      "elapsed_ms": 1703,
+      "exit_code": 0,
+      "request_bytes": [
+        4207,
+        4460,
+        4705
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "index.txt",
+          "result_bytes": 21
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "cards/c.txt",
+          "result_bytes": 11
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "J47",
+        "usage": {
+          "input_tokens": 3189,
+          "output_tokens": 40,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2632
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "recover",
+      "grade": "wrong_answer",
+      "elapsed_ms": 3375,
+      "exit_code": 0,
+      "request_bytes": [
+        4198,
+        4507,
+        4823,
+        5166,
+        5416
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": true,
+          "path": "main.txt",
+          "result_bytes": 79,
+          "arguments": "{\"path\":\"main.txt\"}",
+          "output": "Tool error: io: file not found. Use the fallback path if the user provided one."
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 62
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 83
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "backup.txt",
+          "result_bytes": 17
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The revision is 7018-F.",
+        "usage": {
+          "input_tokens": 5668,
+          "output_tokens": 95,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 5024
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "write",
+      "grade": "pass",
+      "elapsed_ms": 2922,
+      "exit_code": 0,
+      "request_bytes": [
+        4215,
+        4474,
+        4752,
+        4994
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "input.txt",
+          "result_bytes": 26
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "out/serial.txt",
+          "result_bytes": 19
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "out/serial.txt",
+          "result_bytes": 6
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Saved `VQ-105` to `out/serial.txt`. Reading it back confirms the content is:\n\n```\nVQ-105\n```",
+        "usage": {
+          "input_tokens": 4378,
+          "output_tokens": 96,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 3797
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      },
+      "artifact": "VQ-105"
+    },
+    {
+      "name": "edit",
+      "grade": "pass",
+      "elapsed_ms": 2937,
+      "exit_code": 0,
+      "request_bytes": [
+        4215,
+        4477,
+        4775
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "config.ini",
+          "result_bytes": 27
+        },
+        {
+          "name": "edit_file",
+          "is_error": false,
+          "path": "config.ini",
+          "result_bytes": 18
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Changed `port` from `1821` to `7821` in `config.ini`. The file now contains:\n\n```\n[demo]\nport=7821\nmode=test\n```",
+        "usage": {
+          "input_tokens": 3241,
+          "output_tokens": 100,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2636
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "artifact": "[demo]\nport=7821\nmode=test\n"
+    },
+    {
+      "name": "arithmetic",
+      "grade": "pass",
+      "elapsed_ms": 1359,
+      "exit_code": 0,
+      "request_bytes": [
+        4191,
+        4587
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 131,
+          "arguments": "{\"expression\":\"(2837 + 156) * 47\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"140671.000000000000\",\"denominator\":\"1\",\"numerator\":\"140671\",\"value\":140671}},\"source\":null}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "140671",
+        "usage": {
+          "input_tokens": 2126,
+          "output_tokens": 28,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1568
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "csv",
+      "grade": "pass",
+      "elapsed_ms": 1453,
+      "exit_code": 0,
+      "request_bytes": [
+        4206,
+        4713
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "fees.csv",
+          "result_bytes": 223,
+          "arguments": "{\"expression\":\"sum(fee)\",\"path\":\"fees.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"265.420000000000\",\"denominator\":\"50\",\"numerator\":\"13271\",\"value\":\"13271/50\"}},\"source\":{\"path\":\"fees.csv\",\"sha256\":\"061484700d01d2614eb49d92a3436fb06c041d20047ea04d1bcb49b0b1c9f7d4\"}}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "265.42",
+        "usage": {
+          "input_tokens": 2174,
+          "output_tokens": 31,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1569
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "report",
+      "grade": "pass",
+      "elapsed_ms": 4328,
+      "exit_code": 0,
+      "request_bytes": [
+        4265,
+        4529,
+        4921,
+        5217,
+        5476
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "invoice.txt",
+          "result_bytes": 29
+        },
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 132,
+          "arguments": "{\"expression\":\"37 * 18.95\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"701.150000000000\",\"denominator\":\"20\",\"numerator\":\"14023\",\"value\":\"14023/20\"}},\"source\":null}"
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "total.json",
+          "result_bytes": 20
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "total.json",
+          "result_bytes": 22
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Done. `total.json` now contains:\n\n```json\n{\n  \"total\": 701.15\n}\n```\n\nThe multiplication (37 × 18.95 = 701.15) was computed via `calculate`, written to `total.json`, and verified by reading it back.",
+        "usage": {
+          "input_tokens": 5715,
+          "output_tokens": 151,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 5037
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      },
+      "artifact": "{\n  \"total\": 701.15\n}\n"
+    },
+    {
+      "name": "large",
+      "grade": "pass",
+      "elapsed_ms": 1453,
+      "exit_code": 0,
+      "request_bytes": [
+        4198,
+        4506
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "ledger.log",
+          "max_lines": 1,
+          "result_bytes": 60
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "PINE-862",
+        "usage": {
+          "input_tokens": 2104,
+          "output_tokens": 32,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1541
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "literal",
+      "grade": "wrong_answer",
+      "elapsed_ms": 766,
+      "exit_code": 0,
+      "request_bytes": [
+        4186
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"ready\": true\n}",
+        "usage": {
+          "input_tokens": 1020,
+          "output_tokens": 9,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 523
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "route",
+      "grade": "wrong_answer",
+      "elapsed_ms": 6063,
+      "exit_code": 0,
+      "request_bytes": [
+        4217,
+        4564,
+        4832,
+        5111,
+        5375,
+        5694,
+        6040
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 85
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "release.json",
+          "result_bytes": 29
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "release.json",
+          "offset": 0,
+          "result_bytes": 29
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "builds/east.txt",
+          "result_bytes": 25
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "path": "builds/east.txt",
+          "result_bytes": 61,
+          "arguments": "{\"expression\":\"build\",\"path\":\"builds/east.txt\"}",
+          "output": "Tool error: calculate_json: expected value at line 1 column 1"
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "builds/east.txt",
+          "result_bytes": 25
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The build code from `release.json` → `builds/east.txt` is **RP72Z**.",
+        "usage": {
+          "input_tokens": 8277,
+          "output_tokens": 159,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 6256
+        },
+        "model_steps": 7,
+        "tool_calls": 6,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "tail",
+      "grade": "pass",
+      "elapsed_ms": 1531,
+      "exit_code": 0,
+      "request_bytes": [
+        4213,
+        4635
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "logs/history.txt",
+          "result_bytes": 141
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "drain-17",
+        "usage": {
+          "input_tokens": 2138,
+          "output_tokens": 33,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1576
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "fallback_copy",
+      "grade": "pass",
+      "elapsed_ms": 7453,
+      "exit_code": 0,
+      "request_bytes": [
+        4215,
+        4528,
+        4848,
+        5173,
+        5509,
+        5856,
+        6194,
+        6463
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": true,
+          "path": "override.ini",
+          "result_bytes": 79,
+          "arguments": "{\"path\":\"override.ini\"}",
+          "output": "Tool error: io: file not found. Use the fallback path if the user provided one."
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 62
+        },
+        {
+          "name": "glob_files",
+          "is_error": true,
+          "path": "/",
+          "result_bytes": 75,
+          "arguments": "{\"path\":\"/\",\"pattern\":\"override.ini\"}",
+          "output": "Tool error: path_denied: file tool path is outside the configured workspace"
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 85
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 85
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "defaults.ini",
+          "result_bytes": 20
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "zone.txt",
+          "result_bytes": 19
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Written `NJ8` to `zone.txt`. (No `override.ini` was present, so used `defaults.ini`, which contains `zone=NJ8`).",
+        "usage": {
+          "input_tokens": 9848,
+          "output_tokens": 200,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 7171
+        },
+        "model_steps": 8,
+        "tool_calls": 7,
+        "compactions": 0
+      },
+      "artifact": "NJ8"
+    },
+    {
+      "name": "rounded",
+      "grade": "pass",
+      "elapsed_ms": 1469,
+      "exit_code": 0,
+      "request_bytes": [
+        4210,
+        4609
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 129,
+          "arguments": "{\"expression\":\"round(147.25 / 6, 2)\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"24.540000000000\",\"denominator\":\"50\",\"numerator\":\"1227\",\"value\":\"1227/50\"}},\"source\":null}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "24.54",
+        "usage": {
+          "input_tokens": 2136,
+          "output_tokens": 30,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1578
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "mean",
+      "grade": "pass",
+      "elapsed_ms": 1516,
+      "exit_code": 0,
+      "request_bytes": [
+        4217,
+        4717
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "work.csv",
+          "result_bytes": 213,
+          "arguments": "{\"expression\":\"mean(hours)\",\"path\":\"work.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"4.250000000000\",\"denominator\":\"4\",\"numerator\":\"17\",\"value\":\"17/4\"}},\"source\":{\"path\":\"work.csv\",\"sha256\":\"4405c78b5fda8685770893bef6bbf2c1fbe2c2c2414f2351c1f1e977c8dba93a\"}}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "4.25",
+        "usage": {
+          "input_tokens": 2176,
+          "output_tokens": 30,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1574
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "code",
+      "grade": "pass",
+      "elapsed_ms": 2984,
+      "exit_code": 0,
+      "request_bytes": [
+        4227,
+        4527,
+        4830
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "src/backoff.py",
+          "result_bytes": 59
+        },
+        {
+          "name": "edit_file",
+          "is_error": false,
+          "path": "src/backoff.py",
+          "result_bytes": 18
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Done. In `src/backoff.py`, the `LIMIT` constant has been changed from `7` to `12`, preserving the existing formatting and comments.",
+        "usage": {
+          "input_tokens": 3268,
+          "output_tokens": 101,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2656
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "artifact": "# seconds\nLIMIT = 12\n\ndef wait(n):\n    return min(n, LIMIT)\n"
+    },
+    {
+      "name": "balance",
+      "grade": "pass",
+      "elapsed_ms": 4750,
+      "exit_code": 0,
+      "request_bytes": [
+        4289,
+        4571,
+        4954,
+        5253,
+        5515
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "stock.json",
+          "result_bytes": 43
+        },
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 122,
+          "arguments": "{\"expression\":\"518 - 76 - 12\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"430.000000000000\",\"denominator\":\"1\",\"numerator\":\"430\",\"value\":430}},\"source\":null}"
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "summary.json",
+          "result_bytes": 20
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "summary.json",
+          "result_bytes": 23
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Done. `stock.json` had `received: 518`, `shipped: 76`, `damaged: 12`. Subtracting gives `518 - 76 - 12 = 430`. Saved that as `remaining: 430` in `summary.json` and reopened it — confirmed the file contains:\n\n```json\n{\n  \"remaining\": 430\n}\n```",
+        "usage": {
+          "input_tokens": 5731,
+          "output_tokens": 173,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 5058
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      },
+      "artifact": "{\n  \"remaining\": 430\n}\n"
+    }
+  ],
+  "runner_after": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "runner_context_after": 4096,
+  "passed": 16
+}

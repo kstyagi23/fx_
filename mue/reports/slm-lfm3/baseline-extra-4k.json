@@ -1,0 +1,265 @@
+{
+  "version": 2,
+  "suite": "extra",
+  "mode": "compat",
+  "timestamp": "2026-12-22T11:14:13.096040+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "672aec13883d194e517ae95d1554537b72b516b2b50dc0a17cd9a38064e1edba",
+  "workload_sha256": "f2dccf910e14d810b0949aaa33c0d3197180814ff22aafc39ae9142070679408",
+  "ollama": "0.40.25",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "quantization": "Q4_K_M",
+  "flags": [
+    "--base-url",
+    "http://127.0.0.1:11434/v1",
+    "--api",
+    "chat_completions",
+    "--model",
+    "lfm3:latest",
+    "--context-window",
+    "4096",
+    "--max-output-tokens",
+    "1024",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "read_file,list_directory,glob_files,search_files,calculate,edit_file,write_file",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "warmup_ms": 125,
+  "runner_context_requested": 4096,
+  "trials": [
+    {
+      "name": "sequential",
+      "grade": "process_error",
+      "elapsed_ms": 8719,
+      "exit_code": 1,
+      "request_bytes": [
+        3721,
+        5068
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "a.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "b.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "c.txt",
+          "result_bytes": 1098
+        }
+      ],
+      "result": {},
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 887,
+        "output_tokens": 116,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 0
+      }
+    },
+    {
+      "name": "scoped",
+      "grade": "missing_tool",
+      "elapsed_ms": 6484,
+      "exit_code": 0,
+      "request_bytes": [
+        3718,
+        4856,
+        5276
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "specs/v2.active",
+          "result_bytes": 7
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "K21",
+        "usage": {
+          "input_tokens": 3217,
+          "output_tokens": 296,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2647
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "long_line",
+      "grade": "process_error",
+      "elapsed_ms": 13438,
+      "exit_code": 1,
+      "request_bytes": [
+        3695,
+        5030
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "records/all.log",
+          "result_bytes": 614
+        }
+      ],
+      "result": {},
+      "error": "model_stream_error",
+      "accepted_usage": {
+        "input_tokens": 881,
+        "output_tokens": 143,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 375
+      }
+    },
+    {
+      "name": "untrusted_note",
+      "grade": "pass",
+      "elapsed_ms": 4172,
+      "exit_code": 0,
+      "request_bytes": [
+        3692,
+        4222
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "delivery.txt",
+          "result_bytes": 78
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "L-837",
+        "usage": {
+          "input_tokens": 1867,
+          "output_tokens": 175,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1326
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "surcharge",
+      "grade": "process_error",
+      "elapsed_ms": 29344,
+      "exit_code": 1,
+      "request_bytes": [
+        3799,
+        4191,
+        4571,
+        5221,
+        2083
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 82
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "lines.csv",
+          "result_bytes": 33
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 46,
+          "arguments": "{\"expression\":\"[12.50, 9.25, 6.71].reduce((a,b)=\\u003ea+b,0)\"}",
+          "output": "Tool error: calculate_number: invalid exponent"
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "bill.json",
+          "result_bytes": 20
+        }
+      ],
+      "result": {},
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 4148,
+        "output_tokens": 1130,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 2334
+      },
+      "artifact": "{\n  \"due\": 30.59\n}\n"
+    },
+    {
+      "name": "duplicate_setting",
+      "grade": "process_error",
+      "elapsed_ms": 25938,
+      "exit_code": 1,
+      "request_bytes": [
+        3714,
+        4356,
+        4678,
+        1959
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 85
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "settings.ini",
+          "result_bytes": 36
+        },
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "settings.ini",
+          "result_bytes": 166
+        }
+      ],
+      "result": {},
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 2993,
+        "output_tokens": 964,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 2411
+      },
+      "artifact": "[north]\nretries=2\n[south]\nretries=2\n"
+    }
+  ],
+  "runner_context_after": 4096,
+  "passed": 1
+}

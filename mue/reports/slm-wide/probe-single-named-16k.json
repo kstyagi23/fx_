@@ -1,0 +1,504 @@
+{
+  "version": 2,
+  "timestamp": "2026-12-22T18:43:47.197142+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "d58927e23b34dcd66ce9c298e42706477314d1a3cff3287f7ae25999dd19592c",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "access": "inline",
+  "size": 16384,
+  "answer_format": "named",
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "16384",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "none",
+    "--max-steps",
+    "1",
+    "--max-output-tokens",
+    "128",
+    "--retries",
+    "0",
+    "--limit-retries",
+    "0",
+    "--request-timeout-seconds",
+    "300",
+    "--idle-timeout-seconds",
+    "290",
+    "--timeout-seconds",
+    "380",
+    "--compact-percent",
+    "95"
+  ],
+  "archive_sha256": "0cc345150d6d06575af2a59a45ebf8d3c9361a90254d0c2d02a624d7e3a27815",
+  "archive_bytes": 41799,
+  "rows": 1044,
+  "cases_sha256": "b255d1cec2affc96e71e0ce21e98f18e2badf9a54f85b78ce8fb25435baf7da4",
+  "runner_context_requested": 16384,
+  "warmup_ms": 9391,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "early",
+      "depths": [
+        5
+      ],
+      "answer": "846197",
+      "query": "What is the crate number at Depot Juniper? Return a JSON object mapping each of these keys to its integer crate number: Juniper.",
+      "format": "named",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "Juniper": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Juniper"
+        ],
+        "additionalProperties": false
+      },
+      "prompt_bytes": 41988,
+      "prompt_sha256": "31fc8f82498a71fc9a314953a5b73cc9e21b32c56c70b8244fdc85cd06dcb591",
+      "exit_code": 0,
+      "elapsed_ms": 14047,
+      "process": {
+        "peak_rss_bytes": 9773056,
+        "cpu_ms": 16,
+        "samples": 225
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43532
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"Juniper\": 846197\n}",
+        "usage": {
+          "input_tokens": 14711,
+          "output_tokens": 13,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "middle",
+      "depths": [
+        50
+      ],
+      "answer": "854603",
+      "query": "What is the crate number at Depot Aspen? Return a JSON object mapping each of these keys to its integer crate number: Aspen.",
+      "format": "named",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "Aspen": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Aspen"
+        ],
+        "additionalProperties": false
+      },
+      "prompt_bytes": 41984,
+      "prompt_sha256": "8821068837ed4f82dc1cd12f6bc9978be9c3f676aabb314721e28019eb9eb693",
+      "exit_code": 0,
+      "elapsed_ms": 1625,
+      "process": {
+        "peak_rss_bytes": 9678848,
+        "cpu_ms": 0,
+        "samples": 26
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43524
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"Aspen\": 854603\n}",
+        "usage": {
+          "input_tokens": 14711,
+          "output_tokens": 13,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13687
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "late",
+      "depths": [
+        95
+      ],
+      "answer": "863942",
+      "query": "What is the crate number at Depot Willow? Return a JSON object mapping each of these keys to its integer crate number: Willow.",
+      "format": "named",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "Willow": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Willow"
+        ],
+        "additionalProperties": false
+      },
+      "prompt_bytes": 41986,
+      "prompt_sha256": "748b5fc501e8d0917bcdf7f61bec918da9d2b33ab5b9d4aa574dc0d0d42df05b",
+      "exit_code": 0,
+      "elapsed_ms": 1578,
+      "process": {
+        "peak_rss_bytes": 9744384,
+        "cpu_ms": 47,
+        "samples": 26
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43528
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"Willow\": 863942\n}",
+        "usage": {
+          "input_tokens": 14711,
+          "output_tokens": 12,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13687
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "combine",
+      "depths": [
+        95,
+        5,
+        50
+      ],
+      "answer": "863942,846197,854603",
+      "query": "Return the crate numbers at depots Willow, Juniper, Aspen. Return a JSON object mapping each of these keys to its integer crate number: Willow, Juniper, Aspen.",
+      "format": "named",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "Willow": {
+            "type": "integer"
+          },
+          "Juniper": {
+            "type": "integer"
+          },
+          "Aspen": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Willow",
+          "Juniper",
+          "Aspen"
+        ],
+        "additionalProperties": false
+      },
+      "prompt_bytes": 42019,
+      "prompt_sha256": "401f789cc2fa80675af19b09f7f6afadc8beba9ba247c9dcf4e0e5ffaa24533a",
+      "exit_code": 0,
+      "elapsed_ms": 2015,
+      "process": {
+        "peak_rss_bytes": 9773056,
+        "cpu_ms": 16,
+        "samples": 33
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43635
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"Aspen\": 854603,\n  \"Juniper\": 846197,\n  \"Willow\": 863942\n}",
+        "usage": {
+          "input_tokens": 14722,
+          "output_tokens": 32,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13687
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "trace",
+      "depths": [
+        16,
+        68
+      ],
+      "answer": "872051",
+      "query": "Use the dispatch assignment to identify the station for the violet route. What is the crate number at that station? Return a JSON object mapping each of these keys to its integer crate number: violet_route.",
+      "format": "named",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "violet_route": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "violet_route"
+        ],
+        "additionalProperties": false
+      },
+      "prompt_bytes": 42066,
+      "prompt_sha256": "be2ab53239c616755fe753a2f5390b774db02efc6243195cc9f728551bba4726",
+      "exit_code": 0,
+      "elapsed_ms": 1641,
+      "process": {
+        "peak_rss_bytes": 10350592,
+        "cpu_ms": 47,
+        "samples": 27
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43620
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"violet_route\": 872051\n}",
+        "usage": {
+          "input_tokens": 14722,
+          "output_tokens": 13,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13698
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "inference",
+      "depths": [
+        38
+      ],
+      "answer": "827546",
+      "query": "Which crate holds supplies to fix a flat tire? Return a JSON object mapping each of these keys to its integer crate number: flat_tire.",
+      "format": "named",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "flat_tire": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flat_tire"
+        ],
+        "additionalProperties": false
+      },
+      "prompt_bytes": 41994,
+      "prompt_sha256": "dab47089290a54e52687c81c8c2e61ed2a62111668078ed8617d1d8c1865a160",
+      "exit_code": 0,
+      "elapsed_ms": 1625,
+      "process": {
+        "peak_rss_bytes": 9744384,
+        "cpu_ms": 16,
+        "samples": 26
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43542
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"flat_tire\": 144385\n}",
+        "usage": {
+          "input_tokens": 14711,
+          "output_tokens": 13,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13698
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "reopen",
+      "depths": [
+        27,
+        79
+      ],
+      "answer": "891354,823745",
+      "after": "late",
+      "query": "From the same inventory, give the crate numbers at station 96814 and station 95741. Return a JSON object mapping each of these keys to its integer crate number: station_96814, station_95741.",
+      "format": "named",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "station_96814": {
+            "type": "integer"
+          },
+          "station_95741": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "station_96814",
+          "station_95741"
+        ],
+        "additionalProperties": false
+      },
+      "prompt_bytes": 190,
+      "prompt_sha256": "02710b5beab5c814a930ac66be189d909888cb53dd4909129260e8acb6be96f1",
+      "exit_code": 0,
+      "elapsed_ms": 2156,
+      "process": {
+        "peak_rss_bytes": 9940992,
+        "cpu_ms": 16,
+        "samples": 35
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43872
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"station_95741\": 891354,\n  \"station_96814\": 241074\n}",
+        "usage": {
+          "input_tokens": 14779,
+          "output_tokens": 31,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13698
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 5
+}

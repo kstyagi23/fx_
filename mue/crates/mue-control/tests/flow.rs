@@ -63,6 +63,42 @@ fn event_cursor_deduplicates_delivery_and_state_registration_checks_present_trut
 }
 
 #[test]
+fn disabled_and_cancelled_workflows_keep_their_required_status_on_restore() {
+    let state = state();
+    for required in [false, true] {
+        let mut book = FlowBook::default();
+        book.install(
+            program(json!({
+                "version":1,"id":"check","required":required,
+                "on":{"type":"after","milliseconds":1},
+                "steps":[{"op":"return","value":true}]
+            })),
+            scope(1),
+            &state,
+            0,
+        )
+        .unwrap();
+        assert_eq!(book.pending_required(), required);
+        assert!(!book.failed_required());
+        let mut disabled = book.clone();
+        disabled.programs.get_mut("check").unwrap().disabled = true;
+        book.observe(&state, &[], 1);
+        let mut cancelled = book.clone();
+        cancelled.instances.get_mut("check-1").unwrap().status = FlowStatus::Cancelled;
+        for saved in [disabled, cancelled] {
+            let restored: FlowBook =
+                serde_json::from_slice(&serde_json::to_vec(&saved).unwrap()).unwrap();
+            restored.validate(&state.limits).unwrap();
+            assert!(!restored.pending_required());
+            assert_eq!(restored.failed_required(), required);
+        }
+        book.advance(&state, 1);
+        assert!(!book.pending_required());
+        assert!(!book.failed_required());
+    }
+}
+
+#[test]
 fn timers_and_program_counters_survive_serialization_without_replaying_steps() {
     let state = state();
     let mut book = FlowBook::default();

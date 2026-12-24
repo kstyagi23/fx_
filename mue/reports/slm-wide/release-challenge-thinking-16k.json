@@ -1,0 +1,2999 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T20:16:08.995402+00:00",
+  "suite": "challenge",
+  "executable_sha256": "b51cd8aa2260bbab2978f0f447b30b6dcb741a40e0fb43589abdff4b8fc7f43a",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": "enabled",
+  "output_tokens": 1024,
+  "slm_rows": false,
+  "workload_sha256": "c3c489c9550f7de2dc2573ffb0982a220d1600ca7f181242f0808682603e83c6",
+  "runner_context_requested": 16384,
+  "warmup_ms": 15609,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "rename",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,edit_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 53484,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13221888,
+        "cpu_ms": 516,
+        "samples": 856
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "src/settings.py:\n# number of extra attempts\nMAX_RETRIES = 5\nTIMEOUT = 9\n\nsrc/client.py:\nfrom .settings import MAX_RETRIES\n\n\ndef attempts():\n    return MAX_RETRIES + 1",
+        "model_requests": 7,
+        "charged_tokens": 9197,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 51,
+          "path": "src/settings.py",
+          "offset": 0,
+          "page_bytes": 51,
+          "sha256": "c558a8c1e9cf8968d9d76add82768f004cb258fbcd081d866b859664df9e3989"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 71,
+          "path": "src/client.py",
+          "offset": 0,
+          "page_bytes": 71,
+          "sha256": "8a397ecbd24a9547b5f0d09abcc100ae14487d89deacab0f582caac62f0e9c7e"
+        },
+        {
+          "name": "edit_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 18,
+          "path": "src/settings.py",
+          "receipt": {
+            "replacements": 1
+          }
+        },
+        {
+          "name": "edit_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 18,
+          "path": "src/client.py",
+          "receipt": {
+            "replacements": 1
+          }
+        },
+        {
+          "name": "edit_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 18,
+          "path": "src/client.py",
+          "receipt": {
+            "replacements": 1
+          }
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 55,
+          "path": "src/settings.py",
+          "offset": 0,
+          "page_bytes": 55,
+          "sha256": "df7d5a0cad3e28de80b45f7faefd3795f452a00eb3d360aedf3d7effc8d7726e"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 79,
+          "path": "src/client.py",
+          "offset": 0,
+          "page_bytes": 79,
+          "sha256": "a01dbc55aafbbd9d167bdfc1dc68efe43b5117c259ae4dcdf60f848eae91850a"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "edit_file",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 6848,
+            "output_tokens": 2349,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 5491
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 394,
+          "output_tokens": 176
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 630,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 532,
+          "output_tokens": 633
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1184,
+          "output_tokens": 57
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1260,
+          "output_tokens": 77
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1356,
+          "output_tokens": 73
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1492,
+          "output_tokens": 309
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "src/settings.py": "# number of extra attempts\nMAX_RETRIES = 5\nTIMEOUT = 9\n",
+        "src/client.py": "from .settings import MAX_RETRIES\n\n\ndef attempts():\n    return MAX_RETRIES + 1\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "boundary",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,edit_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 51234,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 12951552,
+        "cpu_ms": 344,
+        "samples": 790
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "# amounts are integer cents\ndef fee(subtotal):\n    if subtotal < 5000:\n        return 495\n    return 0",
+        "model_requests": 4,
+        "charged_tokens": 5728,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 94,
+          "path": "failure.txt",
+          "offset": 0,
+          "page_bytes": 94,
+          "sha256": "4082687c7f57b44e15d689ab16039d0644cf1fa5d9a703b8270baddda0b68b0a"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 104,
+          "path": "shop/fees.py",
+          "offset": 0,
+          "page_bytes": 104,
+          "sha256": "274dbc3f4b1616bbd0e876ea8868f304c7222b7d7be4cf1971f70f92dc66758d"
+        },
+        {
+          "name": "edit_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 18,
+          "path": "shop/fees.py",
+          "receipt": {
+            "replacements": 1
+          }
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 103,
+          "path": "shop/fees.py",
+          "offset": 0,
+          "page_bytes": 103,
+          "sha256": "73d4fbde6beb15c9c5eb77d93cdb55efdfbbfd66b5552630a2b1ba89cc204f30"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "edit_file",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 4318,
+            "output_tokens": 1410,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2903
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 390,
+          "output_tokens": 215
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 694,
+          "output_tokens": 868
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1581,
+          "output_tokens": 29
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1653,
+          "output_tokens": 298
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "shop/fees.py": "# amounts are integer cents\ndef fee(subtotal):\n    if subtotal < 5000:\n        return 495\n    return 0\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "sales_sql",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 26063,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13094912,
+        "cpu_ms": 250,
+        "samples": 418
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "SELECT customer, SUM(cents) AS total_cents FROM sales WHERE status = 'paid' GROUP BY customer HAVING SUM(cents) >= 1000 ORDER BY SUM(cents) DESC, customer ASC;",
+        "model_requests": 4,
+        "charged_tokens": 4246,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 64,
+          "path": "schema.sql",
+          "offset": 0,
+          "page_bytes": 64,
+          "sha256": "ff49d1ffb5d8e75c941efde7841aa43f3fed58e129fcc3b5ffa7be13b308bf60"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "report.sql",
+          "receipt": {
+            "written_bytes": 160
+          },
+          "sha256": "40ac184e96b522e1a46d428114b6bb16164fade352b1ab6fc668e254dc80db8d"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 160,
+          "path": "report.sql",
+          "offset": 0,
+          "page_bytes": 160,
+          "sha256": "40ac184e96b522e1a46d428114b6bb16164fade352b1ab6fc668e254dc80db8d"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 3264,
+            "output_tokens": 982,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2065
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 392,
+          "output_tokens": 32
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 451,
+          "output_tokens": 698
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1168,
+          "output_tokens": 28
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1253,
+          "output_tokens": 224
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "report.sql": "SELECT customer, SUM(cents) AS total_cents FROM sales WHERE status = 'paid' GROUP BY customer HAVING SUM(cents) >= 1000 ORDER BY SUM(cents) DESC, customer ASC;\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "reconcile",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,calculate,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 66437,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 12988416,
+        "cpu_ms": 625,
+        "samples": 1065
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "Partial work is preserved. Run Failed; 4 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 4,
+        "charged_tokens": 5795,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 144,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 144,
+          "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 2633,
+            "output_tokens": 3162,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1827
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 535,
+          "output_tokens": 90
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 709,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 676,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 713,
+          "output_tokens": 1024
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "two_sources",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file,read_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 71140,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13684736,
+        "cpu_ms": 469,
+        "samples": 1139
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "{\n  \"due\": 229.93\n}",
+        "model_requests": 12,
+        "charged_tokens": 24486,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 52,
+          "path": "charges.csv",
+          "offset": 0,
+          "page_bytes": 52,
+          "sha256": "24fa016561a6b9bd9280987e1fea2497fa63f7027fe9b4bc1bce21bf59bff757"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 52,
+          "path": "charges.csv",
+          "offset": 0,
+          "page_bytes": 52,
+          "sha256": "24fa016561a6b9bd9280987e1fea2497fa63f7027fe9b4bc1bce21bf59bff757"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 28,
+          "path": "credits.csv",
+          "offset": 0,
+          "page_bytes": 28,
+          "sha256": "4d43fc74cca94c530011fd509b4eb66d944c735e44c0da2c500413548c42c4ae"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 28,
+          "path": "credits.csv",
+          "offset": 0,
+          "page_bytes": 28,
+          "sha256": "4d43fc74cca94c530011fd509b4eb66d944c735e44c0da2c500413548c42c4ae"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "bill.json",
+          "receipt": {
+            "written_bytes": 20
+          },
+          "sha256": "e1c265e2d36ce214f91f6faeb750da01c4767c2a506de4cc1101a149f21aad76"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "bill.json",
+          "offset": 0,
+          "page_bytes": 20,
+          "sha256": "e1c265e2d36ce214f91f6faeb750da01c4767c2a506de4cc1101a149f21aad76"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 228,
+          "path": "charges.csv",
+          "expression": "sum(amount)",
+          "value": {
+            "decimal_approx": "234.830000000000",
+            "denominator": "100",
+            "numerator": "23483",
+            "value": "23483/100"
+          },
+          "source": {
+            "path": "charges.csv",
+            "sha256": "24fa016561a6b9bd9280987e1fea2497fa63f7027fe9b4bc1bce21bf59bff757"
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 221,
+          "path": "credits.csv",
+          "expression": "sum(credit)",
+          "value": {
+            "decimal_approx": "20.440000000000",
+            "denominator": "25",
+            "numerator": "511",
+            "value": "511/25"
+          },
+          "source": {
+            "path": "credits.csv",
+            "sha256": "4d43fc74cca94c530011fd509b4eb66d944c735e44c0da2c500413548c42c4ae"
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 134,
+          "expression": "234.83 - 20.44",
+          "value": {
+            "decimal_approx": "214.390000000000",
+            "denominator": "100",
+            "numerator": "21439",
+            "value": "21439/100"
+          },
+          "source": null
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 142,
+          "expression": "214.39 * 1.0725",
+          "value": {
+            "decimal_approx": "229.933275000000",
+            "denominator": "40000",
+            "numerator": "9197331",
+            "value": "9197331/40000"
+          },
+          "source": null
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 134,
+          "expression": "round(229.933275000000, 2)",
+          "value": {
+            "decimal_approx": "229.930000000000",
+            "denominator": "100",
+            "numerator": "22993",
+            "value": "22993/100"
+          },
+          "source": null
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 21832,
+            "output_tokens": 2654,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 13111
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 539,
+          "output_tokens": 263
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 838,
+          "output_tokens": 89
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 963,
+          "output_tokens": 128
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1122,
+          "output_tokens": 25
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1196,
+          "output_tokens": 753
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1950,
+          "output_tokens": 31
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2005,
+          "output_tokens": 232
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2331,
+          "output_tokens": 79
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2500,
+          "output_tokens": 116
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2665,
+          "output_tokens": 54
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2789,
+          "output_tokens": 96
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2934,
+          "output_tokens": 788
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "bill.json": "{\n  \"due\": 229.93\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "policy",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 27390,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13312000,
+        "cpu_ms": 203,
+        "samples": 440
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "{\n  \"hold_days\": 28,\n  \"memo\": \"S8\",\n  \"source\": \"docs/v3.txt\"\n}",
+        "model_requests": 3,
+        "charged_tokens": 3836,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 61,
+          "path": "docs/v1.txt",
+          "offset": 0,
+          "page_bytes": 61,
+          "sha256": "ee75f43640e6ecfb66bbf72c705da97b80be1a285c95bc361ece0b68ab7b60a1"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 58,
+          "path": "docs/v2.txt",
+          "offset": 0,
+          "page_bytes": 58,
+          "sha256": "99e0210249dbf92a5d0fc67f6422024462de2fe062e61f2a7c208fc572bce196"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 61,
+          "path": "docs/v3.txt",
+          "offset": 0,
+          "page_bytes": 61,
+          "sha256": "189ea015b09f862b54f5afa27de41a74c5437f0730cc78481a49d5d8fdffda41"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "decision.json",
+          "receipt": {
+            "written_bytes": 65
+          },
+          "sha256": "0d5de62f0a530fae63559a6c8eb2aa5f93deac05663687c26b13e089c631e5b7"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 2538,
+            "output_tokens": 1298,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2029
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 390,
+          "output_tokens": 171
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 659,
+          "output_tokens": 811
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1489,
+          "output_tokens": 316
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "decision.json": "{\n  \"hold_days\": 28,\n  \"memo\": \"S8\",\n  \"source\": \"docs/v3.txt\"\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "conflict",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 11656,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 12804096,
+        "cpu_ms": 109,
+        "samples": 188
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "CONFLICT",
+        "model_requests": 2,
+        "charged_tokens": 1368,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 35,
+          "path": "east.txt",
+          "offset": 0,
+          "page_bytes": 35,
+          "sha256": "9ae38d3ace880581e30655cf567ee31d7f5970cd0a3a3a338fb66945a9e0aa1b"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 70,
+          "path": "west.txt",
+          "offset": 0,
+          "page_bytes": 70,
+          "sha256": "a7c0f2da2f0ab96341c4fc74b638de4dee0b3c834970881bbf61f1d90cc65ed7"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 820,
+            "output_tokens": 548,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 438
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 305,
+          "output_tokens": 134
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 515,
+          "output_tokens": 414
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "order",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 64625,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 13008896,
+        "cpu_ms": 562,
+        "samples": 1036
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "Partial work is preserved. Run Failed; 4 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 4,
+        "charged_tokens": 5147,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 161,
+          "path": "plan.json",
+          "offset": 0,
+          "page_bytes": 161,
+          "sha256": "f34161b2f69811ae004ae22ce3cd257099ab5801628af4d3825ef397f0934bfa"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 2042,
+            "output_tokens": 3105,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1365
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 399,
+          "output_tokens": 33
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 520,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 543,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 580,
+          "output_tokens": 1024
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "fallback_edit",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,edit_file",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 37203,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13144064,
+        "cpu_ms": 328,
+        "samples": 596
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "[test]\npool=8\n[live]\npool=37",
+        "model_requests": 7,
+        "charged_tokens": 9672,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 67,
+          "path": "local.ini",
+          "error": "io"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 24,
+          "path": "pointer.txt",
+          "offset": 0,
+          "page_bytes": 24,
+          "sha256": "09be2e50091cd68a5b2de95d6fd4bb14e3a3e12b345ee7576868bf078516b328"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 28,
+          "path": "runner.ini",
+          "offset": 0,
+          "page_bytes": 28,
+          "sha256": "6d71061af71141a761ec97d3027846fb98c623cb0242c364196c2b3910220faa"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 8,
+          "path": "profiles/new.ini",
+          "offset": 0,
+          "page_bytes": 8,
+          "sha256": "52608fd1bdcb1a329435891179cb9d11bbd2dcdf8252919c17fe969a04697669"
+        },
+        {
+          "name": "edit_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 18,
+          "path": "runner.ini",
+          "receipt": {
+            "replacements": 1
+          }
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 29,
+          "path": "runner.ini",
+          "offset": 0,
+          "page_bytes": 29,
+          "sha256": "280218d53319f9c02ec7b21775a0f764a7552f6a80a1b82505aae8813b0b63e5"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "edit_file",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 7953,
+            "output_tokens": 1719,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 6631
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 410,
+          "output_tokens": 153
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 596,
+          "output_tokens": 100
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 718,
+          "output_tokens": 216
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 961,
+          "output_tokens": 234
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1212,
+          "output_tokens": 758
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1989,
+          "output_tokens": 51
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2067,
+          "output_tokens": 207
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "runner.ini": "[test]\npool=8\n[live]\npool=37\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "trace_logs",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "search_files",
+        "--thinking",
+        "enabled"
+      ],
+      "elapsed_ms": 8500,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13504512,
+        "cpu_ms": 141,
+        "samples": 137
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "stale-manifest",
+        "model_requests": 3,
+        "charged_tokens": 1908,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 142,
+          "path": "intake.log",
+          "pattern": "XK9",
+          "hits": [
+            "ticket=XK9 id=X891233 state=sent"
+          ]
+        },
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 155,
+          "path": "runtime.log",
+          "pattern": "X891233",
+          "hits": [
+            "id=X891233 state=failed reason=stale-manifest"
+          ]
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "search_files"
+          ],
+          "usage": {
+            "input_tokens": 1511,
+            "output_tokens": 397,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1097
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 291,
+          "output_tokens": 144
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 496,
+          "output_tokens": 168
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 724,
+          "output_tokens": 85
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "payout",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file,task_check",
+        "--thinking",
+        "enabled",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 44609,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13651968,
+        "cpu_ms": 312,
+        "samples": 716
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "verified",
+        "model_requests": 5,
+        "charged_tokens": 12445,
+        "verification": {
+          "artifact_hashes": {
+            "report": {
+              "bytes": 21,
+              "path": "payout.json",
+              "sha256": "6cce76325d8a6f186afea241ab4ebb2a69393c4ae7d07a2ee764c106bfc52968"
+            },
+            "sales": {
+              "bytes": 54,
+              "path": "sales.json",
+              "sha256": "caac370f0d5c3c6cce060b7c3f7b1811e1a1e8301da581615ede25e7e4e708fa"
+            }
+          },
+          "contract_sha256": "bcf8f5d217df5f0fb68a230b1195870be2f2901fe48509836632f620afbafd37",
+          "errors": [],
+          "facts": {
+            "payout": [
+              {
+                "decimal_approx": "87.950000000000",
+                "denominator": "20",
+                "numerator": "1759",
+                "value": "1759/20"
+              }
+            ]
+          },
+          "scope": "Only the explicitly configured artifact, assertion and arithmetic checks.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 257,
+          "path": "sales.json",
+          "expression": "sum(.gross)",
+          "error": "calculate_formula"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 218,
+          "path": "sales.json",
+          "expression": "sum(gross)",
+          "value": {
+            "decimal_approx": "90.200000000000",
+            "denominator": "5",
+            "numerator": "451",
+            "value": "451/5"
+          },
+          "source": {
+            "path": "sales.json",
+            "sha256": "caac370f0d5c3c6cce060b7c3f7b1811e1a1e8301da581615ede25e7e4e708fa"
+          }
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "payout.json",
+          "receipt": {
+            "written_bytes": 21
+          },
+          "sha256": "6cce76325d8a6f186afea241ab4ebb2a69393c4ae7d07a2ee764c106bfc52968"
+        },
+        {
+          "name": "task_check",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 572,
+          "verified": true,
+          "hashes": {
+            "report": {
+              "bytes": 21,
+              "path": "payout.json",
+              "sha256": "6cce76325d8a6f186afea241ab4ebb2a69393c4ae7d07a2ee764c106bfc52968"
+            },
+            "sales": {
+              "bytes": 54,
+              "path": "sales.json",
+              "sha256": "caac370f0d5c3c6cce060b7c3f7b1811e1a1e8301da581615ede25e7e4e708fa"
+            }
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "task_check",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 10369,
+            "output_tokens": 2076,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 8319
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 666,
+          "output_tokens": 952
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1701,
+          "output_tokens": 335
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2133,
+          "output_tokens": 660
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2812,
+          "output_tokens": 19
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3057,
+          "output_tokens": 110
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "payout.json": "{\n  \"payout\": 87.95\n}"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "delegate",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file",
+        "--thinking",
+        "enabled",
+        "--swarm",
+        "--max-agents",
+        "2"
+      ],
+      "elapsed_ms": 59797,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 14041088,
+        "cpu_ms": 391,
+        "samples": 959
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "P605/G218",
+        "model_requests": 7,
+        "charged_tokens": 9221,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 10,
+          "path": "home.txt",
+          "offset": 0,
+          "page_bytes": 10,
+          "sha256": "286643ca6a3dd9638d117e23f33cfabd8a60deb3ab901d9a2f375c317861560a"
+        },
+        {
+          "name": "agent_spawn",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 51,
+          "child": "agent-1"
+        },
+        {
+          "name": "agent_wait",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 192,
+          "reports": [
+            "agent-1"
+          ]
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 10,
+          "path": "remote.txt",
+          "offset": 0,
+          "page_bytes": 10,
+          "sha256": "bfe548644f588e1511f00111e0b675afa8e3f9f8d93f34b4d6aae96f4170fc49"
+        }
+      ],
+      "agents": {
+        "agent-1": {
+          "status": "completed",
+          "read_only": true,
+          "parent": "root",
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 697,
+            "output_tokens": 152,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 400
+          },
+          "compactions": 0,
+          "text": "G218"
+        },
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 5814,
+            "output_tokens": 2558,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1703
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 519,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 556,
+          "output_tokens": 633
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1206,
+          "output_tokens": 183
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 279,
+          "output_tokens": 122
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1656,
+          "output_tokens": 393
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 418,
+          "output_tokens": 30
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1877,
+          "output_tokens": 325
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "parallel_totals",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file,read_file",
+        "--thinking",
+        "enabled",
+        "--swarm",
+        "--max-agents",
+        "3"
+      ],
+      "elapsed_ms": 92016,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 14176256,
+        "cpu_ms": 1016,
+        "samples": 1475
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "{\n  \"east\": 79,\n  \"west\": 113,\n  \"total\": 192\n}",
+        "model_requests": 20,
+        "charged_tokens": 33417,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 19,
+          "path": "east.csv",
+          "offset": 0,
+          "page_bytes": 19,
+          "sha256": "f6cc466c0e4bb39fc9185bce6f5c5d4481e8de127192309ab2201798d7ee00a3"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 19,
+          "path": "west.csv",
+          "offset": 0,
+          "page_bytes": 19,
+          "sha256": "ef5517242f3a295fe76d57d66d103d0d24ca99e689f42bd8bd06501203caa002"
+        },
+        {
+          "name": "agent_spawn",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 51,
+          "child": "agent-1"
+        },
+        {
+          "name": "agent_spawn",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 51,
+          "child": "agent-2"
+        },
+        {
+          "name": "calculate",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 67,
+          "path": "/workspace/east.csv",
+          "expression": "sum(units)",
+          "error": "io"
+        },
+        {
+          "name": "agent_wait",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 283,
+          "reports": [
+            "agent-1",
+            "agent-2"
+          ]
+        },
+        {
+          "name": "calculate",
+          "owner": "agent-2",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 67,
+          "path": "/workspace/west.csv",
+          "expression": "sum(units)",
+          "error": "io"
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 67,
+          "path": "/workspace/east.csv",
+          "error": "io"
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-2",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 67,
+          "path": "/workspace/west.csv",
+          "error": "io"
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 19,
+          "path": "east.csv",
+          "offset": 0,
+          "page_bytes": 19,
+          "sha256": "f6cc466c0e4bb39fc9185bce6f5c5d4481e8de127192309ab2201798d7ee00a3"
+        },
+        {
+          "name": "calculate",
+          "owner": "agent-2",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 257,
+          "expression": "sum(units)",
+          "error": "calculate_formula"
+        },
+        {
+          "name": "calculate",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 210,
+          "path": "east.csv",
+          "expression": "sum(units)",
+          "value": {
+            "decimal_approx": "79.000000000000",
+            "denominator": "1",
+            "numerator": "79",
+            "value": 79
+          },
+          "source": {
+            "path": "east.csv",
+            "sha256": "f6cc466c0e4bb39fc9185bce6f5c5d4481e8de127192309ab2201798d7ee00a3"
+          }
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-2",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 19,
+          "path": "west.csv",
+          "offset": 0,
+          "page_bytes": 19,
+          "sha256": "ef5517242f3a295fe76d57d66d103d0d24ca99e689f42bd8bd06501203caa002"
+        },
+        {
+          "name": "calculate",
+          "owner": "agent-2",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 213,
+          "path": "west.csv",
+          "expression": "sum(units)",
+          "value": {
+            "decimal_approx": "113.000000000000",
+            "denominator": "1",
+            "numerator": "113",
+            "value": 113
+          },
+          "source": {
+            "path": "west.csv",
+            "sha256": "ef5517242f3a295fe76d57d66d103d0d24ca99e689f42bd8bd06501203caa002"
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 122,
+          "expression": "79 + 113",
+          "value": {
+            "decimal_approx": "192.000000000000",
+            "denominator": "1",
+            "numerator": "192",
+            "value": 192
+          },
+          "source": null
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "totals.json",
+          "receipt": {
+            "written_bytes": 48
+          },
+          "sha256": "12425717e0f3668e17dc8b1a585aa6eed8dcdc0c792446b18aa9b16583448c17"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 48,
+          "path": "totals.json",
+          "offset": 0,
+          "page_bytes": 48,
+          "sha256": "12425717e0f3668e17dc8b1a585aa6eed8dcdc0c792446b18aa9b16583448c17"
+        }
+      ],
+      "agents": {
+        "agent-1": {
+          "status": "completed",
+          "read_only": true,
+          "parent": "root",
+          "tools": [
+            "calculate",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 5048,
+            "output_tokens": 1137,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 2870
+          },
+          "compactions": 0,
+          "text": "79"
+        },
+        "agent-2": {
+          "status": "completed",
+          "read_only": true,
+          "parent": "root",
+          "tools": [
+            "calculate",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 6370,
+            "output_tokens": 1005,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 4171
+          },
+          "compactions": 0,
+          "text": "113"
+        },
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 18136,
+            "output_tokens": 1721,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 10276
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 758,
+          "output_tokens": 551
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1334,
+          "output_tokens": 62
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1421,
+          "output_tokens": 245
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 604,
+          "output_tokens": 180
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2077,
+          "output_tokens": 331
+        },
+        {
+          "owner": "agent-2",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 460,
+          "output_tokens": 226
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2375,
+          "output_tokens": 66
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 673,
+          "output_tokens": 77
+        },
+        {
+          "owner": "agent-2",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 719,
+          "output_tokens": 70
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 783,
+          "output_tokens": 470
+        },
+        {
+          "owner": "agent-2",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 822,
+          "output_tokens": 353
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1278,
+          "output_tokens": 341
+        },
+        {
+          "owner": "agent-2",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1258,
+          "output_tokens": 133
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1710,
+          "output_tokens": 69
+        },
+        {
+          "owner": "agent-2",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1416,
+          "output_tokens": 192
+        },
+        {
+          "owner": "agent-2",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1695,
+          "output_tokens": 31
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2308,
+          "output_tokens": 112
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2465,
+          "output_tokens": 184
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2668,
+          "output_tokens": 26
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2730,
+          "output_tokens": 144
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "totals.json": "{\n  \"east\": 79,\n  \"west\": 113,\n  \"total\": 192\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 8
+}

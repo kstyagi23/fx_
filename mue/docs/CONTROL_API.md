@@ -31,6 +31,10 @@ Creation:
 {"id":"run-1","prompt":"Complete the task.","swarm":true,"tools":["read_file"]}
 ```
 
+The initial root prompt can contain up to 1 MiB of UTF-8. A managed engine
+also enforces its own configured `max_prompt_bytes` and context budget.
+Child prompts, steering input and mailbox messages retain the 64 KiB limit.
+
 Operations:
 
 - `spawn`: trusted host `caller`, stable `key`, `prompt`, optional `tools`,

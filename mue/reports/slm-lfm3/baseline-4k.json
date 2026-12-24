@@ -1,0 +1,827 @@
+{
+  "version": 2,
+  "suite": "all",
+  "mode": "compat",
+  "timestamp": "2026-12-22T10:23:37.015472+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "672aec13883d194e517ae95d1554537b72b516b2b50dc0a17cd9a38064e1edba",
+  "workload_sha256": "3ae9b6bebfa5cf2d6b325cbb0e6072a54e23a4a75f14e55f1d7ba7a64d671670",
+  "ollama": "0.40.25",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "quantization": "Q4_K_M",
+  "flags": [
+    "--base-url",
+    "http://127.0.0.1:11434/v1",
+    "--api",
+    "chat_completions",
+    "--model",
+    "lfm3:latest",
+    "--context-window",
+    "4096",
+    "--max-output-tokens",
+    "1024",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "read_file,list_directory,glob_files,search_files,calculate,edit_file,write_file",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "warmup_ms": 125,
+  "runner_context_requested": 4096,
+  "trials": [
+    {
+      "name": "direct",
+      "grade": "pass",
+      "elapsed_ms": 1360,
+      "exit_code": 0,
+      "request_bytes": [
+        3668
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "MAUVE",
+        "usage": {
+          "input_tokens": 874,
+          "output_tokens": 41,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "read",
+      "grade": "pass",
+      "elapsed_ms": 2390,
+      "exit_code": 0,
+      "request_bytes": [
+        3663,
+        4052
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "badge.txt",
+          "result_bytes": 29
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "AMBER-6347",
+        "usage": {
+          "input_tokens": 1820,
+          "output_tokens": 106,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1283
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "search",
+      "grade": "pass",
+      "elapsed_ms": 4844,
+      "exit_code": 0,
+      "request_bytes": [
+        3682,
+        4736
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "data",
+          "result_bytes": 118
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "gx-763p",
+        "usage": {
+          "input_tokens": 1982,
+          "output_tokens": 246,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1416
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "follow",
+      "grade": "missing_tool",
+      "elapsed_ms": 2969,
+      "exit_code": 0,
+      "request_bytes": [
+        3700,
+        4031
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "index.txt",
+          "result_bytes": 21
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "cards/c.txt",
+        "usage": {
+          "input_tokens": 1817,
+          "output_tokens": 139,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1281
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "recover",
+      "grade": "missing_error",
+      "elapsed_ms": 10547,
+      "exit_code": 0,
+      "request_bytes": [
+        3691,
+        4556,
+        5067,
+        6776
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": true,
+          "path": "/",
+          "result_bytes": 75,
+          "arguments": "{\"path\":\"/\",\"pattern\":\"main.txt\"}",
+          "output": "Tool error: path_denied: file tool path is outside the configured workspace"
+        },
+        {
+          "name": "search_files",
+          "is_error": true,
+          "path": "/",
+          "result_bytes": 75,
+          "arguments": "{\"path\":\"/\",\"pattern\":\"backup.txt\"}",
+          "output": "Tool error: path_denied: file tool path is outside the configured workspace"
+        },
+        {
+          "name": "list_directory",
+          "is_error": false,
+          "result_bytes": 67
+        },
+        {
+          "name": "search_files",
+          "is_error": false,
+          "result_bytes": 63
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "backup.txt",
+          "result_bytes": 17
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "7018-F",
+        "usage": {
+          "input_tokens": 4538,
+          "output_tokens": 478,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2464
+        },
+        "model_steps": 4,
+        "tool_calls": 5,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "write",
+      "grade": "pass",
+      "elapsed_ms": 12359,
+      "exit_code": 0,
+      "request_bytes": [
+        3708,
+        4222,
+        4746,
+        5580,
+        6214,
+        6523
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": true,
+          "path": "/",
+          "result_bytes": 75,
+          "arguments": "{\"path\":\"/\",\"pattern\":\"input.txt\"}",
+          "output": "Tool error: path_denied: file tool path is outside the configured workspace"
+        },
+        {
+          "name": "list_directory",
+          "is_error": false,
+          "result_bytes": 66
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "input.txt",
+          "result_bytes": 26
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "out/serial.txt",
+          "result_bytes": 19
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "out/serial.txt",
+          "result_bytes": 6
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Saved `VQ-105` from `input.txt` to `out/serial.txt` and verified by reading it back — the content matches (`VQ-105`).",
+        "usage": {
+          "input_tokens": 6973,
+          "output_tokens": 441,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2357
+        },
+        "model_steps": 6,
+        "tool_calls": 5,
+        "compactions": 0
+      },
+      "artifact": "VQ-105"
+    },
+    {
+      "name": "edit",
+      "grade": "pass",
+      "elapsed_ms": 13719,
+      "exit_code": 0,
+      "request_bytes": [
+        3708,
+        4163,
+        5674,
+        6462,
+        6797
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "result_bytes": 63
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "config.ini",
+          "result_bytes": 27
+        },
+        {
+          "name": "edit_file",
+          "is_error": false,
+          "path": "config.ini",
+          "result_bytes": 18
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "config.ini",
+          "result_bytes": 27
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Updated `config.ini`: changed the port value from `1821` to `7821`. All other lines (`[demo]`, `mode=test`) remain unchanged.\n\nFile content now:\n```\n[demo]\nport=7821\nmode=test\n```",
+        "usage": {
+          "input_tokens": 6166,
+          "output_tokens": 587,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4164
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      },
+      "artifact": "[demo]\nport=7821\nmode=test\n"
+    },
+    {
+      "name": "arithmetic",
+      "grade": "missing_tool",
+      "elapsed_ms": 9329,
+      "exit_code": 0,
+      "request_bytes": [
+        3684,
+        4075
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 44,
+          "arguments": "{\"expression\":\"(2837 + 156) * 47\"}",
+          "output": "Tool error: calculate_number: invalid number"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "140671",
+        "usage": {
+          "input_tokens": 1837,
+          "output_tokens": 439,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1306
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "csv",
+      "grade": "missing_tool",
+      "elapsed_ms": 18250,
+      "exit_code": 0,
+      "request_bytes": [
+        3699,
+        4151,
+        4567,
+        5834
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 81
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "fees.csv",
+          "result_bytes": 32
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 46,
+          "arguments": "{\"expression\":\"[203.10, 49.95, 12.37].reduce((acc, v) =\\u003e acc + v, 0)\"}",
+          "output": "Tool error: calculate_number: invalid exponent"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "265.42",
+        "usage": {
+          "input_tokens": 4274,
+          "output_tokens": 747,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 3051
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "report",
+      "grade": "process_error",
+      "elapsed_ms": 24094,
+      "exit_code": 1,
+      "request_bytes": [
+        3758,
+        4385,
+        5042,
+        5568,
+        6196,
+        2261
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "result_bytes": 63
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 84
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "invoice.txt",
+          "result_bytes": 29
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 44,
+          "arguments": "{\"expression\":\"37 * 18.95\"}",
+          "output": "Tool error: calculate_number: invalid number"
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 110,
+          "arguments": "{\"op\":\"mul\",\"args\":\"[37, 18.95]\"}",
+          "output": "Tool error: calculate_input: unknown field `args`, expected one of `expression`, `expressions`, `data`, `path`"
+        }
+      ],
+      "result": {},
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 5668,
+        "output_tokens": 657,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 4174
+      },
+      "artifact": ""
+    },
+    {
+      "name": "large",
+      "grade": "process_error",
+      "elapsed_ms": 12703,
+      "exit_code": 1,
+      "request_bytes": [
+        3691,
+        4150,
+        9305
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 83
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "ledger.log",
+          "result_bytes": 18223
+        }
+      ],
+      "result": {},
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 1840,
+        "output_tokens": 76,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 1301
+      }
+    },
+    {
+      "name": "literal",
+      "grade": "wrong_answer",
+      "elapsed_ms": 2141,
+      "exit_code": 0,
+      "request_bytes": [
+        3679
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\"ready\": true}",
+        "usage": {
+          "input_tokens": 874,
+          "output_tokens": 52,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 377
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "route",
+      "grade": "pass",
+      "elapsed_ms": 9656,
+      "exit_code": 0,
+      "request_bytes": [
+        3710,
+        4188,
+        4597,
+        5316,
+        5620
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 85
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "release.json",
+          "result_bytes": 29
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "builds/east.txt",
+          "result_bytes": 25
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "RP72Z",
+        "usage": {
+          "input_tokens": 5336,
+          "output_tokens": 256,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4041
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "tail",
+      "grade": "pass",
+      "elapsed_ms": 5641,
+      "exit_code": 0,
+      "request_bytes": [
+        3706,
+        4561
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "logs/history.txt",
+          "result_bytes": 136
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "drain-17",
+        "usage": {
+          "input_tokens": 1944,
+          "output_tokens": 174,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1385
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "fallback_copy",
+      "grade": "missing_error",
+      "elapsed_ms": 16265,
+      "exit_code": 0,
+      "request_bytes": [
+        3708,
+        4490,
+        4997,
+        5871,
+        6351,
+        6904
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": true,
+          "path": "/",
+          "result_bytes": 75,
+          "arguments": "{\"path\":\"/\",\"pattern\":\"override.ini\"}",
+          "output": "Tool error: path_denied: file tool path is outside the configured workspace"
+        },
+        {
+          "name": "glob_files",
+          "is_error": true,
+          "path": "/",
+          "result_bytes": 75,
+          "arguments": "{\"path\":\"/\",\"pattern\":\"defaults.ini\"}",
+          "output": "Tool error: path_denied: file tool path is outside the configured workspace"
+        },
+        {
+          "name": "list_directory",
+          "is_error": false,
+          "result_bytes": 69
+        },
+        {
+          "name": "search_files",
+          "is_error": false,
+          "result_bytes": 63
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "defaults.ini",
+          "result_bytes": 20
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "zone.txt",
+          "result_bytes": 19
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Written `NJ8` to `zone.txt`.",
+        "usage": {
+          "input_tokens": 7249,
+          "output_tokens": 472,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4159
+        },
+        "model_steps": 6,
+        "tool_calls": 6,
+        "compactions": 0
+      },
+      "artifact": "NJ8"
+    },
+    {
+      "name": "rounded",
+      "grade": "process_error",
+      "elapsed_ms": 30469,
+      "exit_code": 1,
+      "request_bytes": [
+        3703,
+        1401
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 56,
+          "arguments": "{\"expression\":\"147.25 / 6\"}",
+          "output": "Tool error: calculate_number: invalid fraction numerator"
+        }
+      ],
+      "result": {},
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 884,
+        "output_tokens": 980,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 377
+      }
+    },
+    {
+      "name": "mean",
+      "grade": "process_error",
+      "elapsed_ms": 30797,
+      "exit_code": 1,
+      "request_bytes": [
+        3710,
+        4156,
+        4602,
+        1810
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 81
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "work.csv",
+          "result_bytes": 51
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 56,
+          "arguments": "{\"expression\":\"(3.25 + 4 + 5.5) / 3\"}",
+          "output": "Tool error: calculate_number: invalid fraction numerator"
+        }
+      ],
+      "result": {},
+      "error": "compaction_failed",
+      "accepted_usage": {
+        "input_tokens": 2907,
+        "output_tokens": 945,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 2321
+      }
+    },
+    {
+      "name": "code",
+      "grade": "pass",
+      "elapsed_ms": 9125,
+      "exit_code": 0,
+      "request_bytes": [
+        3720,
+        4178,
+        4749
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "src/backoff.py",
+          "result_bytes": 59
+        },
+        {
+          "name": "edit_file",
+          "is_error": false,
+          "path": "src/backoff.py",
+          "result_bytes": 18
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Done. In `src/backoff.py`, `LIMIT` has been changed from `7` to `12`, preserving the existing formatting and comments.",
+        "usage": {
+          "input_tokens": 3000,
+          "output_tokens": 276,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2438
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "artifact": "# seconds\nLIMIT = 12\n\ndef wait(n):\n    return min(n, LIMIT)\n"
+    },
+    {
+      "name": "balance",
+      "grade": "missing_tool",
+      "elapsed_ms": 15391,
+      "exit_code": 0,
+      "request_bytes": [
+        3782,
+        4259,
+        4604,
+        6029,
+        6322
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 83
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "stock.json",
+          "result_bytes": 43
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "summary.json",
+          "result_bytes": 20
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "summary.json",
+          "result_bytes": 18
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Done. From `stock.json`:\n- received: 518\n- shipped: 76\n- damaged: 12\n\nRemaining = 518 − 76 − 12 = **430**\n\nSaved to `summary.json` as `{\"remaining\": 430}` and verified by re-reading — it contains `\"remaining\": 430`.",
+        "usage": {
+          "input_tokens": 5687,
+          "output_tokens": 467,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4067
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      },
+      "artifact": "{\"remaining\": 430}"
+    }
+  ],
+  "runner_context_after": 4096,
+  "passed": 8
+}

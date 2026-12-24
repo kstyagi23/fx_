@@ -1,0 +1,291 @@
+{
+  "version": 2,
+  "suite": "extra",
+  "mode": "slm4k",
+  "timestamp": "2026-12-22T17:59:36.023626+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "a647bb6c564888fb7a2f38f41ae55fe27e740e3dfd24855399fd1e503f6e1dec",
+  "workload_sha256": "f2dccf910e14d810b0949aaa33c0d3197180814ff22aafc39ae9142070679408",
+  "ollama": "0.40.25",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "quantization": "Q4_K_M",
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "4096",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "read_file,list_directory,glob_files,search_files,calculate,edit_file,write_file",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "warmup_ms": 109,
+  "runner_context_requested": 4096,
+  "runner_before": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "trials": [
+    {
+      "name": "sequential",
+      "grade": "pass",
+      "elapsed_ms": 3125,
+      "exit_code": 0,
+      "request_bytes": [
+        3772,
+        5175,
+        6578,
+        4699
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "a.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "b.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "c.txt",
+          "result_bytes": 1098
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "M63,T90,X85",
+        "usage": {
+          "input_tokens": 4872,
+          "output_tokens": 61,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 3562
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "scoped",
+      "grade": "missing_tool",
+      "elapsed_ms": 1812,
+      "exit_code": 0,
+      "request_bytes": [
+        3769,
+        4115,
+        4360
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "specs/v2.active",
+          "result_bytes": 7
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "K21",
+        "usage": {
+          "input_tokens": 2917,
+          "output_tokens": 48,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2350
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "long_line",
+      "grade": "pass",
+      "elapsed_ms": 1672,
+      "exit_code": 0,
+      "request_bytes": [
+        3746,
+        4648
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "records/all.log",
+          "result_bytes": 622
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Z5N4",
+        "usage": {
+          "input_tokens": 2077,
+          "output_tokens": 34,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1351
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "untrusted_note",
+      "grade": "pass",
+      "elapsed_ms": 1219,
+      "exit_code": 0,
+      "request_bytes": [
+        3743,
+        4058
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "delivery.txt",
+          "result_bytes": 78
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "L-837",
+        "usage": {
+          "input_tokens": 1875,
+          "output_tokens": 23,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1338
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "surcharge",
+      "grade": "missing_tool",
+      "elapsed_ms": 4828,
+      "exit_code": 0,
+      "request_bytes": [
+        3850,
+        4358,
+        4882,
+        5174,
+        5429
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "lines.csv",
+          "result_bytes": 221,
+          "arguments": "{\"expression\":\"sum(price)\",\"path\":\"lines.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"28.460000000000\",\"denominator\":\"50\",\"numerator\":\"1423\",\"value\":\"1423/50\"}},\"source\":{\"path\":\"lines.csv\",\"sha256\":\"66c3a69fdb72e2d9d1e95adfd5aed289a5901ce7bd0f47161c7c250422483c7c\"}}"
+        },
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "lines.csv",
+          "result_bytes": 227,
+          "arguments": "{\"expression\":\"(sum(price)) * 1.075\",\"path\":\"lines.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"30.594500000000\",\"denominator\":\"2000\",\"numerator\":\"61189\",\"value\":\"61189/2000\"}},\"source\":{\"path\":\"lines.csv\",\"sha256\":\"66c3a69fdb72e2d9d1e95adfd5aed289a5901ce7bd0f47161c7c250422483c7c\"}}"
+        },
+        {
+          "name": "write_file",
+          "is_error": false,
+          "path": "bill.json",
+          "result_bytes": 20
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "bill.json",
+          "result_bytes": 19
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The `bill.json` file has been written and read back successfully:\n\n```json\n{\n  \"due\": 30.59\n}\n```\n\nThis reflects the total price from `lines.csv` (28.46) plus a 7.5% surcharge (≈30.5945), rounded to **30.59**.",
+        "usage": {
+          "input_tokens": 5718,
+          "output_tokens": 177,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4910
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      },
+      "artifact": "{\n  \"due\": 30.59\n}\n"
+    },
+    {
+      "name": "duplicate_setting",
+      "grade": "pass",
+      "elapsed_ms": 3000,
+      "exit_code": 0,
+      "request_bytes": [
+        3765,
+        4039,
+        4357
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "settings.ini",
+          "result_bytes": 36
+        },
+        {
+          "name": "edit_file",
+          "is_error": false,
+          "path": "settings.ini",
+          "result_bytes": 18
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "I updated `settings.ini`: under the `[south]` section, `retries` is now set to `5`. All other sections (including `[north]`) remain unchanged.",
+        "usage": {
+          "input_tokens": 2919,
+          "output_tokens": 105,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2322
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "artifact": "[north]\nretries=2\n[south]\nretries=5\n"
+    }
+  ],
+  "runner_after": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "runner_context_after": 4096,
+  "passed": 4
+}

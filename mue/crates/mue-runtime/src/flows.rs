@@ -27,7 +27,7 @@ pub fn flow_definitions() -> Vec<ToolDefinition> {
         ("flow_validate", "Validate a native Flow v1 program. No Python/JS runtime is needed.", json!({"program":flow_schema()}), vec!["program"]),
         ("flow_install", "Install an immutable event-driven program under your current scope. Triggers and waits do not call a model. Native tool steps: {op:tool,name,arguments,save}; agent steps: {op:invoke,prompt,read_only:true,save}; assert uses a condition, return uses value.", json!({"program":flow_schema()}), vec!["program"]),
         ("flow_status", "Inspect your owned workflows and the conditions/effects they are waiting for.", json!({}), vec![]),
-        ("flow_cancel", "Cancel an owned workflow and its pending native effects.", json!({"id":{"type":"string"}}), vec!["id"]),
+        ("flow_cancel", "Cancel an optional owned workflow and its pending native effects. Required workflows must finish.", json!({"id":{"type":"string"}}), vec!["id"]),
     ].into_iter().map(|(name, description, properties, required)| ToolDefinition {
         name:name.into(), description:description.into(), idempotent:true, writes:false,
         input_schema:json!({"type":"object","properties":properties,"required":required,"additionalProperties":false}),
@@ -76,6 +76,20 @@ impl ManagedRun {
                     .map_err(|error| Error::new("flow_program", error.to_string()))?;
                 let count = program.compile()?.len();
                 if call.name == "flow_install" {
+                    // The latest completed reporter supplies the delivery text.
+                    // Keep a model-added program from taking over a required report.
+                    let programs = &self.metadata.flows.programs;
+                    if program.report
+                        && !programs.contains_key(&program.id)
+                        && programs
+                            .values()
+                            .any(|p| p.program.required && p.program.report)
+                    {
+                        return Err(Error::new(
+                            "flow_report",
+                            "a required workflow already supplies the final report",
+                        ));
+                    }
                     json!({"flow_id":self.install_flow(owner, program)?,"instructions":count})
                 } else {
                     json!({"valid":true,"instructions":count})
@@ -87,27 +101,25 @@ impl ManagedRun {
             }),
             "flow_cancel" => {
                 let id = crate::agent_tools::argument_text(&input, "id")?;
-                let creator = self
+                let installed = self
                     .metadata
                     .flows
                     .programs
-                    .get(&id)
-                    .ok_or_else(|| Error::new("flow_missing", "unknown program"))?
-                    .scope
-                    .creator
-                    .clone();
-                if !self.state.owns(owner, &creator) {
+                    .get_mut(&id)
+                    .ok_or_else(|| Error::new("flow_missing", "unknown program"))?;
+                if !self.state.owns(owner, &installed.scope.creator) {
                     return Err(Error::new(
                         "capability_denied",
                         "workflow is outside the caller's subtree",
                     ));
                 }
-                self.metadata
-                    .flows
-                    .programs
-                    .get_mut(&id)
-                    .expect("known program")
-                    .disabled = true;
+                if installed.program.required {
+                    return Err(Error::new(
+                        "flow_required",
+                        "agents can only cancel optional workflows",
+                    ));
+                }
+                installed.disabled = true;
                 let instances: Vec<_> = self
                     .metadata
                     .flows
@@ -374,8 +386,7 @@ impl ManagedRun {
                     .level_floor = self.state.tasks[&task]
                     .level_floor
                     .max(scope.level_floor + 1);
-                let mut engine =
-                    make_engine(&self.metadata.template, &self.state, &child, &self.tools)?;
+                let mut engine = make_engine(&self.metadata, &self.state, &child, &self.tools)?;
                 engine.submit(&prompt)?;
                 // The workflow consumes this report; it does not wake a model parent.
                 self.state

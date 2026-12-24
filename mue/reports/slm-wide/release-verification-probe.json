@@ -1,0 +1,32 @@
+{
+  "executable_sha256": "b51cd8aa2260bbab2978f0f447b30b6dcb741a40e0fb43589abdff4b8fc7f43a",
+  "source_sha256": "1a2a26277eaaf01cc33f5a8ffb2de44b6c6757d5e0fba770f2db9b81f2d23498",
+  "contract_sha256": "5b0334af3887a6548b96e1ab79ef7aa8028bd86a5a927d7342d80d4644522d61",
+  "provider": "scripted ollama-text",
+  "trials": [
+    {
+      "invoice": "{\"due\":50.97}",
+      "exit": 0,
+      "status": "completed",
+      "receipt": "verified"
+    },
+    {
+      "invoice": "{\"due\":51.00,\"due\":50.97}",
+      "exit": 3,
+      "status": "failed",
+      "receipt": "failed"
+    },
+    {
+      "invoice": "{\"due\":50.970000000000001}",
+      "exit": 3,
+      "status": "failed",
+      "receipt": "failed"
+    },
+    {
+      "invoice": "{\"due\":50.9700}",
+      "exit": 0,
+      "status": "completed",
+      "receipt": "verified"
+    }
+  ]
+}

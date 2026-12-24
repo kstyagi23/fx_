@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T21:45:35.791068+00:00",
+  "suite": "net_guided",
+  "executable_sha256": "cc19f1c88e9835852c9f76958c399f3624835bdec28a5f48c23e951ffde1586b",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 17,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": true,
+  "workload_sha256": "44e0b5f0f08b18dcaa5ca759c4f2257d2870d9b10431c6e5434071410bebd28c",
+  "runner_context_requested": 16384,
+  "warmup_ms": 172,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "reconcile",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17",
+        "--tools",
+        "read_file,calculate,write_file",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 120110,
+      "exit_code": 130,
+      "process": {
+        "peak_rss_bytes": 14139392,
+        "cpu_ms": 938,
+        "samples": 1925
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "paused",
+        "text": "Partial work is preserved. Run Paused; 10 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 10,
+        "charged_tokens": 44659,
+        "verification": {
+          "status": "pending"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 144,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 144,
+          "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 144,
+          "path": "ledger.csv",
+          "offset": 0,
+          "page_bytes": 144,
+          "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+          "max_lines": 100
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 266,
+          "path": "ledger.csv",
+          "expression": "sum(cents)",
+          "unique_by": "id",
+          "filter": {
+            "kind": "sale",
+            "status": "paid"
+          },
+          "value": {
+            "decimal_approx": "10015.000000000000",
+            "denominator": "1",
+            "numerator": "10015",
+            "value": 10015
+          },
+          "source": {
+            "path": "ledger.csv",
+            "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+          },
+          "selection": {
+            "matched": 4,
+            "total": 7,
+            "used": 3
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 260,
+          "path": "ledger.csv",
+          "expression": "sum(cents)",
+          "unique_by": "id",
+          "filter": {
+            "kind": "refund",
+            "status": "paid"
+          },
+          "value": {
+            "decimal_approx": "835.000000000000",
+            "denominator": "1",
+            "numerator": "835",
+            "value": 835
+          },
+          "source": {
+            "path": "ledger.csv",
+            "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+          },
+          "selection": {
+            "matched": 1,
+            "total": 7,
+            "used": 1
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 266,
+          "path": "ledger.csv",
+          "expression": "sum(cents)",
+          "unique_by": "id",
+          "filter": {
+            "status": "paid"
+          },
+          "value": {
+            "decimal_approx": "10850.000000000000",
+            "denominator": "1",
+            "numerator": "10850",
+            "value": 10850
+          },
+          "source": {
+            "path": "ledger.csv",
+            "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868"
+          },
+          "selection": {
+            "matched": 5,
+            "total": 7,
+            "used": 4
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "running",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 31081,
+            "output_tokens": 4733,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 27729
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1230,
+          "output_tokens": 121
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1435,
+          "output_tokens": 181
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1700,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2759,
+          "output_tokens": 140
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3011,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 4072,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5133,
+          "output_tokens": 101
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5340,
+          "output_tokens": 1024
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 6401,
+          "output_tokens": 94
+        },
+        {
+          "owner": "root",
+          "state": "uncertain",
+          "purpose": "turn",
+          "finish_reason": null,
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": false,
+        "answer": true
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 0
+}

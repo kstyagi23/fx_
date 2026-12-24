@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T19:33:28.286648+00:00",
+  "suite": "rows",
+  "executable_sha256": "fee590f41f1f7cb2ebd83a271678da45a72047b866d241f8360dc7cf1d13fd56",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": "enabled",
+  "output_tokens": 1024,
+  "slm_rows": true,
+  "workload_sha256": "c2fcf81c963009fbb15b0906b2caae999d412f8d3ab9f0984f27a062c04c2abf",
+  "runner_context_requested": 16384,
+  "warmup_ms": 125,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "loads",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate",
+        "--thinking",
+        "enabled",
+        "--slm-rows"
+      ],
+      "elapsed_ms": 18344,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 20541440,
+        "cpu_ms": 531,
+        "samples": 294
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "23.170000000000",
+        "model_requests": 2,
+        "charged_tokens": 1926,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 268,
+          "path": "loads.csv",
+          "expression": "sum(kg)",
+          "unique_by": "load",
+          "filter": {
+            "site": "L8",
+            "verified": "yes"
+          },
+          "value": {
+            "decimal_approx": "23.170000000000",
+            "denominator": "100",
+            "numerator": "2317",
+            "value": "2317/100"
+          },
+          "source": {
+            "path": "loads.csv",
+            "sha256": "a979a88329a1be5ea54a6804dd99d0863b7d9020e236dfb187d2ad22d118bf86"
+          },
+          "selection": {
+            "matched": 3,
+            "total": 5,
+            "used": 2
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": 1062,
+            "output_tokens": 864,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 343
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "staffing",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file",
+        "--thinking",
+        "enabled",
+        "--slm-rows"
+      ],
+      "elapsed_ms": 66156,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 19791872,
+        "cpu_ms": 1812,
+        "samples": 1060
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "Partial work is preserved. Run Failed; 3 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 3,
+        "charged_tokens": 4461,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 1389,
+            "output_tokens": 3072,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1305
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "duplicate_conflict",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate",
+        "--thinking",
+        "enabled",
+        "--slm-rows"
+      ],
+      "elapsed_ms": 8594,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 20070400,
+        "cpu_ms": 375,
+        "samples": 138
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "CONFLICT",
+        "model_requests": 2,
+        "charged_tokens": 1321,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 76,
+          "path": "shipments.csv",
+          "expression": "sum(units)",
+          "unique_by": "parcel",
+          "error": "calculate_conflict"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": 959,
+            "output_tokens": 362,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 579
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 1
+}

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "sale",
+      "path": "ledger.csv",
+      "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+      "rows": {"format": "csv", "filter": {"status": "paid", "kind": "sale"}, "unique_by": "id"}
+    },
+    {
+      "id": "refund",
+      "path": "ledger.csv",
+      "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+      "rows": {"format": "csv", "filter": {"status": "paid", "kind": "refund"}, "unique_by": "id"}
+    },
+    {
+      "id": "output",
+      "path": "net.json",
+      "json": true,
+      "required_pointers": ["/net_cents", "/ids"]
+    },
+    {
+      "id": "paid",
+      "path": "ledger.csv",
+      "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+      "rows": {"format": "csv", "filter": {"status": "paid"}, "unique_by": "id"},
+      "required_pointers": ["/3/id"]
+    }
+  ],
+  "assertions": [
+    {
+      "op": "eq",
+      "left": {"ref": "artifacts.output"},
+      "right": {"net_cents": {"ref": "artifacts.output.net_cents"}, "ids": {"ref": "artifacts.output.ids"}}
+    },
+    {"op": "gt", "left": {"ref": "artifacts.output.net_cents"}, "right": 0},
+    {"op": "not", "condition": {"op": "exists", "value": {"ref": "artifacts.paid.4"}}},
+    {
+      "op": "eq",
+      "left": {"ref": "artifacts.output.ids"},
+      "right": [
+        {"ref": "artifacts.paid.0.id"},
+        {"ref": "artifacts.paid.1.id"},
+        {"ref": "artifacts.paid.2.id"},
+        {"ref": "artifacts.paid.3.id"}
+      ]
+    }
+  ],
+  "calculations": [
+    {
+      "id": "net_cents",
+      "expression": {
+        "op": "sub",
+        "args": [
+          {"op": "sum", "args": [{"ref": "/artifacts/sale/*/cents"}]},
+          {"op": "sum", "args": [{"ref": "/artifacts/refund/*/cents"}]}
+        ]
+      },
+      "equals": {"ref": "/artifacts/output/net_cents"}
+    }
+  ],
+  "max_repairs": 1
+}

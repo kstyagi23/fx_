@@ -108,6 +108,19 @@ impl Default for RecoveryPolicy {
 }
 
 impl RecoveryPolicy {
+    pub fn for_slm() -> Self {
+        Self {
+            retry: RetryPolicy {
+                max_attempts: 2,
+                initial_delay_ms: 500,
+                ..RetryPolicy::default()
+            },
+            max_step_extensions: 0,
+            warning_steps: 2,
+            ..Self::default()
+        }
+    }
+
     pub fn validate(&self, steps: u32) -> Result<()> {
         self.retry.validate()?;
         if self.max_step_extensions > 100

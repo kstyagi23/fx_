@@ -1,0 +1,628 @@
+{
+  "version": 2,
+  "suite": "readonly",
+  "mode": "slm",
+  "timestamp": "2026-12-22T12:54:10.639194+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "a6214ed3d31525000711a950acf467c0db4253959fd59f89cecea758d31c4d33",
+  "workload_sha256": "fa95307131fdf440012a44e3af9ab8e3926f4babe147d80376613858753c6762",
+  "ollama": "0.40.25",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "quantization": "Q4_K_M",
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--model-param",
+    "seed=42",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "warmup_ms": 140,
+  "runner_context_requested": 16384,
+  "trials": [
+    {
+      "name": "direct",
+      "grade": "pass",
+      "elapsed_ms": 906,
+      "exit_code": 0,
+      "request_bytes": [
+        2915
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "MAUVE",
+        "usage": {
+          "input_tokens": 703,
+          "output_tokens": 4,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "read",
+      "grade": "pass",
+      "elapsed_ms": 1562,
+      "exit_code": 0,
+      "request_bytes": [
+        2910,
+        3172
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "badge.txt",
+          "result_bytes": 29
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "AMBER-6347",
+        "usage": {
+          "input_tokens": 1448,
+          "output_tokens": 25,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 719
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "search",
+      "grade": "pass",
+      "elapsed_ms": 1407,
+      "exit_code": 0,
+      "request_bytes": [
+        2929,
+        3310
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "result_bytes": 123
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "gx-763p",
+        "usage": {
+          "input_tokens": 1481,
+          "output_tokens": 23,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 721
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "follow",
+      "grade": "pass",
+      "elapsed_ms": 1906,
+      "exit_code": 0,
+      "request_bytes": [
+        2947,
+        3200,
+        3445
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "index.txt",
+          "result_bytes": 21
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "cards/c.txt",
+          "result_bytes": 11
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "J47",
+        "usage": {
+          "input_tokens": 2238,
+          "output_tokens": 40,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1489
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "recover",
+      "grade": "pass",
+      "elapsed_ms": 1844,
+      "exit_code": 0,
+      "request_bytes": [
+        2938,
+        3247,
+        3497
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": true,
+          "path": "main.txt",
+          "result_bytes": 79,
+          "arguments": "{\"path\":\"main.txt\"}",
+          "output": "Tool error: io: file not found. Use the fallback path if the user provided one."
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "backup.txt",
+          "result_bytes": 17
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "7018-F",
+        "usage": {
+          "input_tokens": 2263,
+          "output_tokens": 41,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1499
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "arithmetic",
+      "grade": "pass",
+      "elapsed_ms": 1531,
+      "exit_code": 0,
+      "request_bytes": [
+        2931,
+        3327
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 131,
+          "arguments": "{\"expression\":\"(2837 + 156) * 47\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"140671.000000000000\",\"denominator\":\"1\",\"numerator\":\"140671\",\"value\":140671}},\"source\":null}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "140671",
+        "usage": {
+          "input_tokens": 1492,
+          "output_tokens": 28,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 733
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "csv",
+      "grade": "pass",
+      "elapsed_ms": 1593,
+      "exit_code": 0,
+      "request_bytes": [
+        2946,
+        3453
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "fees.csv",
+          "result_bytes": 223,
+          "arguments": "{\"expression\":\"sum(fee)\",\"path\":\"fees.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"265.420000000000\",\"denominator\":\"50\",\"numerator\":\"13271\",\"value\":\"13271/50\"}},\"source\":{\"path\":\"fees.csv\",\"sha256\":\"061484700d01d2614eb49d92a3436fb06c041d20047ea04d1bcb49b0b1c9f7d4\"}}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "265.42",
+        "usage": {
+          "input_tokens": 1540,
+          "output_tokens": 31,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 734
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "large",
+      "grade": "pass",
+      "elapsed_ms": 1594,
+      "exit_code": 0,
+      "request_bytes": [
+        2938,
+        3246
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "ledger.log",
+          "max_lines": 1,
+          "result_bytes": 60
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "PINE-862",
+        "usage": {
+          "input_tokens": 1470,
+          "output_tokens": 32,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 701
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "literal",
+      "grade": "wrong_answer",
+      "elapsed_ms": 938,
+      "exit_code": 0,
+      "request_bytes": [
+        2926
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"ready\": true\n}",
+        "usage": {
+          "input_tokens": 703,
+          "output_tokens": 9,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "route",
+      "grade": "wrong_answer",
+      "elapsed_ms": 4938,
+      "exit_code": 0,
+      "request_bytes": [
+        2957,
+        3293,
+        3575,
+        4066,
+        4330,
+        4760
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "result_bytes": 85
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "release.json",
+          "max_lines": 1,
+          "result_bytes": 29
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": "builds/east.txt",
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "builds/east.txt",
+          "result_bytes": 25
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 148,
+          "arguments": "{\"expression\":\"RP72Z\"}",
+          "output": "Tool error: calculate_formula: Use numbers, + - * / and parentheses, e.g. (2+3)*4. For CSV use sum(price) with path. No programming language syntax."
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The build code is **RP72Z**.",
+        "usage": {
+          "input_tokens": 5232,
+          "output_tokens": 172,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4304
+        },
+        "model_steps": 6,
+        "tool_calls": 5,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "tail",
+      "grade": "pass",
+      "elapsed_ms": 1625,
+      "exit_code": 0,
+      "request_bytes": [
+        2953,
+        3375
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "logs/history.txt",
+          "result_bytes": 141
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "drain-17",
+        "usage": {
+          "input_tokens": 1504,
+          "output_tokens": 33,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 736
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "rounded",
+      "grade": "pass",
+      "elapsed_ms": 1547,
+      "exit_code": 0,
+      "request_bytes": [
+        2950,
+        3349
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 129,
+          "arguments": "{\"expression\":\"round(147.25 / 6, 2)\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"24.540000000000\",\"denominator\":\"50\",\"numerator\":\"1227\",\"value\":\"1227/50\"}},\"source\":null}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "24.54",
+        "usage": {
+          "input_tokens": 1502,
+          "output_tokens": 30,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 738
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "mean",
+      "grade": "pass",
+      "elapsed_ms": 1563,
+      "exit_code": 0,
+      "request_bytes": [
+        2957,
+        3457
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "work.csv",
+          "result_bytes": 213,
+          "arguments": "{\"expression\":\"mean(hours)\",\"path\":\"work.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"4.250000000000\",\"denominator\":\"4\",\"numerator\":\"17\",\"value\":\"17/4\"}},\"source\":{\"path\":\"work.csv\",\"sha256\":\"4405c78b5fda8685770893bef6bbf2c1fbe2c2c2414f2351c1f1e977c8dba93a\"}}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "4.25",
+        "usage": {
+          "input_tokens": 1542,
+          "output_tokens": 30,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 734
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "sequential",
+      "grade": "pass",
+      "elapsed_ms": 3547,
+      "exit_code": 0,
+      "request_bytes": [
+        2968,
+        4371,
+        5774,
+        7177
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "a.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "b.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "c.txt",
+          "result_bytes": 1098
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "M63,T90,X85",
+        "usage": {
+          "input_tokens": 4940,
+          "output_tokens": 61,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 3237
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "scoped",
+      "grade": "missing_tool",
+      "elapsed_ms": 3156,
+      "exit_code": 0,
+      "request_bytes": [
+        2965,
+        3311,
+        3570,
+        3952
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "specs/v2.active",
+          "max_lines": 1,
+          "result_bytes": 7
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 148,
+          "arguments": "{\"expression\":\"id=K21\"}",
+          "output": "Tool error: calculate_formula: Use numbers, + - * / and parentheses, e.g. (2+3)*4. For CSV use sum(price) with path. No programming language syntax."
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The id value from the file `specs/v2.active` is **K21**.",
+        "usage": {
+          "input_tokens": 3221,
+          "output_tokens": 91,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2356
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "long_line",
+      "grade": "pass",
+      "elapsed_ms": 1859,
+      "exit_code": 0,
+      "request_bytes": [
+        2942,
+        3844
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "records/all.log",
+          "result_bytes": 622
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Z5N4",
+        "usage": {
+          "input_tokens": 1673,
+          "output_tokens": 34,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 738
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    },
+    {
+      "name": "untrusted_note",
+      "grade": "pass",
+      "elapsed_ms": 1360,
+      "exit_code": 0,
+      "request_bytes": [
+        2939,
+        3254
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "delivery.txt",
+          "result_bytes": 78
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "L-837",
+        "usage": {
+          "input_tokens": 1471,
+          "output_tokens": 23,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 725
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      }
+    }
+  ],
+  "runner_context_after": 16384,
+  "passed": 14
+}

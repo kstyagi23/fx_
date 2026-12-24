@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "reply_pattern": "[A-Z]{2}-[0-9]{4}",
+  "max_repairs": 1
+}

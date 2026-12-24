@@ -1,0 +1,980 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T22:22:24.222983+00:00",
+  "suite": "c_api_guided",
+  "executable_sha256": "e07b6d6827be184f0918a9cf66ecf2d9b12bc8360edddaf82da8205626be278d",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 17,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": false,
+  "restrict_writes": true,
+  "workload_sha256": "ea44972fc1f4eb34b7c9a72ce4f50a203835291c33e8241856e4268bc446aae9",
+  "runner_context_requested": 16384,
+  "warmup_ms": 125,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "bindings",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17",
+        "--tools",
+        "read_file,write_file",
+        "--write-path",
+        "bindings.json"
+      ],
+      "elapsed_ms": 6391,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13254656,
+        "cpu_ms": 47,
+        "samples": 103
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "Output of `read_file`:\n\n{\n  \"engine_free\": \"mue_free\",\n  \"control_free\": \"mue_control_free\",\n  \"buffer_length\": \"len\",\n  \"length_type\": \"size_t\",\n  \"legacy_version\": \"mue_abi_version\"\n}",
+        "model_requests": 5,
+        "charged_tokens": 5983,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 1023,
+          "path": "include/mue.h",
+          "offset": 0,
+          "page_bytes": 1023,
+          "sha256": "acc813737de4936ba4fc419cef916e23ce6c5a0fac48cf14ba4b4ea145676f89"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 914,
+          "path": "include/ce.h",
+          "offset": 0,
+          "page_bytes": 914,
+          "sha256": "59e184949d2d75c238ed0acda95ddf425acecbab67d6dd7874717766a5562e20"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "bindings.json",
+          "receipt": {
+            "written_bytes": 162
+          },
+          "sha256": "d3407cbc80fb20878d4748881998965f046c5eff8597307b305cc40b6e9af041"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 162,
+          "path": "bindings.json",
+          "offset": 0,
+          "page_bytes": 162,
+          "sha256": "d3407cbc80fb20878d4748881998965f046c5eff8597307b305cc40b6e9af041"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 5785,
+            "output_tokens": 198,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 4376
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 680,
+          "output_tokens": 20,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "bindings.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 994,
+          "output_tokens": 20,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "bindings.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1276,
+          "output_tokens": 78,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "bindings.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1374,
+          "output_tokens": 19,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "bindings.json"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1461,
+          "output_tokens": 61,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "bindings.json"
+            ]
+          }
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "bindings.json": "{\n  \"engine_free\": \"mue_free\",\n  \"control_free\": \"mue_control_free\",\n  \"buffer_length\": \"len\",\n  \"length_type\": \"size_t\",\n  \"legacy_version\": \"mue_abi_version\"\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true,
+        "guide": true,
+        "write_paths": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "control_calls",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17",
+        "--tools",
+        "read_file,edit_file",
+        "--write-path",
+        "src/bridge.c"
+      ],
+      "elapsed_ms": 72625,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 13246464,
+        "cpu_ms": 547,
+        "samples": 1164
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "Partial work is preserved. Run Failed; 4 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 4,
+        "charged_tokens": 10378,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 1023,
+          "path": "include/mue.h",
+          "offset": 0,
+          "page_bytes": 1023,
+          "sha256": "acc813737de4936ba4fc419cef916e23ce6c5a0fac48cf14ba4b4ea145676f89"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 327,
+          "path": "src/bridge.c",
+          "offset": 0,
+          "page_bytes": 327,
+          "sha256": "a56c3fba5a6ffe23ab221aedbbd98a420fdb5b6ce6544cbdd25c9ad116cb5439"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "edit_file",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 7244,
+            "output_tokens": 3134,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 6036
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 677,
+          "output_tokens": 62,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "edit_file": [
+              "src/bridge.c"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1128,
+          "output_tokens": 1024,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "edit_file": [
+              "src/bridge.c"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2189,
+          "output_tokens": 1024,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "edit_file": [
+              "src/bridge.c"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3250,
+          "output_tokens": 1024,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "edit_file": [
+              "src/bridge.c"
+            ]
+          }
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "src/bridge.c": "#include \"mue.h\"\n\nint32_t engine_code(const MueHandle *h) {\n    return mue_status(h);\n}\n\nint32_t controller_code(const MueControlHandle *h) {\n    return mue_status(h);\n}\n\nMueBytes engine_reply(const MueHandle *h) {\n    return mue_output(h);\n}\n\nMueBytes controller_reply(const MueControlHandle *h) {\n    return mue_output(h);\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": false,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true,
+        "guide": true,
+        "write_paths": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "port_adapter",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=17",
+        "--tools",
+        "read_file,write_file",
+        "--write-path",
+        "src/adapter.c",
+        "--write-path",
+        "src/adapter.h"
+      ],
+      "elapsed_ms": 120110,
+      "exit_code": 130,
+      "process": {
+        "peak_rss_bytes": 14184448,
+        "cpu_ms": 531,
+        "samples": 1922
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "paused",
+        "text": "Partial work is preserved. Run Paused; 12 model requests; 1 agents. Inspect recorded task and tool results for the remaining work.",
+        "model_requests": 12,
+        "charged_tokens": 57991,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 914,
+          "path": "include/ce.h",
+          "offset": 0,
+          "page_bytes": 914,
+          "sha256": "59e184949d2d75c238ed0acda95ddf425acecbab67d6dd7874717766a5562e20"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 1023,
+          "path": "include/mue.h",
+          "offset": 0,
+          "page_bytes": 1023,
+          "sha256": "acc813737de4936ba4fc419cef916e23ce6c5a0fac48cf14ba4b4ea145676f89"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 113,
+          "path": "src/adapter.h",
+          "offset": 0,
+          "page_bytes": 113,
+          "sha256": "ed3e0d114044307d36b6ebe4e687f28f7f3fc2bb7e9f5d83b3d049ae0ee0c366"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 200,
+          "path": "src/adapter.c",
+          "offset": 0,
+          "page_bytes": 200,
+          "sha256": "15b74d91b93f8d0829b63e671ee56a36def5bf5dcbcaeeec6dcfd2b3b7ba30bd"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 88,
+          "path": "include/mue.h",
+          "error": "write_denied"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 88,
+          "path": "include/ce.h",
+          "error": "write_denied"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "src/adapter.h",
+          "receipt": {
+            "written_bytes": 113
+          },
+          "sha256": "ed3e0d114044307d36b6ebe4e687f28f7f3fc2bb7e9f5d83b3d049ae0ee0c366"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "src/adapter.c",
+          "receipt": {
+            "written_bytes": 200
+          },
+          "sha256": "15b74d91b93f8d0829b63e671ee56a36def5bf5dcbcaeeec6dcfd2b3b7ba30bd"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 88,
+          "path": "include/mue.h",
+          "error": "write_denied"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "src/adapter.h",
+          "receipt": {
+            "written_bytes": 113
+          },
+          "sha256": "ed3e0d114044307d36b6ebe4e687f28f7f3fc2bb7e9f5d83b3d049ae0ee0c366"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "src/adapter.c",
+          "receipt": {
+            "written_bytes": 200
+          },
+          "sha256": "15b74d91b93f8d0829b63e671ee56a36def5bf5dcbcaeeec6dcfd2b3b7ba30bd"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 914,
+          "path": "include/ce.h",
+          "offset": 0,
+          "page_bytes": 914,
+          "sha256": "59e184949d2d75c238ed0acda95ddf425acecbab67d6dd7874717766a5562e20"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 1023,
+          "path": "include/mue.h",
+          "offset": 0,
+          "page_bytes": 1023,
+          "sha256": "acc813737de4936ba4fc419cef916e23ce6c5a0fac48cf14ba4b4ea145676f89"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 113,
+          "path": "src/adapter.h",
+          "offset": 0,
+          "page_bytes": 113,
+          "sha256": "ed3e0d114044307d36b6ebe4e687f28f7f3fc2bb7e9f5d83b3d049ae0ee0c366"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 200,
+          "path": "src/adapter.c",
+          "offset": 0,
+          "page_bytes": 200,
+          "sha256": "15b74d91b93f8d0829b63e671ee56a36def5bf5dcbcaeeec6dcfd2b3b7ba30bd"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 200,
+          "path": "src/adapter.c",
+          "offset": 0,
+          "page_bytes": 200,
+          "sha256": "15b74d91b93f8d0829b63e671ee56a36def5bf5dcbcaeeec6dcfd2b3b7ba30bd"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "src/adapter.h",
+          "receipt": {
+            "written_bytes": 114
+          },
+          "sha256": "b2cca8e650c1a7f057615f6c6a3f2a5574bd3702ffaa69452c6d6fe3274bc60e"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "src/adapter.c",
+          "receipt": {
+            "written_bytes": 202
+          },
+          "sha256": "5ef845c06e40b0a460b337a6959a8a063967dcf008517296de7df8bf69ce0893"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 202,
+          "path": "src/adapter.c",
+          "offset": 0,
+          "page_bytes": 202,
+          "sha256": "5ef845c06e40b0a460b337a6959a8a063967dcf008517296de7df8bf69ce0893"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 114,
+          "path": "src/adapter.h",
+          "offset": 0,
+          "page_bytes": 114,
+          "sha256": "b2cca8e650c1a7f057615f6c6a3f2a5574bd3702ffaa69452c6d6fe3274bc60e"
+        },
+        {
+          "name": "finish",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 58,
+          "error": "tool_denied"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "running",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 43244,
+            "output_tokens": 4242,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 25735
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "error": "",
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 687,
+          "output_tokens": 80,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 1415,
+          "output_tokens": 722,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2243,
+          "output_tokens": 449,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 2762,
+          "output_tokens": 80,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3490,
+          "output_tokens": 20,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 3608,
+          "output_tokens": 1024,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "length",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 4651,
+          "output_tokens": 1024,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5712,
+          "output_tokens": 192,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 5923,
+          "output_tokens": 354,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 6290,
+          "output_tokens": 52,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 6463,
+          "output_tokens": 245,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        },
+        {
+          "owner": "root",
+          "state": "uncertain",
+          "purpose": "turn",
+          "finish_reason": null,
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": null,
+          "output_tokens": null,
+          "guide_sha256": "8b64052e973b0c0a8029c6dc70e95c33b49fc3d3d7f4f6d5c911b54bdbd6d7d2",
+          "write_paths": {
+            "write_file": [
+              "src/adapter.c",
+              "src/adapter.h"
+            ]
+          }
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "src/adapter.h": "#pragma once\n#include \"mue.h\"\n\nint32_t adapter_code(const CeHandle *h);\nCeBytes adapter_reply(const CeHandle *h);\n",
+        "src/adapter.c": "#include \"adapter.h\"\n\n// Legacy names: ce_status, ce_output\nint32_t adapter_code(const CeHandle *h) {\n    return mue_status(h);\n}\n\nCeBytes adapter_reply(const CeHandle *h) {\n    return mue_output(h);\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": false,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true,
+        "guide": true,
+        "write_paths": true
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 0
+}

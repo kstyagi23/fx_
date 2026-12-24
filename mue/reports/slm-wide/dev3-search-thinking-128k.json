@@ -1,0 +1,559 @@
+{
+  "version": 2,
+  "timestamp": "2026-12-22T18:42:01.487883+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "102da8d6c3439564a91b55e58f2347748d179caac1a7fccfb0d17e2b9f825b4c",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "access": "search",
+  "size": 131072,
+  "answer_format": "plain",
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "4096",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "search_files",
+    "--max-steps",
+    "8",
+    "--max-output-tokens",
+    "1024",
+    "--retries",
+    "0",
+    "--limit-retries",
+    "0",
+    "--request-timeout-seconds",
+    "300",
+    "--idle-timeout-seconds",
+    "290",
+    "--timeout-seconds",
+    "380",
+    "--thinking",
+    "enabled"
+  ],
+  "archive_sha256": "9f48982172c74271d79852e616cfe41526d525d10d7b4c6975f132b02a16d523",
+  "archive_bytes": 336719,
+  "rows": 8417,
+  "cases_sha256": "4f56b094b9bf599fad829dba11e695c055fcb1e7aa94fb110b8c93fa40d8d929",
+  "runner_context_requested": 4096,
+  "warmup_ms": 156,
+  "runner_before": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "trials": [
+    {
+      "name": "early",
+      "depths": [
+        5
+      ],
+      "answer": "846197",
+      "query": "What is the crate number at Depot Juniper? Return only its six digits.",
+      "prompt_bytes": 126,
+      "prompt_sha256": "3540a226254f299aad65fa660a924e2a952e5a83eb996618451a013534e93ddc",
+      "exit_code": 0,
+      "elapsed_ms": 6891,
+      "process": {
+        "peak_rss_bytes": 17817600,
+        "cpu_ms": 141,
+        "samples": 111
+      },
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "request_bytes": [
+        1362,
+        2711
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "846197",
+        "usage": {
+          "input_tokens": 880,
+          "output_tokens": 290,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 287
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [
+        {
+          "ok": true,
+          "depths": [
+            5
+          ],
+          "path": "inventory.txt",
+          "pattern": "Depot Juniper"
+        }
+      ],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "middle",
+      "depths": [
+        50
+      ],
+      "answer": "854603",
+      "query": "What is the crate number at Depot Aspen? Return only its six digits.",
+      "prompt_bytes": 124,
+      "prompt_sha256": "49e197a7d95e28d61c173ea6ed5ab68a1bcffd6ceb1b5e942214b9cc758e27d1",
+      "exit_code": 0,
+      "elapsed_ms": 7562,
+      "process": {
+        "peak_rss_bytes": 17797120,
+        "cpu_ms": 156,
+        "samples": 122
+      },
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "request_bytes": [
+        1360,
+        2883
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "854603",
+        "usage": {
+          "input_tokens": 930,
+          "output_tokens": 351,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 576
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [
+        {
+          "ok": true,
+          "depths": [
+            50
+          ],
+          "path": "inventory.txt",
+          "pattern": "Aspen"
+        }
+      ],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "late",
+      "depths": [
+        95
+      ],
+      "answer": "863942",
+      "query": "What is the crate number at Depot Willow? Return only its six digits.",
+      "prompt_bytes": 125,
+      "prompt_sha256": "eeaed476f9d88dbdda0421d79370b735342906b95b8dcbfb3847e80a57795a53",
+      "exit_code": 0,
+      "elapsed_ms": 10031,
+      "process": {
+        "peak_rss_bytes": 17801216,
+        "cpu_ms": 266,
+        "samples": 161
+      },
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "request_bytes": [
+        1361,
+        3494
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "863942",
+        "usage": {
+          "input_tokens": 1061,
+          "output_tokens": 469,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 707
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [
+        {
+          "ok": true,
+          "depths": [
+            95
+          ],
+          "path": "inventory.txt",
+          "pattern": "Willow"
+        }
+      ],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "combine",
+      "depths": [
+        95,
+        5,
+        50
+      ],
+      "answer": "863942,846197,854603",
+      "query": "Return the crate numbers at depots Willow, Juniper, Aspen in that order. Separate them with commas. No spaces or other text.",
+      "prompt_bytes": 180,
+      "prompt_sha256": "5d2f5c87912737c3793d20b943c1633ad266c84710297a7e407b5e3bc0bf5148",
+      "exit_code": 0,
+      "elapsed_ms": 23859,
+      "process": {
+        "peak_rss_bytes": 17911808,
+        "cpu_ms": 547,
+        "samples": 383
+      },
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "request_bytes": [
+        1416,
+        5490,
+        6100,
+        6645
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "863942,846197,854603",
+        "usage": {
+          "input_tokens": 4366,
+          "output_tokens": 1145,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 3873
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [
+        {
+          "ok": true,
+          "depths": [
+            95
+          ],
+          "path": "inventory.txt",
+          "pattern": "Willow"
+        },
+        {
+          "ok": true,
+          "depths": [
+            5
+          ],
+          "path": "inventory.txt",
+          "pattern": "Juniper"
+        },
+        {
+          "ok": true,
+          "depths": [
+            50
+          ],
+          "path": "inventory.txt",
+          "pattern": "Aspen"
+        }
+      ],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "trace",
+      "depths": [
+        16,
+        68
+      ],
+      "answer": "872051",
+      "query": "Use the dispatch assignment to identify the station for the violet route. What is the crate number at that station? Return only its six digits.",
+      "prompt_bytes": 199,
+      "prompt_sha256": "0faccd095a0a44ae4bc2c8361b8485866f1e554b1ecf40bd4ad06ef4fc3edc4c",
+      "exit_code": 0,
+      "elapsed_ms": 21390,
+      "process": {
+        "peak_rss_bytes": 17784832,
+        "cpu_ms": 672,
+        "samples": 343
+      },
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "request_bytes": [
+        1435,
+        4157,
+        5441,
+        6008,
+        6952
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "872051",
+        "usage": {
+          "input_tokens": 5020,
+          "output_tokens": 1023,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4498
+        },
+        "model_steps": 5,
+        "tool_calls": 4,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [
+        {
+          "ok": true,
+          "depths": [],
+          "path": "inventory.txt",
+          "pattern": "evidence"
+        },
+        {
+          "ok": true,
+          "depths": [],
+          "path": "inventory.txt",
+          "pattern": "dispatch"
+        },
+        {
+          "ok": true,
+          "depths": [
+            16
+          ],
+          "path": "inventory.txt",
+          "pattern": "violet"
+        },
+        {
+          "ok": true,
+          "depths": [
+            16,
+            68
+          ],
+          "path": "inventory.txt",
+          "pattern": "93512"
+        }
+      ],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "inference",
+      "depths": [
+        38
+      ],
+      "answer": "827546",
+      "query": "Which crate holds supplies to fix a flat tire? Return only its six-digit number.",
+      "prompt_bytes": 136,
+      "prompt_sha256": "888f71cf62384a49384d4851e81b938de5c8cff6a1ba7ec54e39daa0e18c5127",
+      "exit_code": 0,
+      "elapsed_ms": 25500,
+      "process": {
+        "peak_rss_bytes": 17833984,
+        "cpu_ms": 562,
+        "samples": 409
+      },
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "request_bytes": [
+        1372,
+        4612,
+        5419,
+        5811,
+        6482,
+        5695,
+        6756
+      ],
+      "omitted_messages": 7,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "827546",
+        "usage": {
+          "input_tokens": 8409,
+          "output_tokens": 1070,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4684
+        },
+        "model_steps": 7,
+        "tool_calls": 6,
+        "compactions": 1
+      },
+      "source_intact": true,
+      "searches": [
+        {
+          "ok": true,
+          "depths": [],
+          "path": "inventory.txt",
+          "pattern": "crate"
+        },
+        {
+          "ok": true,
+          "depths": [],
+          "path": "inventory.txt",
+          "pattern": "flat"
+        },
+        {
+          "ok": true,
+          "depths": [],
+          "path": "inventory.txt",
+          "pattern": "tire"
+        },
+        {
+          "ok": true,
+          "depths": [],
+          "path": "inventory.txt",
+          "pattern": "supply"
+        },
+        {
+          "ok": true,
+          "depths": [
+            38
+          ],
+          "path": "inventory.txt",
+          "pattern": "spare"
+        },
+        {
+          "ok": true,
+          "depths": [
+            38
+          ],
+          "path": "inventory.txt",
+          "pattern": "inner tube"
+        }
+      ],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "reopen",
+      "depths": [
+        27,
+        79
+      ],
+      "answer": "891354,823745",
+      "after": "late",
+      "query": "From the same inventory, give the crate numbers at station 96814 and station 95741, in that order. Separate them with a comma. No spaces or other text.",
+      "prompt_bytes": 207,
+      "prompt_sha256": "0bdbc37de2fa8f480229044346911f7947af37f95548e79fa943e577a7af2dac",
+      "exit_code": 0,
+      "elapsed_ms": 9907,
+      "process": {
+        "peak_rss_bytes": 18169856,
+        "cpu_ms": 219,
+        "samples": 159
+      },
+      "runner": {
+        "context_length": 4096,
+        "size": 1164653362,
+        "size_vram": 1164653362
+      },
+      "request_bytes": [
+        3953,
+        5443,
+        5907
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "891354,823745",
+        "usage": {
+          "input_tokens": 2064,
+          "output_tokens": 454,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1495
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [
+        {
+          "ok": true,
+          "depths": [
+            27
+          ],
+          "path": "inventory.txt",
+          "pattern": "96814"
+        },
+        {
+          "ok": true,
+          "depths": [
+            79
+          ],
+          "path": "inventory.txt",
+          "pattern": "95741"
+        }
+      ],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 7
+}

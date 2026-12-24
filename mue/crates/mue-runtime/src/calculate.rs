@@ -5,9 +5,19 @@ use num_rational::BigRational;
 use num_traits::{One, Signed, ToPrimitive, Zero};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, io::Read, str::FromStr};
+use std::{
+    collections::{BTreeMap, BTreeSet, btree_map::Entry},
+    io::Read,
+    str::FromStr,
+};
 
-pub(crate) struct Calculate;
+mod formula;
+
+pub(crate) enum Calculate {
+    Full,
+    Compact,
+    CompactRows,
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -18,18 +28,63 @@ struct Input {
     #[serde(default)]
     data: Value,
     path: Option<String>,
+    #[serde(default)]
+    filter: BTreeMap<String, Value>,
+    unique_by: Option<String>,
 }
 
 impl Tool for Calculate {
+    fn strict_json_arguments(&self) -> bool {
+        true
+    }
+
     fn definition(&self) -> ToolDefinition {
-        ToolDefinition {
-            name: "calculate".into(),
-            description: "Read-only native exact arithmetic, available to reviewers. expression is a number/decimal string, array, {ref:'/JSON/pointer'} (supports * array/object selection), or {op:'add|sub|mul|div|sum|min|max|mean|count|round|abs|eq|lt|le|gt|ge',args:[expressions]}. round takes [value,decimal_places] and rounds half-up. Comparisons return 1/0. Supply expression OR named expressions for a batch, plus optional data or workspace JSON/CSV path. Use strings for large/precise decimals. Results contain exact fractions and labeled decimal approximations; no shell or Python required.".into(),
-            input_schema: json!({"type":"object","properties":{
-                "expression":{},"expressions":{"type":"object"},"data":{},"path":{"type":"string"}
-            },"additionalProperties":false}),
-            idempotent: true, writes: false,
+        let mut definition = if !matches!(self, Self::Full) {
+            // Keep routine arithmetic prompts small. The expanded view is
+            // useful when a task calls for selection or deduplication.
+            let (description, formula) = if matches!(self, Self::CompactRows) {
+                (
+                    "Compute exact arithmetic, e.g. (12.5 + 3) * 4. For CSV or JSON use sum(column) and the given file path. Supports sum, mean, min, max, count, abs, round. No code.",
+                    "Arithmetic only, e.g. round(sum(price) * 1.2, 2).",
+                )
+            } else {
+                (
+                    "Compute exact arithmetic, e.g. (12.5 + 3) * 4. For CSV use sum(column) and the given file path. Supports sum, mean, min, max, count, abs, round. No code.",
+                    "Numbers, + - * /, parentheses or a function such as sum(price).",
+                )
+            };
+            ToolDefinition {
+                name: "calculate".into(),
+                description: description.into(),
+                input_schema: json!({"type":"object","properties":{
+                    "expression":{"type":"string","description":formula},
+                    "path":{"type":"string","description":"Workspace CSV or JSON file, only for data formulas."}
+                },"required":["expression"],"additionalProperties":false}),
+                idempotent: true,
+                writes: false,
+            }
+        } else {
+            ToolDefinition {
+                name: "calculate".into(),
+                description: "Read-only exact arithmetic. Use expression=\"(12.5 + 3) * 4\" or expression=\"sum(column)\" with the given CSV path. Also accepts a number/decimal string, array, {ref:'/JSON/pointer'} (* selects members), or {op:'add|sub|mul|div|sum|min|max|mean|count|round|abs|eq|lt|le|gt|ge',args:[expressions]}. round takes [value,decimal_places], halves away from zero. Comparisons return 1/0. Supply expression OR named expressions for a batch, plus optional data or workspace JSON/CSV path. Use strings for precise decimals. Returns exact fractions and decimal approximations.".into(),
+                input_schema: json!({"type":"object","properties":{
+                    "expression":{},"expressions":{"type":"object"},"data":{},"path":{"type":"string"}
+                },"additionalProperties":false}),
+                idempotent: true, writes: false,
+            }
+        };
+        if matches!(self, Self::Compact) {
+            return definition;
         }
+        let properties = &mut definition.input_schema["properties"];
+        properties["filter"] = json!({
+            "type":"object","description":"Optional. Exact row conditions, e.g. {\"active\":true}. CSV values are strings.",
+            "maxProperties":8,"additionalProperties":{"type":["string","number","boolean"]}
+        });
+        properties["unique_by"] = json!({
+            "type":"string","description":"Optional key column. Count each key once after filtering. Conflicting rows fail."
+        });
+        definition
     }
 
     fn execute<'a>(
@@ -71,34 +126,30 @@ impl Tool for Calculate {
                     .extension()
                     .is_some_and(|s| s.eq_ignore_ascii_case("csv"))
                 {
-                    let mut reader = csv::Reader::from_reader(raw);
-                    let headers = reader
-                        .headers()
-                        .map_err(|e| Error::new("calculate_csv", e.to_string()))?
-                        .clone();
-                    let mut rows = Vec::new();
-                    for row in reader.records().take(10_001) {
-                        let row = row.map_err(|e| Error::new("calculate_csv", e.to_string()))?;
-                        rows.push(Value::Object(
-                            headers
-                                .iter()
-                                .zip(row.iter())
-                                .map(|(k, v)| (k.to_owned(), json!(v)))
-                                .collect(),
-                        ));
-                    }
-                    if rows.len() > 10_000 {
-                        return Err(Error::new("calculate_limit", "too many CSV rows"));
-                    }
-                    Value::Array(rows)
+                    csv_rows(raw)?
                 } else {
-                    serde_json::from_slice(raw)
-                        .map_err(|e| Error::new("calculate_json", e.to_string()))?
+                    checked_json(raw, "calculate_json")?
                 };
             }
+            let selection = if args.filter.is_empty() && args.unique_by.is_none() {
+                None
+            } else {
+                Some(select_rows(
+                    &mut data,
+                    &args.filter,
+                    args.unique_by.as_deref(),
+                )?)
+            };
             let mut fuel = 4096;
             let mut results = serde_json::Map::new();
-            let expressions = if let Some(expression) = args.expression {
+            let expressions = if let Some(mut expression) = args.expression {
+                // Parse only the explicit top-level argument. Source data, batch
+                // expressions and pinned acceptance checks keep their old grammar.
+                if let Value::String(text) = &expression
+                    && number(&expression).is_err()
+                {
+                    expression = formula::parse(text, &data)?;
+                }
                 BTreeMap::from([("result".into(), expression)])
             } else {
                 args.expressions
@@ -115,7 +166,11 @@ impl Tool for Calculate {
                     },
                 );
             }
-            let content = json!({"results":results,"source":source}).to_string();
+            let mut output = json!({"results":results,"source":source});
+            if let Some(selection) = selection {
+                output["selection"] = selection;
+            }
+            let content = output.to_string();
             if content.len() > context.max_output_bytes {
                 return Err(Error::new(
                     "calculate_limit",
@@ -125,6 +180,144 @@ impl Tool for Calculate {
             Ok(ToolOutput::success(content))
         })
     }
+}
+
+pub(crate) fn csv_rows(raw: &[u8]) -> Result<Value> {
+    // A short input can expand many times when copying column names into
+    // every record. Bound both the number of cells and the copied names.
+    const MAX_CELLS: usize = 262_144;
+    const MAX_NAMES: usize = 4 * 1024 * 1024;
+    let mut reader = csv::Reader::from_reader(raw);
+    let invalid = |e: csv::Error| Error::new("calculate_csv", e.to_string());
+    let headers = reader.headers().map_err(invalid)?.clone();
+    if headers.len() > MAX_CELLS {
+        return Err(Error::new("calculate_limit", "too many CSV columns"));
+    }
+    if headers.iter().collect::<BTreeSet<_>>().len() != headers.len() {
+        return Err(Error::new("calculate_csv", "duplicate CSV column name"));
+    }
+    let limit = 10_000
+        .min(MAX_CELLS / headers.len().max(1))
+        .min(MAX_NAMES / headers.as_slice().len().max(1));
+    let mut rows = Vec::new();
+    for row in reader.records() {
+        if rows.len() == limit {
+            return Err(Error::new(
+                "calculate_limit",
+                "CSV exceeds 10000 rows, 262144 cells or 4 MiB of expanded column names",
+            ));
+        }
+        let row = row.map_err(invalid)?;
+        rows.push(Value::Object(
+            headers
+                .iter()
+                .zip(row.iter())
+                .map(|(k, v)| (k.to_owned(), json!(v)))
+                .collect(),
+        ));
+    }
+    Ok(Value::Array(rows))
+}
+
+pub(crate) fn validate_selection(
+    filter: &BTreeMap<String, Value>,
+    unique_by: Option<&str>,
+) -> Result<()> {
+    let valid_key = |key: &str| !key.is_empty() && key.len() <= 256;
+    if filter.len() > 8
+        || filter.iter().any(|(name, value)| {
+            !valid_key(name)
+                || !matches!(value, Value::Bool(_) | Value::Number(_) | Value::String(_))
+                || value.as_str().is_some_and(|s| s.len() > 1024)
+        })
+        || unique_by.is_some_and(|name| !valid_key(name))
+    {
+        return Err(Error::new(
+            "calculate_filter",
+            "use up to eight exact scalar fields and a nonempty key column",
+        ));
+    }
+    Ok(())
+}
+
+/// A bounded row selection before arithmetic. Conditions compare literal
+/// fields. Neither keys nor values are expressions or JSON pointers.
+pub(crate) fn select_rows(
+    data: &mut Value,
+    filter: &BTreeMap<String, Value>,
+    unique_by: Option<&str>,
+) -> Result<Value> {
+    validate_selection(filter, unique_by)?;
+    let rows = data.as_array_mut().ok_or_else(|| {
+        Error::new(
+            "calculate_filter",
+            r#"Set path to a CSV or JSON array file. Pass separate arguments, e.g. {"path":"items.json","expression":"sum(cost)","filter":{"active":true},"unique_by":"sku"}."#,
+        )
+    })?;
+    let total = rows.len();
+    if total > 10_000 {
+        return Err(Error::new("calculate_limit", "too many rows"));
+    }
+    let mut matched = 0;
+    let mut seen = BTreeMap::new();
+    for row in std::mem::take(rows) {
+        if !row.is_object() {
+            return Err(Error::new("calculate_filter", "each row must be an object"));
+        }
+        let mut keep = true;
+        for (field, expected) in filter {
+            let value = row.get(field).ok_or_else(|| {
+                if field == "unique_by" {
+                    Error::new("calculate_filter",
+                        r#"No column named unique_by. Put unique_by beside expression and path, outside filter. Example: {"path":"stock.csv","expression":"sum(qty)","unique_by":"lot"}."#)
+                } else {
+                    Error::new("calculate_filter", format!("missing filter field: {field}"))
+                }
+            })?;
+            keep &= value == expected;
+        }
+        if !keep {
+            continue;
+        }
+        matched += 1;
+        if let Some(key) = unique_by {
+            let cell = &row[key];
+            if !(cell.is_i64()
+                || cell.is_u64()
+                || cell
+                    .as_str()
+                    .is_some_and(|s| !s.is_empty() && s.len() <= 1024))
+            {
+                return Err(Error::new(
+                    "calculate_filter",
+                    "unique_by needs a nonempty string or integer key on every selected row",
+                ));
+            }
+            // Encoding keeps an integer distinct from its string spelling.
+            match seen.entry(cell.to_string()) {
+                Entry::Occupied(entry) => {
+                    if rows[*entry.get()] != row {
+                        return Err(Error::new(
+                            "calculate_conflict",
+                            "different rows share a unique_by key; inspect the source",
+                        ));
+                    }
+                    continue;
+                }
+                Entry::Vacant(slot) => {
+                    slot.insert(rows.len());
+                }
+            }
+        }
+        rows.push(row);
+    }
+    if rows.is_empty() {
+        return Err(Error::new(
+            "calculate_filter",
+            "no rows matched; check field names and values. CSV uses strings. For JSON booleans use true or false without quotes. Omit filter to include all rows.",
+        ));
+    }
+    Ok(json!({"total":total,"matched":matched,"used":rows.len()}))
 }
 
 fn spend(fuel: &mut usize) -> Result<()> {
@@ -191,6 +384,78 @@ fn number(value: &Value) -> Result<BigRational> {
     } else {
         BigRational::from_integer(numerator * BigInt::from(10).pow((-scale) as u32))
     })
+}
+
+/// Validate the original bytes before passing an unambiguous Value to a
+/// calculator, a contract check or a native object-valued tool transport.
+/// The regular parser validates syntax, Unicode and depth. In valid JSON each
+/// unquoted colon introduces one member; a duplicate (even an escaped key)
+/// always reduces the number of members in the decoded tree. Check numeric
+/// spellings against the same decimal representation used by `number` too.
+pub(crate) fn checked_json(bytes: &[u8], code: &'static str) -> Result<Value> {
+    fn members(value: &Value) -> usize {
+        match value {
+            Value::Object(map) => map.len() + map.values().map(members).sum::<usize>(),
+            Value::Array(array) => array.iter().map(members).sum(),
+            _ => 0,
+        }
+    }
+    let parsed: Value =
+        serde_json::from_slice(bytes).map_err(|e| Error::new(code, e.to_string()))?;
+    let mut count = 0;
+    let mut iter = bytes.iter().copied().enumerate().peekable();
+    while let Some((start, byte)) = iter.next() {
+        match byte {
+            b'"' => {
+                while let Some((_, ch)) = iter.next() {
+                    match ch {
+                        b'\\' => {
+                            iter.next();
+                        }
+                        b'"' => break,
+                        _ => {}
+                    }
+                }
+            }
+            b':' => count += 1,
+            b'-' | b'0'..=b'9' => {
+                while iter
+                    .next_if(|(_, b)| matches!(b, b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-'))
+                    .is_some()
+                {}
+                let end = iter.peek().map_or(bytes.len(), |(end, _)| *end);
+                let token = &bytes[start..end];
+                // Short integers are already represented exactly by serde_json.
+                if token.len() <= 18 && !token.iter().any(|b| matches!(b, b'e' | b'E' | b'.')) {
+                    continue;
+                }
+                let precision = || {
+                    Error::new(
+                        code,
+                        "JSON number loses precision; use a decimal string for exact data",
+                    )
+                };
+                if token.len() > 2048 {
+                    return Err(precision());
+                }
+                let text = std::str::from_utf8(token).map_err(|_| precision())?;
+                let converted = serde_json::from_str::<Value>(text)
+                    .map_err(|_| precision())?
+                    .to_string();
+                if converted != text
+                    && number(&Value::String(text.into())).map_err(|_| precision())?
+                        != number(&Value::String(converted)).map_err(|_| precision())?
+                {
+                    return Err(precision());
+                }
+            }
+            _ => {}
+        }
+    }
+    if count != members(&parsed) {
+        return Err(Error::new(code, "duplicate JSON field"));
+    }
+    Ok(parsed)
 }
 
 fn select<'a>(
@@ -442,6 +707,179 @@ pub(crate) fn check(expression: &Value, expected: &Value, data: &Value) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn csv_limits_count_expanded_keys_before_allocating_more_rows() {
+        let header = "k".repeat(64 * 1024);
+        let source = format!("{header},field\n{}", "A,1\n".repeat(64));
+        assert_eq!(
+            csv_rows(source.as_bytes()).unwrap_err().code,
+            "calculate_limit"
+        );
+        let rows = csv_rows(b"item,price\n\"a,b\",.5\n").unwrap();
+        assert_eq!(rows, json!([{"item":"a,b","price":".5"}]));
+        assert_eq!(csv_rows(b"a,b\n1\n").unwrap_err().code, "calculate_csv");
+    }
+
+    #[test]
+    fn misplaced_unique_by_is_explained_without_reinterpreting_literal_columns() {
+        let filter = BTreeMap::from([("unique_by".to_owned(), json!("key"))]);
+        let error = select_rows(&mut json!([{"key":1}]), &filter, None).unwrap_err();
+        assert_eq!(error.code, "calculate_filter");
+        assert!(error.message.contains("outside filter"));
+        let mut data = json!([{"unique_by":"key"}, {"unique_by":"other"}]);
+        let selection = select_rows(&mut data, &filter, None).unwrap();
+        assert_eq!(selection, json!({"total":2, "matched":1, "used":1}));
+        assert_eq!(data, json!([{"unique_by":"key"}]));
+    }
+
+    #[test]
+    fn row_selection_keeps_types_and_rejects_ambiguous_input() {
+        let mut data = json!([
+            {"key":1,"region":"A","on":true,"weight":"2.5"},
+            {"key":"1","region":"A","on":true,"weight":"4.5"},
+            {"key":1,"region":"A","on":true,"weight":"2.5"},
+            {"key":1,"region":"B","on":true,"weight":"3.5"},
+            {"key":1,"region":"A","on":"true","weight":"3.5"}
+        ]);
+        let filter = BTreeMap::from([("region".into(), json!("A")), ("on".into(), json!(true))]);
+        let selection = select_rows(&mut data, &filter, Some("key")).unwrap();
+        assert_eq!(selection, json!({"total":5,"matched":3,"used":2}));
+        assert_eq!(data[0]["key"], 1);
+        assert_eq!(data[1]["key"], "1");
+        for (mut rows, filter, key, error) in [
+            (
+                json!([{"k":1,"x":2},{"k":1,"x":3}]),
+                json!({}),
+                Some("k"),
+                "calculate_conflict",
+            ),
+            (json!([{"k":""}]), json!({}), Some("k"), "calculate_filter"),
+            (
+                json!([{"k":null}]),
+                json!({}),
+                Some("k"),
+                "calculate_filter",
+            ),
+            (
+                json!([{"k":123.5}]),
+                json!({}),
+                Some("k"),
+                "calculate_filter",
+            ),
+            (json!([{"k":1}]), json!({"k":"1"}), None, "calculate_filter"),
+            (
+                json!([{"k":1}]),
+                json!({"k":{"op":"add"}}),
+                None,
+                "calculate_filter",
+            ),
+            (json!([{"k":1}]), json!({"x":5}), None, "calculate_filter"),
+            (json!([{"k":1}]), json!({}), Some("x"), "calculate_filter"),
+            (json!({}), json!({}), Some("x"), "calculate_filter"),
+            (
+                Value::Array(vec![json!({"k":7}); 10_001]),
+                json!({}),
+                Some("k"),
+                "calculate_limit",
+            ),
+        ] {
+            let fields = serde_json::from_value(filter).unwrap();
+            assert_eq!(
+                select_rows(&mut rows, &fields, key).unwrap_err().code,
+                error
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn filtered_batches_and_single_formulas_use_the_same_rows() {
+        let dir = tempfile::tempdir().unwrap();
+        let context =
+            ToolContext::new(dir.path(), tokio_util::sync::CancellationToken::new()).unwrap();
+        let source = "lot,city,kg\nA,Riga,1.32\nB,Tallinn,1.76\nC,Riga,3.14\nC,Riga,3.14\n";
+        std::fs::write(dir.path().join("stock.csv"), source).unwrap();
+        for (tool, expr) in [
+            (Calculate::Compact, json!({"expression":"sum(kg)"})),
+            (
+                Calculate::Full,
+                json!({"expressions":{"result":{"op":"sum","args":[{"ref":"/*/kg"}]}}}),
+            ),
+        ] {
+            let mut args = json!({"path":"stock.csv","filter":{"city":"Riga"},"unique_by":"lot"});
+            args.as_object_mut()
+                .unwrap()
+                .extend(expr.as_object().unwrap().clone());
+            let output = tool.execute("test", args, &context).await.unwrap();
+            let receipt: Value = serde_json::from_str(&output.content).unwrap();
+            assert_eq!(
+                receipt["source"]["sha256"],
+                crate::git::digest(source.as_bytes())
+            );
+            assert_eq!(
+                receipt["selection"],
+                json!({"total":4,"matched":3,"used":2})
+            );
+            assert_eq!(receipt["results"]["result"]["value"], "223/50");
+        }
+    }
+
+    #[test]
+    fn file_json_rejects_duplicate_names_and_rounding_during_decode() {
+        for bad in [
+            r#"{"due":0,"due":50.97}"#,
+            r#"[{"due":{"a":5},"d\u0075e":3}]"#,
+            r#"{"due":50.970000000000001}"#,
+            r#"[1e-450]"#,
+            r#"18446744073709551617"#,
+            r#"{"broken":}"#,
+        ] {
+            assert_eq!(
+                checked_json(bad.as_bytes(), "data").unwrap_err().code,
+                "data",
+                "{bad}"
+            );
+        }
+        for valid in [
+            r#"{"due":50.9700,"other":[{"due":5097e-2},-0.0]}"#,
+            // Needs correctly rounded decimal input to preserve its spelling.
+            r#"{"measurement":0.9682656507442321}"#,
+            r#"{"x:y":"0.100000000000000001:\"q\":9\\","ok":true}"#,
+            r#"["18446744073709551617",18446744073709551615,1e+2,-7]"#,
+        ] {
+            assert_eq!(
+                checked_json(valid.as_bytes(), "data").unwrap(),
+                serde_json::from_str::<Value>(valid).unwrap()
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn file_calculations_reject_ambiguous_columns_and_lossy_json() {
+        let dir = tempfile::tempdir().unwrap();
+        let context =
+            ToolContext::new(dir.path(), tokio_util::sync::CancellationToken::new()).unwrap();
+        for (file, data, code) in [
+            ("input.csv", "price,price\n8,9\n", "calculate_csv"),
+            ("input.json", r#"[{"price":6,"price":7}]"#, "calculate_json"),
+            (
+                "input.json",
+                r#"[{"price":1.00000000000000001}]"#,
+                "calculate_json",
+            ),
+        ] {
+            std::fs::write(dir.path().join(file), data).unwrap();
+            let result = Calculate::Compact
+                .execute(
+                    "test",
+                    json!({"path":file,"expression":"sum(price)"}),
+                    &context,
+                )
+                .await;
+            assert_eq!(result.unwrap_err().code, code);
+        }
+    }
+
     #[test]
     fn exact_money_and_half_up_do_not_use_float_arithmetic() {
         let values = evaluate(

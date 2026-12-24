@@ -1,0 +1,96 @@
+{
+  "executable_sha256": "b51cd8aa2260bbab2978f0f447b30b6dcb741a40e0fb43589abdff4b8fc7f43a",
+  "provider": "scripted ollama-flow-controls",
+  "contract_sha256": "cee3ea1b2bcfc62ea0cb4f786f75da5cf744265977f2844ce1e685faf8f27b41",
+  "source_sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+  "program_sha256": "94659adf7118ffe7e6289f204de3359a9fd9d6b7dacd5b2a0efbd91f2cc70898",
+  "extra_program": {
+    "version": 1,
+    "id": "reminder",
+    "required": false,
+    "on": {
+      "type": "after",
+      "milliseconds": 60000
+    },
+    "steps": [
+      {
+        "op": "return",
+        "value": null
+      }
+    ]
+  },
+  "trials": [
+    {
+      "proposal": "A",
+      "exit": 0,
+      "status": "completed",
+      "receipt": "verified",
+      "text": "LOCAL_OK",
+      "controls": [
+        {
+          "name": "flow_cancel",
+          "error": null,
+          "state": "completed",
+          "is_error": false
+        },
+        {
+          "name": "flow_install",
+          "error": null,
+          "state": "completed",
+          "is_error": false
+        },
+        {
+          "name": "flow_cancel",
+          "error": null,
+          "state": "completed",
+          "is_error": false
+        }
+      ],
+      "programs": [
+        "ledger",
+        "reminder",
+        "secondary"
+      ],
+      "instances": {
+        "secondary-1": "ready"
+      },
+      "steps": []
+    },
+    {
+      "proposal": "B",
+      "exit": 0,
+      "status": "completed",
+      "receipt": "verified",
+      "text": "LOCAL_OK",
+      "controls": [
+        {
+          "name": "flow_cancel",
+          "error": null,
+          "state": "completed",
+          "is_error": false
+        },
+        {
+          "name": "flow_install",
+          "error": null,
+          "state": "completed",
+          "is_error": false
+        },
+        {
+          "name": "flow_cancel",
+          "error": null,
+          "state": "completed",
+          "is_error": false
+        }
+      ],
+      "programs": [
+        "ledger",
+        "reminder",
+        "secondary"
+      ],
+      "instances": {
+        "secondary-1": "ready"
+      },
+      "steps": []
+    }
+  ]
+}

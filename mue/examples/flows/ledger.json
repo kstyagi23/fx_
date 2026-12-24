@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "id": "ledger",
+  "required": true,
+  "report": true,
+  "on": {"type": "event", "kind": "agent.completed", "source": "root"},
+  "steps": [
+    {"op": "tool", "name": "task_check", "arguments": {}, "save": "check"},
+    {"op": "assert", "condition": {"op": "eq", "left": {"ref": "vars.check.value.status"}, "right": "verified"}},
+    {"op": "set", "name": "ledger", "value": {"ref": "vars.check.value.artifact_hashes.ledger"}},
+    {"op": "tool", "name": "read_file", "arguments": {"path": "review.json"}, "save": "review"},
+    {"op": "assert", "condition": {"op": "eq", "left": {"ref": "vars.review.ok"}, "right": true}},
+    {
+      "op": "tool", "name": "calculate", "save": "copies",
+      "arguments": {
+        "path": "ledger.csv", "expression": "count(cents)",
+        "filter": {"status": "paid", "id": {"ref": "vars.review.value.duplicate_id"}}
+      }
+    },
+    {
+      "op": "assert", "condition": {"op": "all", "conditions": [
+        {"op": "eq", "left": {"ref": "vars.copies.ok"}, "right": true},
+        {"op": "gt", "left": {"ref": "vars.copies.value.selection.matched"}, "right": 1},
+        {"op": "eq", "left": {"ref": "vars.copies.value.source.sha256"}, "right": {"ref": "vars.ledger.sha256"}}
+      ]}
+    },
+    {
+      "op": "tool", "name": "calculate", "save": "sales",
+      "arguments": {
+        "path": "ledger.csv", "expression": "sum(cents)",
+        "filter": {"status": "paid", "kind": "sale"}, "unique_by": "id"
+      }
+    },
+    {
+      "op": "tool", "name": "calculate", "save": "refunds",
+      "arguments": {
+        "path": "ledger.csv", "expression": "sum(cents)",
+        "filter": {"status": "paid", "kind": "refund"}, "unique_by": "id"
+      }
+    },
+    {
+      "op": "assert", "condition": {"op": "all", "conditions": [
+        {"op": "eq", "left": {"ref": "vars.sales.ok"}, "right": true},
+        {"op": "eq", "left": {"ref": "vars.refunds.ok"}, "right": true},
+        {"op": "eq", "left": {"ref": "vars.sales.value.source.sha256"}, "right": {"ref": "vars.ledger.sha256"}},
+        {"op": "eq", "left": {"ref": "vars.refunds.value.source.sha256"}, "right": {"ref": "vars.ledger.sha256"}},
+        {"op": "eq", "left": {"ref": "vars.sales.value.results.result.denominator"}, "right": "1"},
+        {"op": "eq", "left": {"ref": "vars.refunds.value.results.result.denominator"}, "right": "1"}
+      ]}
+    },
+    {
+      "op": "tool", "name": "calculate", "save": "totals",
+      "arguments": {"expressions": {
+        "net": {"op": "sub", "args": [
+          {"ref": "vars.sales.value.results.result.value"}, {"ref": "vars.refunds.value.results.result.value"}
+        ]},
+        "used": {"op": "add", "args": [
+          {"ref": "vars.sales.value.selection.used"}, {"ref": "vars.refunds.value.selection.used"}
+        ]}
+      }}
+    },
+    {
+      "op": "assert", "condition": {"op": "all", "conditions": [
+        {"op": "eq", "left": {"ref": "vars.totals.ok"}, "right": true},
+        {"op": "eq", "left": {"ref": "vars.totals.value.results.used.value"}, "right": {"ref": "vars.ledger.selection.used"}}
+      ]}
+    },
+    {
+      "op": "return",
+      "value": {
+        "duplicate_id": {"ref": "vars.review.value.duplicate_id"},
+        "source_sha256": {"ref": "vars.ledger.sha256"},
+        "paid_rows": {"ref": "vars.ledger.selection.matched"},
+        "unique_ids": {"ref": "vars.ledger.selection.used"},
+        "sales_cents": {"ref": "vars.sales.value.results.result.value"},
+        "refund_cents": {"ref": "vars.refunds.value.results.result.value"},
+        "net_cents": {"ref": "vars.totals.value.results.net.value"}
+      }
+    }
+  ]
+}

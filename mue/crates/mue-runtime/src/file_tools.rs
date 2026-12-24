@@ -1,4 +1,6 @@
-use crate::{Tool, ToolContext, ToolFuture, ToolRegistry, store::atomic_write};
+use crate::{
+    Tool, ToolContext, ToolFuture, ToolRegistry, store::atomic_write, write_scope::FileWrites,
+};
 use mue_core::{Error, Result, ToolDefinition, ToolOutput};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -14,7 +16,7 @@ const MAX_SCAN: usize = 64 * 1024 * 1024;
 
 pub(crate) fn install(registry: &mut ToolRegistry) -> Result<()> {
     for kind in [Kind::Glob, Kind::Search, Kind::Patch] {
-        registry.register(FileTool(kind))?;
+        registry.register(FileTool(kind, registry.file_writes.clone()))?;
     }
     Ok(())
 }
@@ -22,7 +24,7 @@ pub(crate) fn install(registry: &mut ToolRegistry) -> Result<()> {
 pub(crate) fn definitions() -> Vec<ToolDefinition> {
     [Kind::Glob, Kind::Search, Kind::Patch]
         .into_iter()
-        .map(|kind| FileTool(kind).definition())
+        .map(|kind| FileTool(kind, FileWrites::default()).definition())
         .collect()
 }
 
@@ -32,21 +34,25 @@ enum Kind {
     Search,
     Patch,
 }
-struct FileTool(Kind);
+struct FileTool(Kind, FileWrites);
 
 impl Tool for FileTool {
+    fn strict_json_arguments(&self) -> bool {
+        matches!(self.0, Kind::Patch) && self.1.binding().is_some()
+    }
+
     fn definition(&self) -> ToolDefinition {
         let (name, description, properties, required, writes) = match self.0 {
             Kind::Glob => (
                 "glob_files",
-                "Find workspace files by glob; bounded traversal skips generated and hidden directories by default.",
+                "Find files by name. Set path to the requested directory and pattern to the glob, e.g. path=src, pattern=*.rs. Open returned paths as-is.",
                 json!({"pattern":{"type":"string"},"path":{"type":"string"},"max_results":{"type":"integer","minimum":1,"maximum":200},"hidden":{"type":"boolean"}}),
                 vec!["pattern"],
                 false,
             ),
             Kind::Search => (
                 "search_files",
-                "Search a workspace file or directory with a bounded Rust regex or literal text. Returns paths, line numbers and previews.",
+                "Search file contents. Set path to the given file or directory. Set pattern to the text or Rust regex to find inside it. Returns matching lines.",
                 json!({"pattern":{"type":"string"},"path":{"type":"string"},"include":{"type":"string"},"literal":{"type":"boolean"},"case_sensitive":{"type":"boolean"},"max_results":{"type":"integer","minimum":1,"maximum":200},"hidden":{"type":"boolean"}}),
                 vec!["pattern"],
                 false,
@@ -59,12 +65,16 @@ impl Tool for FileTool {
                 true,
             ),
         };
+        let mut input_schema = json!({"type":"object","properties":properties,"required":required,"additionalProperties":false});
+        if matches!(self.0, Kind::Patch) {
+            self.1.describe(&mut input_schema);
+        }
         ToolDefinition {
             name: name.into(),
             description: description.into(),
             writes,
             idempotent: !writes,
-            input_schema: json!({"type":"object","properties":properties,"required":required,"additionalProperties":false}),
+            input_schema,
         }
     }
     fn execute<'a>(
@@ -75,11 +85,12 @@ impl Tool for FileTool {
     ) -> ToolFuture<'a> {
         let context = context.clone();
         let kind = self.0;
+        let writes = self.1.clone();
         Box::pin(async move {
             tokio::task::spawn_blocking(move || match kind {
                 Kind::Glob => find(input, &context, false),
                 Kind::Search => find(input, &context, true),
-                Kind::Patch => patch(input, &context),
+                Kind::Patch => patch(input, &context, &writes),
             })
             .await
             .map_err(|_| Error::new("file_worker", "file worker stopped"))?
@@ -172,14 +183,17 @@ fn find(input: Value, context: &ToolContext, search: bool) -> Result<ToolOutput>
         if context.cancel.is_cancelled() {
             return Err(Error::new("cancelled", "file search cancelled"));
         }
-        let relative = file
-            .strip_prefix(base)
-            .unwrap_or(&file)
-            .to_string_lossy()
-            .replace('\\', "/");
-        if !glob.is_match(&relative) {
+        // Patterns are relative to the selected search root. A returned path
+        // must work unchanged in the next read_file or edit_file call.
+        if !glob.is_match(file.strip_prefix(base).unwrap_or(&file)) {
             continue;
         }
+        let path = match file.strip_prefix(context.workspace.as_path()) {
+            Ok(relative) => relative
+                .to_string_lossy()
+                .replace(std::path::MAIN_SEPARATOR, "/"),
+            Err(_) => file.to_string_lossy().into_owned(), // --system-paths
+        };
         if let Some(regex) = &regex {
             let size = std::fs::metadata(&file)
                 .map_err(|e| crate::io_error("inspect search file", e))?
@@ -209,12 +223,14 @@ fn find(input: Value, context: &ToolContext, search: bool) -> Result<ToolOutput>
                 if context.cancel.is_cancelled() {
                     return Err(Error::new("cancelled", "file search cancelled"));
                 }
-                if regex.is_match(text) {
+                if let Some(found) = regex.find(text) {
                     if results.len() >= args.max_results {
                         truncated = true;
                         break 'files;
                     }
-                    results.push(json!({"path":relative,"line":line+1,"text":preview(text,512)}));
+                    results.push(
+                        json!({"path":path,"line":line+1,"text":preview(text,found.range(),512)}),
+                    );
                 }
             }
         } else {
@@ -222,7 +238,7 @@ fn find(input: Value, context: &ToolContext, search: bool) -> Result<ToolOutput>
                 truncated = true;
                 break;
             }
-            results.push(json!({"path":relative}));
+            results.push(json!({"path":path}));
         }
     }
     while serde_json::to_vec(&results).map_or(usize::MAX, |v| v.len())
@@ -327,7 +343,7 @@ fn walk(
     Ok((files, limited, skipped))
 }
 
-fn read_bounded(path: &Path) -> Result<Vec<u8>> {
+pub(super) fn read_bounded(path: &Path) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
     std::fs::File::open(path)
         .map_err(|e| crate::io_error("open file", e))?
@@ -340,12 +356,22 @@ fn read_bounded(path: &Path) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-fn preview(text: &str, max: usize) -> &str {
-    let mut end = text.len().min(max);
+pub(super) fn preview(text: &str, found: std::ops::Range<usize>, max: usize) -> &str {
+    // Leave room after the match for the value in a key=value record. A
+    // match late in a long line must not return an unrelated prefix.
+    let before = (max / 4).min(max.saturating_sub(found.len()));
+    let mut start = found
+        .start
+        .saturating_sub(before)
+        .min(text.len().saturating_sub(max));
+    while !text.is_char_boundary(start) {
+        start += 1;
+    }
+    let mut end = (start + max).min(text.len());
     while !text.is_char_boundary(end) {
         end -= 1;
     }
-    &text[..end]
+    &text[start..end]
 }
 
 #[derive(Deserialize)]
@@ -355,10 +381,10 @@ struct Patch {
     patch: String,
 }
 
-fn patch(input: Value, context: &ToolContext) -> Result<ToolOutput> {
+fn patch(input: Value, context: &ToolContext, writes: &FileWrites) -> Result<ToolOutput> {
     let args: Patch =
         serde_json::from_value(input).map_err(|e| Error::new("tool_arguments", e.to_string()))?;
-    let path = context.resolve(&args.path, false)?;
+    let path = writes.resolve(context, &args.path, false)?;
     let bytes = read_bounded(&path)?;
     let original = String::from_utf8(bytes)
         .map_err(|_| Error::new("patch_utf8", "patching requires a UTF-8 file"))?;
@@ -579,6 +605,40 @@ mod tests {
             .0,
             "a\n"
         );
+    }
+
+    #[test]
+    fn scoped_search_results_reopen_from_the_workspace_and_include_late_matches() {
+        let dir = tempfile::tempdir().unwrap();
+        let sub = dir.path().join("logs");
+        std::fs::create_dir(&sub).unwrap();
+        let file = sub.join("events.txt");
+        let text = format!("{}job=paused reason=drain\n", "中".repeat(500));
+        std::fs::write(&file, &text).unwrap();
+        let mut context = ToolContext::new(dir.path(), crate::CancellationToken::new()).unwrap();
+        context.max_output_bytes = 1024;
+        for (input, search) in [
+            (json!({"path":"logs","pattern":"events.*"}), false),
+            (
+                json!({"path":"logs","pattern":"job=","include":"events.txt"}),
+                true,
+            ),
+            (json!({"path":"logs/events.txt","pattern":"job="}), true),
+        ] {
+            let output = find(input, &context, search).unwrap();
+            assert!(output.content.len() <= context.max_output_bytes);
+            let value: Value = serde_json::from_str(&output.content).unwrap();
+            let entry = &value["results"][0];
+            assert_eq!(entry["path"], "logs/events.txt");
+            let resolved = context
+                .resolve(entry["path"].as_str().unwrap(), false)
+                .unwrap();
+            assert_eq!(std::fs::read_to_string(resolved).unwrap(), text);
+            if search {
+                let snippet = entry["text"].as_str().unwrap();
+                assert!(snippet.len() <= 512 && snippet.contains("job=paused reason=drain"));
+            }
+        }
     }
 
     #[tokio::test]

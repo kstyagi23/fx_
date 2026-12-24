@@ -7,6 +7,10 @@ pub const CONTROL_VERSION: u32 = 3;
 pub const MAX_LEVEL: u8 = 4;
 pub const ROOT: &str = "root";
 pub const MAX_TEXT: usize = 64 * 1024;
+// Only the initial task can contain a long user document. Delegation,
+// steering, mailboxes, events and Flow inputs keep their smaller bounds.
+pub const MAX_ROOT_PROMPT_BYTES: usize = 1024 * 1024;
+const ROOT_TASK: &str = "task-1";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -51,6 +55,17 @@ impl Default for RunLimits {
 }
 
 impl RunLimits {
+    pub fn for_slm() -> Self {
+        Self {
+            max_models: 1,
+            max_agents: 4,
+            max_model_requests: 32,
+            max_tokens: 262_144,
+            finalization_requests: 4,
+            ..Self::default()
+        }
+    }
+
     pub fn validate(&self) -> Result<()> {
         if !(1..=256).contains(&self.max_agents)
             || !(1..=4096).contains(&self.max_tasks)
@@ -197,9 +212,9 @@ impl Supervisor {
     ) -> Result<Self> {
         limits.validate()?;
         identifier(&id)?;
-        bounded_text(&prompt)?;
+        bounded_root_prompt(&prompt)?;
         let task = Task {
-            id: "task-1".into(),
+            id: ROOT_TASK.into(),
             prompt,
             owner: ROOT.into(),
             generation: 1,
@@ -310,7 +325,11 @@ impl Supervisor {
             }
         }
         for (id, task) in &self.tasks {
-            bounded_text(&task.prompt)?;
+            if id == ROOT_TASK {
+                bounded_root_prompt(&task.prompt)?;
+            } else {
+                bounded_text(&task.prompt)?;
+            }
             if id != &task.id || task.generation == 0 || !self.agents.contains_key(&task.owner) {
                 return Err(Error::new("run_snapshot", "invalid task identity"));
             }
@@ -655,9 +674,50 @@ pub fn bounded_text(value: &str) -> Result<()> {
     Ok(())
 }
 
+fn bounded_root_prompt(value: &str) -> Result<()> {
+    if value.trim().is_empty() || value.len() > MAX_ROOT_PROMPT_BYTES {
+        return Err(Error::new(
+            "text_limit",
+            "root prompt is empty or exceeds 1 MiB",
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn long_documents_are_confined_to_the_original_task_on_create_and_restore() {
+        let create = |size| {
+            Supervisor::new(
+                "run".into(),
+                "x".repeat(size),
+                BTreeSet::new(),
+                true,
+                RunLimits::default(),
+            )
+        };
+        let mut state = create(MAX_ROOT_PROMPT_BYTES).unwrap();
+        assert_eq!(
+            create(MAX_ROOT_PROMPT_BYTES + 1).unwrap_err().code,
+            "text_limit"
+        );
+        let large = "x".repeat(MAX_TEXT + 1);
+        assert_eq!(
+            state
+                .spawn(ROOT, "long", large.clone(), None, true)
+                .unwrap_err()
+                .code,
+            "text_limit"
+        );
+        let child = state.spawn(ROOT, "ok", "read".into(), None, true).unwrap();
+        let task = state.agents[&child].task.clone();
+        state.validate().unwrap();
+        state.tasks.get_mut(&task).unwrap().prompt = large;
+        assert_eq!(state.validate().unwrap_err().code, "text_limit");
+    }
 
     #[test]
     fn root_budget_counts_reservations_and_unknown_outcomes() {

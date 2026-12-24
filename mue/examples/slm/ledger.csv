@@ -1,0 +1,8 @@
+id,kind,cents,status
+A,sale,6500,paid
+B,sale,1735,paid
+A,sale,6500,paid
+C,sale,3300,void
+D,refund,835,paid
+E,sale,2500,pending
+F,sale,1780,paid

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "ledger",
+      "path": "ledger.csv",
+      "sha256": "0f5d87e7c3f4d335789f8c9504ee2112666c57014493817e47caefef1c332868",
+      "rows": {"format": "csv", "filter": {"status": "paid"}, "unique_by": "id"}
+    },
+    {
+      "id": "review",
+      "path": "review.json",
+      "max_bytes": 256,
+      "json": true,
+      "required_pointers": ["/duplicate_id"]
+    }
+  ],
+  "assertions": [
+    {
+      "op": "eq",
+      "left": {"ref": "artifacts.review"},
+      "right": {"duplicate_id": {"ref": "artifacts.review.duplicate_id"}}
+    }
+  ],
+  "max_repairs": 1
+}

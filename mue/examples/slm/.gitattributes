@@ -1,0 +1,10 @@
+# Preserve the input and contract file hashes, including line endings.
+charges.json text eol=lf
+check-invoice.json text eol=lf
+stock.csv text eol=lf
+check-stock.json text eol=lf
+ledger.csv text eol=lf
+check-ledger.json text eol=lf
+check-ledger-id.json text eol=lf
+check-net.json text eol=lf
+c-api-guide.md text eol=lf

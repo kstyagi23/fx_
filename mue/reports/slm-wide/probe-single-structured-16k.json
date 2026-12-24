@@ -1,0 +1,438 @@
+{
+  "version": 2,
+  "timestamp": "2026-12-22T18:02:56.745751+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "d58927e23b34dcd66ce9c298e42706477314d1a3cff3287f7ae25999dd19592c",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "access": "inline",
+  "size": 16384,
+  "structured": true,
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "16384",
+    "--model-param",
+    "seed=42",
+    "--tools",
+    "none",
+    "--max-steps",
+    "1",
+    "--max-output-tokens",
+    "128",
+    "--retries",
+    "0",
+    "--limit-retries",
+    "0",
+    "--request-timeout-seconds",
+    "300",
+    "--idle-timeout-seconds",
+    "290",
+    "--timeout-seconds",
+    "380",
+    "--compact-percent",
+    "95",
+    "--model-param",
+    "format={\"type\":\"object\",\"properties\":{\"crates\":{\"type\":\"array\",\"items\":{\"type\":\"integer\"}}},\"required\":[\"crates\"],\"additionalProperties\":false}"
+  ],
+  "archive_sha256": "0cc345150d6d06575af2a59a45ebf8d3c9361a90254d0c2d02a624d7e3a27815",
+  "archive_bytes": 41799,
+  "rows": 1044,
+  "cases_sha256": "3bd5c627ae054ae4f11c73f9dcfd96adffacc96859b0e7dd8b36acfcf756c33d",
+  "runner_context_requested": 16384,
+  "warmup_ms": 109,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "early",
+      "depths": [
+        5
+      ],
+      "answer": "846197",
+      "query": "What is the crate number at Depot Juniper? Return JSON with a single key \"crates\": a list of integer crate numbers in the requested order.",
+      "format": "json",
+      "prompt_bytes": 41998,
+      "prompt_sha256": "6292601f0a5021be85313c67d6d7ed38fd3ee7a8ff27bd975994518fc39c7529",
+      "exit_code": 0,
+      "elapsed_ms": 12203,
+      "process": {
+        "peak_rss_bytes": 9809920,
+        "cpu_ms": 31,
+        "samples": 195
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43567
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"crates\": [\n    846197\n  ]\n}",
+        "usage": {
+          "input_tokens": 14714,
+          "output_tokens": 16,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "middle",
+      "depths": [
+        50
+      ],
+      "answer": "854603",
+      "query": "What is the crate number at Depot Aspen? Return JSON with a single key \"crates\": a list of integer crate numbers in the requested order.",
+      "format": "json",
+      "prompt_bytes": 41996,
+      "prompt_sha256": "1ee02ee3f7ba30045ee6068699cfabbccc0b99778f15c951bb9f97be0d4db554",
+      "exit_code": 3,
+      "elapsed_ms": 3954,
+      "process": {
+        "peak_rss_bytes": 9760768,
+        "cpu_ms": 78,
+        "samples": 64
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43565
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "max_steps",
+        "text": "Step allowance exhausted. Completed tool results and partial work are preserved in the checkpoint.",
+        "usage": {
+          "input_tokens": 14714,
+          "output_tokens": 128,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13690
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "error": "",
+      "accepted_usage": {
+        "input_tokens": 14714,
+        "output_tokens": 128,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 13690
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "late",
+      "depths": [
+        95
+      ],
+      "answer": "863942",
+      "query": "What is the crate number at Depot Willow? Return JSON with a single key \"crates\": a list of integer crate numbers in the requested order.",
+      "format": "json",
+      "prompt_bytes": 41997,
+      "prompt_sha256": "1ddb7d1d1cd888bab6dab8f2a95eb0645d8935cd61b4b843ed916c6b4b186797",
+      "exit_code": 3,
+      "elapsed_ms": 3953,
+      "process": {
+        "peak_rss_bytes": 9768960,
+        "cpu_ms": 47,
+        "samples": 64
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43566
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "max_steps",
+        "text": "Step allowance exhausted. Completed tool results and partial work are preserved in the checkpoint.",
+        "usage": {
+          "input_tokens": 14714,
+          "output_tokens": 128,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13690
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "error": "",
+      "accepted_usage": {
+        "input_tokens": 14714,
+        "output_tokens": 128,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 13690
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "combine",
+      "depths": [
+        95,
+        5,
+        50
+      ],
+      "answer": "863942,846197,854603",
+      "query": "Return the crate numbers at depots Willow, Juniper, Aspen in that order. Return JSON with a single key \"crates\": a list of integer crate numbers in the requested order.",
+      "format": "json",
+      "prompt_bytes": 42028,
+      "prompt_sha256": "3d300526cef2348c18213d2bedfc16c669a5093403e1ff1e2b2669a3d76821f4",
+      "exit_code": 0,
+      "elapsed_ms": 1797,
+      "process": {
+        "peak_rss_bytes": 9703424,
+        "cpu_ms": 16,
+        "samples": 29
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43597
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"crates\": [\n    854603,\n    846197,\n    863942\n  ]\n}",
+        "usage": {
+          "input_tokens": 14722,
+          "output_tokens": 26,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13690
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "trace",
+      "depths": [
+        16,
+        68
+      ],
+      "answer": "872051",
+      "query": "Use the dispatch assignment to identify the station for the violet route. What is the crate number at that station? Return JSON with a single key \"crates\": a list of integer crate numbers in the requested order.",
+      "format": "json",
+      "prompt_bytes": 42071,
+      "prompt_sha256": "4ecf45695a8ee9742ed9f50c36313f8eb1dee09d68642682068297430d70d9c7",
+      "exit_code": 3,
+      "elapsed_ms": 4328,
+      "process": {
+        "peak_rss_bytes": 9695232,
+        "cpu_ms": 16,
+        "samples": 69
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43640
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "max_steps",
+        "text": "Step allowance exhausted. Completed tool results and partial work are preserved in the checkpoint.",
+        "usage": {
+          "input_tokens": 14725,
+          "output_tokens": 128,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13698
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "error": "",
+      "accepted_usage": {
+        "input_tokens": 14725,
+        "output_tokens": 128,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 13698
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "inference",
+      "depths": [
+        38
+      ],
+      "answer": "827546",
+      "query": "Which crate holds supplies to fix a flat tire? Return JSON with a single key \"crates\": a list of integer crate numbers in the requested order.",
+      "format": "json",
+      "prompt_bytes": 42002,
+      "prompt_sha256": "850e2162d5f10501738090d286530ae816dc971956f010cfa481a119245d8282",
+      "exit_code": 3,
+      "elapsed_ms": 4032,
+      "process": {
+        "peak_rss_bytes": 9760768,
+        "cpu_ms": 47,
+        "samples": 65
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        43571
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "max_steps",
+        "text": "Step allowance exhausted. Completed tool results and partial work are preserved in the checkpoint.",
+        "usage": {
+          "input_tokens": 14713,
+          "output_tokens": 128,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13701
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "error": "",
+      "accepted_usage": {
+        "input_tokens": 14713,
+        "output_tokens": 128,
+        "reasoning_tokens": null,
+        "cache_read_tokens": 13701
+      },
+      "checks": {
+        "context": true,
+        "completed": false,
+        "evidence": true,
+        "full_input": true,
+        "exact": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "reopen",
+      "depths": [
+        27,
+        79
+      ],
+      "answer": "891354,823745",
+      "after": "late",
+      "query": "From the same inventory, give the crate numbers at station 96814 and station 95741, in that order. Return JSON with a single key \"crates\": a list of integer crate numbers in the requested order.",
+      "format": "json",
+      "prompt_bytes": 194,
+      "prompt_sha256": "e6776feae473627eb221ce2434ac7233a21d73c66f5577656d81ee49cb8449b5",
+      "exit_code": 0,
+      "elapsed_ms": 2015,
+      "process": {
+        "peak_rss_bytes": 9928704,
+        "cpu_ms": 0,
+        "samples": 33
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "request_bytes": [
+        44300
+      ],
+      "omitted_messages": 0,
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\n  \"crates\": [\n    891354,\n    823745\n  ]\n}",
+        "usage": {
+          "input_tokens": 14928,
+          "output_tokens": 21,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 13701
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "source_intact": true,
+      "searches": [],
+      "checks": {
+        "context": true,
+        "completed": true,
+        "evidence": true,
+        "full_input": true,
+        "exact": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 2
+}

@@ -8,7 +8,6 @@ use serde::Deserialize;
 use serde_json::json;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, BufReader};
 
-const MAX_INPUT_BYTES: usize = 256 * 1024;
 const INPUT_QUEUE_LENGTH: usize = 8;
 
 #[derive(Deserialize)]
@@ -24,10 +23,11 @@ enum Input {
 
 pub async fn run(host: &mut Host, shutdown: CancellationToken) -> Result<u8> {
     let (sender, mut receiver) = tokio::sync::mpsc::channel(INPUT_QUEUE_LENGTH);
+    let prompt_bytes = host.engine.config().limits.max_prompt_bytes;
     let reader = tokio::spawn(async move {
         let mut stdin = BufReader::new(tokio::io::stdin());
         loop {
-            let line = match read_line(&mut stdin).await {
+            let line = match read_line(&mut stdin, prompt_bytes).await {
                 Ok(Some(line)) => line,
                 Ok(None) => break,
                 Err(error) => {
@@ -144,7 +144,14 @@ async fn worker_loop(
     }
 }
 
-pub async fn read_line(reader: &mut (impl AsyncBufRead + Unpin)) -> Result<Option<String>> {
+pub async fn read_line(
+    reader: &mut (impl AsyncBufRead + Unpin),
+    prompt_bytes: usize,
+) -> Result<Option<String>> {
+    // Allow JSON framing and common escapes without making queued input
+    // unbounded. The engine independently limits the decoded UTF-8 text.
+    let max_line =
+        (2 * prompt_bytes.min(mue_control::MAX_ROOT_PROMPT_BYTES) + 1024).max(256 * 1024);
     let mut bytes = Vec::new();
     loop {
         let available = reader
@@ -161,7 +168,7 @@ pub async fn read_line(reader: &mut (impl AsyncBufRead + Unpin)) -> Result<Optio
             .iter()
             .position(|&byte| byte == b'\n')
             .map_or(available.len(), |index| index + 1);
-        if bytes.len() + count > MAX_INPUT_BYTES {
+        if bytes.len() + count > max_line {
             return Err(Error::new(
                 "input_limit",
                 "worker input line exceeds its byte limit",
@@ -177,4 +184,41 @@ pub async fn read_line(reader: &mut (impl AsyncBufRead + Unpin)) -> Result<Optio
     String::from_utf8(bytes)
         .map(Some)
         .map_err(|_| Error::new("stdin", "worker input must be UTF-8"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn worker_bounds_escaped_lines_separately_from_decoded_prompts() {
+        for (prompt, bound) in [
+            (65_536, 256 * 1024),
+            (393_216, 2 * 393_216 + 1024),
+            (8 * 1024 * 1024, 2 * 1024 * 1024 + 1024),
+        ] {
+            let line = format!("{}\n", "x".repeat(bound - 1));
+            let input = format!("{line}tail");
+            let mut reader = BufReader::with_capacity(317, input.as_bytes());
+            assert_eq!(
+                read_line(&mut reader, prompt).await.unwrap(),
+                Some(line.clone())
+            );
+            assert_eq!(
+                read_line(&mut reader, prompt).await.unwrap().as_deref(),
+                Some("tail")
+            );
+            assert!(read_line(&mut reader, prompt).await.unwrap().is_none());
+            let extra = format!("x{line}");
+            assert_eq!(
+                read_line(&mut extra.as_bytes(), prompt)
+                    .await
+                    .unwrap_err()
+                    .code,
+                "input_limit"
+            );
+        }
+        let mut bad = &[0xff, b'\n'][..];
+        assert_eq!(read_line(&mut bad, 65_536).await.unwrap_err().code, "stdin");
+    }
 }

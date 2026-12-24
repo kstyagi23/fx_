@@ -1,0 +1,173 @@
+{
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "executable_sha256": "a6214ed3d31525000711a950acf467c0db4253959fd59f89cecea758d31c4d33",
+  "trials": [
+    {
+      "flags": [
+        "ask",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--context-window",
+        "32768",
+        "--tools",
+        "none",
+        "--json",
+        "--ephemeral",
+        "--retries",
+        "0",
+        "--max-steps",
+        "1",
+        "--request-timeout-seconds",
+        "110",
+        "--timeout-seconds",
+        "120",
+        "--model-param",
+        "seed=42",
+        "-"
+      ],
+      "context": 32768,
+      "long_bytes": 108000,
+      "error": "prompt_limit: stdin prompt is too large",
+      "long_exit": 1,
+      "prompt": "Return exactly the word IRIS.",
+      "result": {
+        "elapsed_ms": 9595.4706,
+        "result": {
+          "compactions": 0,
+          "model_steps": 1,
+          "stop_reason": "end_turn",
+          "text": "IRIS",
+          "tool_calls": 0,
+          "usage": {
+            "cache_read_tokens": 0,
+            "input_tokens": 58,
+            "output_tokens": 3,
+            "reasoning_tokens": null
+          }
+        },
+        "session_file": null
+      },
+      "exit_code": 0,
+      "ms": 9625,
+      "runner": {
+        "size_vram": 1294435614,
+        "size": 1294435614,
+        "context_length": 32768
+      },
+      "stderr": ""
+    },
+    {
+      "flags": [
+        "ask",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--context-window",
+        "65536",
+        "--tools",
+        "none",
+        "--json",
+        "--ephemeral",
+        "--retries",
+        "0",
+        "--max-steps",
+        "1",
+        "--request-timeout-seconds",
+        "110",
+        "--timeout-seconds",
+        "120",
+        "--model-param",
+        "seed=42",
+        "-"
+      ],
+      "context": 65536,
+      "long_bytes": 108000,
+      "error": "prompt_limit: stdin prompt is too large",
+      "long_exit": 1,
+      "prompt": "Return exactly the word IRIS.",
+      "result": {
+        "elapsed_ms": 14344.6434,
+        "result": {
+          "compactions": 0,
+          "model_steps": 1,
+          "stop_reason": "end_turn",
+          "text": "IRIS",
+          "tool_calls": 0,
+          "usage": {
+            "cache_read_tokens": 0,
+            "input_tokens": 58,
+            "output_tokens": 3,
+            "reasoning_tokens": null
+          }
+        },
+        "session_file": null
+      },
+      "exit_code": 0,
+      "ms": 14375,
+      "runner": {
+        "size_vram": 1632632831,
+        "size": 1632632831,
+        "context_length": 65536
+      },
+      "stderr": ""
+    },
+    {
+      "flags": [
+        "ask",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--context-window",
+        "131072",
+        "--tools",
+        "none",
+        "--json",
+        "--ephemeral",
+        "--retries",
+        "0",
+        "--max-steps",
+        "1",
+        "--request-timeout-seconds",
+        "110",
+        "--timeout-seconds",
+        "120",
+        "--model-param",
+        "seed=42",
+        "-"
+      ],
+      "context": 131072,
+      "long_bytes": 108000,
+      "error": "prompt_limit: stdin prompt is too large",
+      "long_exit": 1,
+      "prompt": "Return exactly the word IRIS.",
+      "result": {
+        "elapsed_ms": 21091.4648,
+        "result": {
+          "compactions": 0,
+          "model_steps": 1,
+          "stop_reason": "end_turn",
+          "text": "IRIS",
+          "tool_calls": 0,
+          "usage": {
+            "cache_read_tokens": 0,
+            "input_tokens": 58,
+            "output_tokens": 3,
+            "reasoning_tokens": null
+          }
+        },
+        "session_file": null
+      },
+      "exit_code": 0,
+      "ms": 21125,
+      "runner": {
+        "size_vram": 1901068287,
+        "size": 1901068287,
+        "context_length": 131072
+      },
+      "stderr": ""
+    }
+  ]
+}

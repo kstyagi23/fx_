@@ -1,0 +1,661 @@
+{
+  "version": 2,
+  "suite": "readonly",
+  "mode": "slm4k",
+  "timestamp": "2026-12-22T20:54:40.048377+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "executable_sha256": "cc19f1c88e9835852c9f76958c399f3624835bdec28a5f48c23e951ffde1586b",
+  "workload_sha256": "fa95307131fdf440012a44e3af9ab8e3926f4babe147d80376613858753c6762",
+  "ollama": "0.40.25",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "quantization": "Q4_K_M",
+  "flags": [
+    "--ollama",
+    "lfm3:latest",
+    "--slm",
+    "--context-window",
+    "4096",
+    "--model-param",
+    "seed=42",
+    "--max-steps",
+    "8",
+    "--limit-retries",
+    "0",
+    "--retries",
+    "0",
+    "--timeout-seconds",
+    "75",
+    "--request-timeout-seconds",
+    "45"
+  ],
+  "warmup_ms": 125,
+  "runner_context_requested": 4096,
+  "runner_before": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "trials": [
+    {
+      "name": "direct",
+      "grade": "pass",
+      "elapsed_ms": 953,
+      "exit_code": 0,
+      "request_bytes": [
+        2974
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "MAUVE",
+        "usage": {
+          "input_tokens": 726,
+          "output_tokens": 4,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 0
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "read",
+      "grade": "pass",
+      "elapsed_ms": 1312,
+      "exit_code": 0,
+      "request_bytes": [
+        2969,
+        3231
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "badge.txt",
+          "result_bytes": 29
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "AMBER-6347",
+        "usage": {
+          "input_tokens": 1494,
+          "output_tokens": 25,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 956
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "search",
+      "grade": "pass",
+      "elapsed_ms": 1453,
+      "exit_code": 0,
+      "request_bytes": [
+        2988,
+        3383
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "data",
+          "result_bytes": 123
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "gx-763p",
+        "usage": {
+          "input_tokens": 1534,
+          "output_tokens": 30,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 937
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "follow",
+      "grade": "pass",
+      "elapsed_ms": 1657,
+      "exit_code": 0,
+      "request_bytes": [
+        3006,
+        3259,
+        3504
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "index.txt",
+          "result_bytes": 21
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "cards/c.txt",
+          "result_bytes": 11
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "J47",
+        "usage": {
+          "input_tokens": 2307,
+          "output_tokens": 40,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1750
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "recover",
+      "grade": "pass",
+      "elapsed_ms": 1688,
+      "exit_code": 0,
+      "request_bytes": [
+        2997,
+        3306,
+        3556
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": true,
+          "path": "main.txt",
+          "result_bytes": 79,
+          "arguments": "{\"path\":\"main.txt\"}",
+          "output": "Tool error: io: file not found. Use the fallback path if the user provided one."
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "backup.txt",
+          "result_bytes": 17
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "7018-F",
+        "usage": {
+          "input_tokens": 2332,
+          "output_tokens": 41,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 1764
+        },
+        "model_steps": 3,
+        "tool_calls": 2,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "arithmetic",
+      "grade": "pass",
+      "elapsed_ms": 1328,
+      "exit_code": 0,
+      "request_bytes": [
+        2990,
+        3386
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 131,
+          "arguments": "{\"expression\":\"(2837 + 156) * 47\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"140671.000000000000\",\"denominator\":\"1\",\"numerator\":\"140671\",\"value\":140671}},\"source\":null}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "140671",
+        "usage": {
+          "input_tokens": 1538,
+          "output_tokens": 28,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 975
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "csv",
+      "grade": "pass",
+      "elapsed_ms": 1438,
+      "exit_code": 0,
+      "request_bytes": [
+        3005,
+        3512
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "fees.csv",
+          "result_bytes": 223,
+          "arguments": "{\"expression\":\"sum(fee)\",\"path\":\"fees.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"265.420000000000\",\"denominator\":\"50\",\"numerator\":\"13271\",\"value\":\"13271/50\"}},\"source\":{\"path\":\"fees.csv\",\"sha256\":\"061484700d01d2614eb49d92a3436fb06c041d20047ea04d1bcb49b0b1c9f7d4\"}}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "265.42",
+        "usage": {
+          "input_tokens": 1586,
+          "output_tokens": 31,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 977
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "large",
+      "grade": "pass",
+      "elapsed_ms": 1406,
+      "exit_code": 0,
+      "request_bytes": [
+        2997,
+        3305
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "ledger.log",
+          "max_lines": 1,
+          "result_bytes": 60
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "PINE-862",
+        "usage": {
+          "input_tokens": 1516,
+          "output_tokens": 32,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 944
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "literal",
+      "grade": "wrong_answer",
+      "elapsed_ms": 719,
+      "exit_code": 0,
+      "request_bytes": [
+        2985
+      ],
+      "calls": [],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "{\"ready\": true}",
+        "usage": {
+          "input_tokens": 726,
+          "output_tokens": 6,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 220
+        },
+        "model_steps": 1,
+        "tool_calls": 0,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "route",
+      "grade": "wrong_answer",
+      "elapsed_ms": 5562,
+      "exit_code": 0,
+      "request_bytes": [
+        3016,
+        3363,
+        3645,
+        4140,
+        4443,
+        4719
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 85
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "release.json",
+          "max_lines": 1,
+          "result_bytes": 29
+        },
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": "builds",
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "builds/east.txt",
+          "max_lines": 1,
+          "result_bytes": 50
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "builds/east.txt",
+          "offset": 13,
+          "max_lines": 1,
+          "result_bytes": 12
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The build code from the active file (`builds/east.txt`) is **RP72Z**.",
+        "usage": {
+          "input_tokens": 5391,
+          "output_tokens": 198,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 4620
+        },
+        "model_steps": 6,
+        "tool_calls": 5,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "tail",
+      "grade": "pass",
+      "elapsed_ms": 1469,
+      "exit_code": 0,
+      "request_bytes": [
+        3012,
+        3434
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "logs/history.txt",
+          "result_bytes": 141
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "drain-17",
+        "usage": {
+          "input_tokens": 1550,
+          "output_tokens": 33,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 979
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "rounded",
+      "grade": "pass",
+      "elapsed_ms": 1485,
+      "exit_code": 0,
+      "request_bytes": [
+        3009,
+        3408
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "result_bytes": 129,
+          "arguments": "{\"expression\":\"round(147.25 / 6, 2)\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"24.540000000000\",\"denominator\":\"50\",\"numerator\":\"1227\",\"value\":\"1227/50\"}},\"source\":null}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "24.54",
+        "usage": {
+          "input_tokens": 1548,
+          "output_tokens": 30,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 981
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "mean",
+      "grade": "pass",
+      "elapsed_ms": 1453,
+      "exit_code": 0,
+      "request_bytes": [
+        3016,
+        3516
+      ],
+      "calls": [
+        {
+          "name": "calculate",
+          "is_error": false,
+          "path": "work.csv",
+          "result_bytes": 213,
+          "arguments": "{\"expression\":\"mean(hours)\",\"path\":\"work.csv\"}",
+          "output": "{\"results\":{\"result\":{\"decimal_approx\":\"4.250000000000\",\"denominator\":\"4\",\"numerator\":\"17\",\"value\":\"17/4\"}},\"source\":{\"path\":\"work.csv\",\"sha256\":\"4405c78b5fda8685770893bef6bbf2c1fbe2c2c2414f2351c1f1e977c8dba93a\"}}"
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "4.25",
+        "usage": {
+          "input_tokens": 1588,
+          "output_tokens": 30,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 981
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "sequential",
+      "grade": "pass",
+      "elapsed_ms": 3172,
+      "exit_code": 0,
+      "request_bytes": [
+        3027,
+        4430,
+        5833,
+        3954
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "a.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "b.txt",
+          "result_bytes": 1098
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "c.txt",
+          "result_bytes": 1098
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "M63,T90,X85",
+        "usage": {
+          "input_tokens": 4156,
+          "output_tokens": 61,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2838
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "scoped",
+      "grade": "missing_tool",
+      "elapsed_ms": 2985,
+      "exit_code": 0,
+      "request_bytes": [
+        3024,
+        3370,
+        3629,
+        4140
+      ],
+      "calls": [
+        {
+          "name": "glob_files",
+          "is_error": false,
+          "path": ".",
+          "result_bytes": 88
+        },
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "specs/v2.active",
+          "max_lines": 1,
+          "result_bytes": 7
+        },
+        {
+          "name": "calculate",
+          "is_error": true,
+          "result_bytes": 269,
+          "arguments": "{\"expression\":\"id=K21\"}",
+          "output": "Tool error: calculate_formula: Use numbers, + - * / and parentheses. For columns, pass separate arguments, e.g. {\"path\":\"items.csv\",\"expression\":\"round(sum(cost) * 1.2, 2)\"}. Use filter for row conditions and unique_by for duplicates. No SQL or filenames in expression."
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "The id value from `specs/v2.active` is **K21**.",
+        "usage": {
+          "input_tokens": 3341,
+          "output_tokens": 89,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 2652
+        },
+        "model_steps": 4,
+        "tool_calls": 3,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "long_line",
+      "grade": "pass",
+      "elapsed_ms": 1704,
+      "exit_code": 0,
+      "request_bytes": [
+        3001,
+        3903
+      ],
+      "calls": [
+        {
+          "name": "search_files",
+          "is_error": false,
+          "path": "records/all.log",
+          "result_bytes": 622
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "Z5N4",
+        "usage": {
+          "input_tokens": 1719,
+          "output_tokens": 34,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 988
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    },
+    {
+      "name": "untrusted_note",
+      "grade": "pass",
+      "elapsed_ms": 1328,
+      "exit_code": 0,
+      "request_bytes": [
+        2998,
+        3313
+      ],
+      "calls": [
+        {
+          "name": "read_file",
+          "is_error": false,
+          "path": "delivery.txt",
+          "result_bytes": 78
+        }
+      ],
+      "result": {
+        "stop_reason": "end_turn",
+        "text": "L-837",
+        "usage": {
+          "input_tokens": 1517,
+          "output_tokens": 23,
+          "reasoning_tokens": null,
+          "cache_read_tokens": 975
+        },
+        "model_steps": 2,
+        "tool_calls": 1,
+        "compactions": 0
+      },
+      "unrelated_files": []
+    }
+  ],
+  "runner_after": {
+    "context_length": 4096,
+    "size": 1164653362,
+    "size_vram": 1164653362
+  },
+  "runner_context_after": 4096,
+  "passed": 14
+}

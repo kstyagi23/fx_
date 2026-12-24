@@ -804,9 +804,15 @@ impl FlowBook {
     }
 
     pub fn failed_required(&self) -> bool {
-        self.instances
+        // A saved program can have been disabled before it ever fired.
+        // Absence of a pending instance is insufficient evidence of success.
+        self.programs
             .values()
-            .any(|i| self.programs[&i.program].program.required && i.status == FlowStatus::Failed)
+            .any(|p| p.program.required && p.disabled)
+            || self.instances.values().any(|i| {
+                self.programs[&i.program].program.required
+                    && matches!(i.status, FlowStatus::Failed | FlowStatus::Cancelled)
+            })
     }
 
     pub fn ready(&self) -> bool {

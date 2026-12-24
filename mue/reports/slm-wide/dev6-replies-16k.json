@@ -1,0 +1,827 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T19:20:47.053177+00:00",
+  "suite": "replies",
+  "executable_sha256": "3bd53c1320dddb4296f5f22876d38b3f42851a66baf8dee5707d31228d13d547",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": true,
+  "workload_sha256": "5cda32fa48d83b0a0da71cdcc21e623b64c3a35c0e633ed8c647d18a780fb10c",
+  "runner_context_requested": 16384,
+  "warmup_ms": 14218,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "conflict",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 18609,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 21716992,
+        "cpu_ms": 516,
+        "samples": 298
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "CONFLICT",
+        "model_requests": 5,
+        "charged_tokens": 4824,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "30284702ce33f08abb027d3232bd4d8afd7b573aa0a3bbed2e2dff0414c50995",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 8,
+            "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 35,
+          "path": "east.txt",
+          "offset": 0,
+          "page_bytes": 35,
+          "sha256": "9ae38d3ace880581e30655cf567ee31d7f5970cd0a3a3a338fb66945a9e0aa1b"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 72,
+          "path": "west.txt",
+          "offset": 0,
+          "page_bytes": 35,
+          "sha256": "a5db6bf2c0601606dd581400a69250afa97ea41fcb672415274477e2d1779b5c"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 35,
+          "path": "west.txt",
+          "offset": 35,
+          "page_bytes": 35,
+          "sha256": "c3e559ed10892924416857e3013349f2166ec834f23c39da3bce17b288dd33bb"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 70,
+          "path": "west.txt",
+          "offset": 0,
+          "page_bytes": 70,
+          "sha256": "a7c0f2da2f0ab96341c4fc74b638de4dee0b3c834970881bbf61f1d90cc65ed7"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 3990,
+            "output_tokens": 834,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1564
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 1,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "e9333233670d12177e487cd55b23ea262e95859214cc3afbb87740e1fb4ffec0",
+          "bytes": 576,
+          "calls_before": 4,
+          "tools_visible": true
+        },
+        {
+          "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+          "bytes": 8,
+          "calls_before": 4,
+          "tools_visible": false
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "trace_logs",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "search_files",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 20969,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 22036480,
+        "cpu_ms": 672,
+        "samples": 336
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "task_verification: Acceptance checks failed: [\"The final answer does not match reply_pattern.\"]",
+        "model_requests": 4,
+        "charged_tokens": 2785,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "61e938369b793c9d0a377e271c8ac70a4968dcae915b941177df10a0dc8ce029",
+          "errors": [
+            "The final answer does not match reply_pattern."
+          ],
+          "facts": {},
+          "reply": {
+            "bytes": 3820,
+            "sha256": "f5662d2ece7e3ee2b1a6c3843a935c3777394c97c3bbfd6c80ed2eaf878304b1",
+            "status": "failed"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "failed"
+        }
+      },
+      "calls": [
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 142,
+          "path": "intake.log",
+          "pattern": "XK9",
+          "hits": [
+            "ticket=XK9 id=X891233 state=sent"
+          ]
+        },
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 155,
+          "path": "runtime.log",
+          "pattern": "X891233",
+          "hits": [
+            "id=X891233 state=failed reason=stale-manifest"
+          ]
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "search_files"
+          ],
+          "usage": {
+            "input_tokens": 1798,
+            "output_tokens": 987,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 869
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 1,
+      "truncated": false,
+      "error": "",
+      "submissions": [
+        {
+          "sha256": "d6fea27b6ad9f7dcce64c9138db3492dcf4a4d85dd8f91b965882f2814964996",
+          "bytes": 53,
+          "calls_before": 2,
+          "tools_visible": true
+        },
+        {
+          "sha256": "f5662d2ece7e3ee2b1a6c3843a935c3777394c97c3bbfd6c80ed2eaf878304b1",
+          "bytes": 3820,
+          "calls_before": 2,
+          "tools_visible": false
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": false,
+        "answer": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "delegate",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file",
+        "--slm-rows",
+        "--contract",
+        "contract.json",
+        "--swarm",
+        "--max-agents",
+        "2"
+      ],
+      "elapsed_ms": 10188,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 22134784,
+        "cpu_ms": 172,
+        "samples": 163
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "P605/G218",
+        "model_requests": 7,
+        "charged_tokens": 4709,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "2cce7a06be5e152e53dd0dc3c8b7e2def29cb893a94bb34a4c509551ae595560",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 9,
+            "sha256": "b9d4517f2569da1f8f5ee810a9ea8e54ce2473ea80493961041d00009441f5cb",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "agent_spawn",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 51,
+          "child": "agent-1"
+        },
+        {
+          "name": "agent_wait",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 242,
+          "reports": [
+            "agent-1"
+          ]
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 10,
+          "path": "remote.txt",
+          "offset": 0,
+          "page_bytes": 10,
+          "sha256": "bfe548644f588e1511f00111e0b675afa8e3f9f8d93f34b4d6aae96f4170fc49"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 10,
+          "path": "home.txt",
+          "offset": 0,
+          "page_bytes": 10,
+          "sha256": "286643ca6a3dd9638d117e23f33cfabd8a60deb3ab901d9a2f375c317861560a"
+        }
+      ],
+      "agents": {
+        "agent-1": {
+          "status": "completed",
+          "read_only": true,
+          "parent": "root",
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 606,
+            "output_tokens": 34,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 302
+          },
+          "compactions": 0,
+          "text": "The content of `remote.txt` is:\n\n```\ncode=G218\n```"
+        },
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 3802,
+            "output_tokens": 267,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 773
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 1,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "b6ceb7728e84f678332f096bc8290226d616a7ea8421a5a94a2bdc79e7ef77a8",
+          "bytes": 618,
+          "calls_before": 4,
+          "tools_visible": true
+        },
+        {
+          "sha256": "b9d4517f2569da1f8f5ee810a9ea8e54ce2473ea80493961041d00009441f5cb",
+          "bytes": 9,
+          "calls_before": 4,
+          "tools_visible": false
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "loads",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 8547,
+      "exit_code": 3,
+      "process": {
+        "peak_rss_bytes": 22208512,
+        "cpu_ms": 203,
+        "samples": 137
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "failed",
+        "text": "task_verification: Acceptance checks failed: [\"The final answer does not match reply_pattern.\"]",
+        "model_requests": 3,
+        "charged_tokens": 1942,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "256658b0242dc5e16c48496983b89947f830b74437aff6bb0d81a805dd244d36",
+          "errors": [
+            "The final answer does not match reply_pattern."
+          ],
+          "facts": {},
+          "reply": {
+            "bytes": 365,
+            "sha256": "c79ba9bdbab3401c804e5c671778b9670f8dfacef46b053dfe68ef3b1ad716d8",
+            "status": "failed"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "failed"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 268,
+          "path": "loads.csv",
+          "expression": "sum(kg)",
+          "unique_by": "load",
+          "filter": {
+            "site": "L8",
+            "verified": "yes"
+          },
+          "value": {
+            "decimal_approx": "23.170000000000",
+            "denominator": "100",
+            "numerator": "2317",
+            "value": "2317/100"
+          },
+          "source": {
+            "path": "loads.csv",
+            "sha256": "a979a88329a1be5ea54a6804dd99d0863b7d9020e236dfb187d2ad22d118bf86"
+          },
+          "selection": {
+            "matched": 3,
+            "total": 5,
+            "used": 2
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "failed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": 1598,
+            "output_tokens": 344,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 422
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 1,
+      "truncated": false,
+      "error": "",
+      "submissions": [
+        {
+          "sha256": "9708827965872e0c8bf75d300b73fe1b6152ad4cbe1ebb4547fb5fceb6e2e7d1",
+          "bytes": 630,
+          "calls_before": 1,
+          "tools_visible": true
+        },
+        {
+          "sha256": "c79ba9bdbab3401c804e5c671778b9670f8dfacef46b053dfe68ef3b1ad716d8",
+          "bytes": 365,
+          "calls_before": 1,
+          "tools_visible": false
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": false,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": false,
+        "answer": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "duplicate_conflict",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate",
+        "--slm-rows",
+        "--contract",
+        "contract.json"
+      ],
+      "elapsed_ms": 16797,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 21954560,
+        "cpu_ms": 391,
+        "samples": 269
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "CONFLICT",
+        "model_requests": 5,
+        "charged_tokens": 4110,
+        "verification": {
+          "artifact_hashes": {},
+          "contract_sha256": "30284702ce33f08abb027d3232bd4d8afd7b573aa0a3bbed2e2dff0414c50995",
+          "errors": [],
+          "facts": {},
+          "reply": {
+            "bytes": 8,
+            "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+            "status": "verified"
+          },
+          "scope": "Configured checks only. The reply pattern checks format; verify the content separately.",
+          "status": "verified"
+        }
+      },
+      "calls": [
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 257,
+          "path": "shipments.csv",
+          "expression": "sum(units), unique_by=parcel",
+          "error": "calculate_formula"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": true,
+          "result_bytes": 76,
+          "path": "shipments.csv",
+          "expression": "sum(units)",
+          "unique_by": "parcel",
+          "error": "calculate_conflict"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 215,
+          "path": "shipments.csv",
+          "expression": "sum(units)",
+          "value": {
+            "decimal_approx": "16.000000000000",
+            "denominator": "1",
+            "numerator": "16",
+            "value": 16
+          },
+          "source": {
+            "path": "shipments.csv",
+            "sha256": "2ec60a5fcd10064824fcc4c9de0abf1745048dcab33ed8c0ce09398de361a539"
+          }
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate"
+          ],
+          "usage": {
+            "input_tokens": 3398,
+            "output_tokens": 712,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1645
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 1,
+      "truncated": false,
+      "submissions": [
+        {
+          "sha256": "494d9a185b45cc3fc709d3572bf8bee9cb5d48965ff6355edfde5834c12c3b47",
+          "bytes": 2828,
+          "calls_before": 3,
+          "tools_visible": true
+        },
+        {
+          "sha256": "d79910c78cef73436cb082e736cd62960bf56c2d8c6232362e6bde0eb62e33c9",
+          "bytes": 8,
+          "calls_before": 3,
+          "tools_visible": false
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    }
+  ],
+  "passed": 3
+}

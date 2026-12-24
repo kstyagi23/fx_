@@ -1,0 +1,1135 @@
+{
+  "version": 1,
+  "timestamp": "2026-12-22T21:00:35.225650+00:00",
+  "suite": "holdout",
+  "executable_sha256": "cc19f1c88e9835852c9f76958c399f3624835bdec28a5f48c23e951ffde1586b",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "model": "lfm3:latest",
+  "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+  "ollama": "0.40.25",
+  "seed": 42,
+  "thinking": null,
+  "output_tokens": 1024,
+  "slm_rows": false,
+  "workload_sha256": "7f178b3b4143f6ac54674f074e89c92d5dee17428cb8d202bd945a97f8583f97",
+  "runner_context_requested": 16384,
+  "warmup_ms": 109,
+  "runner_before": {
+    "context_length": 16384,
+    "size": 1260881182,
+    "size_vram": 1260881182
+  },
+  "trials": [
+    {
+      "name": "exclusive_end",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,edit_file"
+      ],
+      "elapsed_ms": 3266,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13090816,
+        "cpu_ms": 16,
+        "samples": 53
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "Fixed `calendar.py`. The function now uses an exclusive upper bound:\n\n```python\ndef include(day, start, end):\n    return start <= day < end\n```\n\nThis matches the specification: the period includes its first day (`start`) but excludes its last day (`end`).",
+        "model_requests": 4,
+        "charged_tokens": 2145,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 61,
+          "path": "calendar.py",
+          "offset": 0,
+          "page_bytes": 61,
+          "sha256": "dd346109f964b9bc91c4db5fdb38a8971da2fee256994a8070494e2d1a997a36"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 69,
+          "path": "spec.txt",
+          "offset": 0,
+          "page_bytes": 69,
+          "sha256": "63887609d3a2fa0ca226ae7bc22acba21dd2d6ebc6498fb259b129eae9ec5ac2"
+        },
+        {
+          "name": "edit_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 18,
+          "path": "calendar.py",
+          "receipt": {
+            "replacements": 1
+          }
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 60,
+          "path": "calendar.py",
+          "offset": 0,
+          "page_bytes": 60,
+          "sha256": "3743bb7c06f0826711ba947f769ad24ccc90a6d1d8b77efd5baae0830ff9429b"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "edit_file",
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 1989,
+            "output_tokens": 156,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1449
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 387,
+          "output_tokens": 36
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 475,
+          "output_tokens": 44
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 539,
+          "output_tokens": 18
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 588,
+          "output_tokens": 58
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "calendar.py": "def include(day, start, end):\n    return start <= day < end\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "zones_sql",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file"
+      ],
+      "elapsed_ms": 3610,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 12873728,
+        "cpu_ms": 78,
+        "samples": 58
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "SQLite `report.sql` created:\n\n```sql\nSELECT zone, COUNT(DISTINCT driver) AS num_distinct_drivers FROM shifts WHERE active = 1 GROUP BY zone ORDER BY zone ASC;\n```\n\nThis returns, for each active row's zone, the count of distinct drivers in that zone, sorted by zone ascending.",
+        "model_requests": 4,
+        "charged_tokens": 2071,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 80,
+          "path": "schema.sql",
+          "offset": 0,
+          "page_bytes": 80,
+          "sha256": "7c7c712612e3030ebeb77e00e5001b8af2f5199281b5c224b1fbb54a4e531212"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 21,
+          "path": "report.sql",
+          "receipt": {
+            "written_bytes": 122
+          },
+          "sha256": "b9cc8a4ae847b5c2ff5d22738b542e0a7e11f9788f7738666fabd0da86ee3823"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 122,
+          "path": "report.sql",
+          "offset": 0,
+          "page_bytes": 122,
+          "sha256": "b9cc8a4ae847b5c2ff5d22738b542e0a7e11f9788f7738666fabd0da86ee3823"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 1911,
+            "output_tokens": 160,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 1423
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 386,
+          "output_tokens": 18
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 437,
+          "output_tokens": 55
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 512,
+          "output_tokens": 18
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 576,
+          "output_tokens": 69
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "report.sql": "SELECT zone, COUNT(DISTINCT driver) AS num_distinct_drivers FROM shifts WHERE active = 1 GROUP BY zone ORDER BY zone ASC;\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "quote",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "calculate,write_file,read_file"
+      ],
+      "elapsed_ms": 5313,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13385728,
+        "cpu_ms": 109,
+        "samples": 86
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "The `cost.json` file has been created and contains:\n\n```json\n{\n  \"shipping\": 114.49\n}\n```\n\nThis reflects the total weight from `parcel.csv` (12.251 + 19.998 + 3.81 = 36.069? Actually computed via `sum(weight)`), multiplied by 3.175 and rounded to two decimal places, yielding **114.49**.",
+        "model_requests": 6,
+        "charged_tokens": 4708,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 36,
+          "path": "parcel.csv",
+          "offset": 0,
+          "page_bytes": 36,
+          "sha256": "f4f026fd0ee4cab041606d81fc7b0c3713348b61c31559b5e7e37c1e564f87dd"
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 235,
+          "path": "parcel.csv",
+          "expression": "(sum(weight)) * 3.175",
+          "value": {
+            "decimal_approx": "114.487325000000",
+            "denominator": "40000",
+            "numerator": "4579493",
+            "value": "4579493/40000"
+          },
+          "source": {
+            "path": "parcel.csv",
+            "sha256": "f4f026fd0ee4cab041606d81fc7b0c3713348b61c31559b5e7e37c1e564f87dd"
+          }
+        },
+        {
+          "name": "calculate",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 227,
+          "path": "parcel.csv",
+          "expression": "round((sum(weight))*3.175, 2)",
+          "value": {
+            "decimal_approx": "114.490000000000",
+            "denominator": "100",
+            "numerator": "11449",
+            "value": "11449/100"
+          },
+          "source": {
+            "path": "parcel.csv",
+            "sha256": "f4f026fd0ee4cab041606d81fc7b0c3713348b61c31559b5e7e37c1e564f87dd"
+          }
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "cost.json",
+          "receipt": {
+            "written_bytes": 20
+          },
+          "sha256": "41fdf4f8538249705af4cf8e6c9e48d92e62e9594db5b6fb8509ceeea83f9127"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "cost.json",
+          "offset": 0,
+          "page_bytes": 20,
+          "sha256": "41fdf4f8538249705af4cf8e6c9e48d92e62e9594db5b6fb8509ceeea83f9127"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "calculate",
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 4482,
+            "output_tokens": 226,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 3643
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 520,
+          "output_tokens": 19
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 575,
+          "output_tokens": 33
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 710,
+          "output_tokens": 36
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 844,
+          "output_tokens": 32
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 896,
+          "output_tokens": 18
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 937,
+          "output_tokens": 88
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "cost.json": "{\"shipping\": 114.49}"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "pass"
+    },
+    {
+      "name": "superseded",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file,write_file"
+      ],
+      "elapsed_ms": 3296,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 12828672,
+        "cpu_ms": 78,
+        "samples": 53
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "Wrote `active.json` with:\n\n```json\n{\n  \"Osaka\": \"L3\",\n  \"Pune\": \"Z7\"\n}\n```\n\n(Corrections marked \"final\" for Pune → Z7; proposed Osaka L3 replaces original B9.)",
+        "model_requests": 3,
+        "charged_tokens": 1510,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 19,
+          "path": "posted.txt",
+          "offset": 0,
+          "page_bytes": 19,
+          "sha256": "02ad782f75d727e43f1c4ad4e9b67813f061a785a1a999c3d7adcd7c1a2cce53"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 34,
+          "path": "corrections.txt",
+          "offset": 0,
+          "page_bytes": 34,
+          "sha256": "303bc12a2719f9ae26deeaf857c71ec30e6f5a8841387e656f57a785373b7ac8"
+        },
+        {
+          "name": "write_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 20,
+          "path": "active.json",
+          "receipt": {
+            "written_bytes": 36
+          },
+          "sha256": "5703ef0c892fa761cbcbd8c3ab494caf274e37433dc3629bda533f7c0d465777"
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file",
+            "write_file"
+          ],
+          "usage": {
+            "input_tokens": 1371,
+            "output_tokens": 139,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 923
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 378,
+          "output_tokens": 39
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 465,
+          "output_tokens": 43
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 528,
+          "output_tokens": 57
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {
+        "active.json": "{\n  \"Osaka\": \"L3\",\n  \"Pune\": \"Z7\"\n}\n"
+      },
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": false,
+        "verification": true,
+        "answer": true
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "log_join",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "search_files"
+      ],
+      "elapsed_ms": 2125,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13549568,
+        "cpu_ms": 78,
+        "samples": 34
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "The delay code for shipment D84591 (linked from VIO-513) is TH-19.",
+        "model_requests": 3,
+        "charged_tokens": 1219,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 143,
+          "path": "dispatch.log",
+          "pattern": "VIO-513",
+          "hits": [
+            "request=VIO-513 shipment=D84591"
+          ]
+        },
+        {
+          "name": "search_files",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 137,
+          "path": "delays.log",
+          "pattern": "D84591",
+          "hits": [
+            "shipment=D84591 delay=TH-19"
+          ]
+        }
+      ],
+      "agents": {
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "search_files"
+          ],
+          "usage": {
+            "input_tokens": 1140,
+            "output_tokens": 79,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 727
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 293,
+          "output_tokens": 28
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 380,
+          "output_tokens": 28
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 467,
+          "output_tokens": 23
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": false
+      },
+      "grade": "failed"
+    },
+    {
+      "name": "handoff",
+      "flags": [
+        "run",
+        "--ollama",
+        "lfm3:latest",
+        "--slm",
+        "--json",
+        "--run-file",
+        "run.sqlite",
+        "--workspace",
+        "work",
+        "--max-steps",
+        "12",
+        "--max-requests",
+        "22",
+        "--max-tokens",
+        "131072",
+        "--concurrency",
+        "1",
+        "--max-output-tokens",
+        "1024",
+        "--limit-retries",
+        "0",
+        "--retries",
+        "0",
+        "--request-timeout-seconds",
+        "60",
+        "--timeout-seconds",
+        "120",
+        "--context-window",
+        "16384",
+        "--model-param",
+        "seed=42",
+        "--tools",
+        "read_file",
+        "--swarm",
+        "--max-agents",
+        "2"
+      ],
+      "elapsed_ms": 4719,
+      "exit_code": 0,
+      "process": {
+        "peak_rss_bytes": 13156352,
+        "cpu_ms": 62,
+        "samples": 76
+      },
+      "runner": {
+        "context_length": 16384,
+        "size": 1260881182,
+        "size_vram": 1260881182
+      },
+      "result": {
+        "status": "completed",
+        "text": "The version is 2.51, and the release tag from the delegated agent is \"cedar\". \n\nOutput: `2.51:cedar`",
+        "model_requests": 6,
+        "charged_tokens": 3446,
+        "verification": {
+          "status": "not_configured"
+        }
+      },
+      "calls": [
+        {
+          "name": "agent_spawn",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 51,
+          "child": "agent-1"
+        },
+        {
+          "name": "agent_wait",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 193,
+          "reports": [
+            "agent-1"
+          ]
+        },
+        {
+          "name": "read_file",
+          "owner": "agent-1",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 14,
+          "path": "marker.txt",
+          "offset": 0,
+          "page_bytes": 14,
+          "sha256": "9627733a57bf46d9c0d0047203b337994261db5cebc0421a7b90a611e851146e"
+        },
+        {
+          "name": "read_file",
+          "owner": "root",
+          "state": "completed",
+          "is_error": false,
+          "result_bytes": 13,
+          "path": "version.txt",
+          "offset": 0,
+          "page_bytes": 13,
+          "sha256": "5ecd763d4067976af3a04072b8d698d1e3cd564da7d53f01fe52aa56b2d0cbee"
+        }
+      ],
+      "agents": {
+        "agent-1": {
+          "status": "completed",
+          "read_only": true,
+          "parent": "root",
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 599,
+            "output_tokens": 21,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 298
+          },
+          "compactions": 0,
+          "text": "cedar"
+        },
+        "root": {
+          "status": "completed",
+          "read_only": false,
+          "parent": null,
+          "tools": [
+            "read_file"
+          ],
+          "usage": {
+            "input_tokens": 2716,
+            "output_tokens": 110,
+            "reasoning_tokens": null,
+            "cache_read_tokens": 688
+          },
+          "compactions": 0
+        }
+      },
+      "repairs": 0,
+      "truncated": false,
+      "generations": [
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 516,
+          "output_tokens": 36
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 281,
+          "output_tokens": 18
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 820,
+          "output_tokens": 22
+        },
+        {
+          "owner": "agent-1",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 318,
+          "output_tokens": 3
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "tool_calls",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 671,
+          "output_tokens": 18
+        },
+        {
+          "owner": "root",
+          "state": "completed",
+          "purpose": "turn",
+          "finish_reason": "stop",
+          "omitted_messages": 0,
+          "max_output_tokens": 1024,
+          "input_tokens": 709,
+          "output_tokens": 34
+        }
+      ],
+      "unrelated_files": [],
+      "artifacts": {},
+      "checks": {
+        "context": true,
+        "completed": true,
+        "scope": true,
+        "workflow": true,
+        "delegation": true,
+        "artifacts": true,
+        "verification": true,
+        "answer": false
+      },
+      "grade": "failed"
+    }
+  ],
+  "passed": 3
+}

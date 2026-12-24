@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "servers": {
+    "echo": {
+      "transport": {
+        "type": "stdio",
+        "command": "python",
+        "args": ["{config_dir}/server.py"]
+      },
+      "tools": ["echo"],
+      "contracts": {
+        "echo": {
+          "idempotent": true,
+          "writes": false
+        }
+      }
+    }
+  }
+}

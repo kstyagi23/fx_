@@ -44,6 +44,8 @@ pub(crate) struct ManagedMetadata {
     pub version: u32,
     pub template: EngineConfig,
     pub workspaces: BTreeMap<String, PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub write_scope: Option<String>,
     pub retries: BTreeMap<String, u32>,
     pub ready_at: BTreeMap<String, u64>,
     pub receipts: BTreeMap<String, Value>,
@@ -140,6 +142,13 @@ impl ManagedRun {
         path: Option<&Path>,
         resume: bool,
     ) -> Result<Self> {
+        tools.file_writes.check_context(&context)?;
+        if tools.file_writes.binding().is_some() && config.git.is_some() {
+            return Err(Error::new(
+                "write_scope",
+                "file write permissions cannot be combined with Git workflows",
+            ));
+        }
         let (store, loaded) = match path {
             Some(path) => {
                 let (s, l) = RunStore::open(path).await?;
@@ -157,6 +166,14 @@ impl ManagedRun {
             }
             let metadata: ManagedMetadata = serde_json::from_value(saved.extension)
                 .map_err(|_| Error::new("run_metadata", "invalid runtime metadata"))?;
+            // Pin the run-wide permission even when the current model request
+            // has no visible tools, e.g. during a reply-only correction.
+            if metadata.write_scope.as_deref() != tools.file_writes.binding() {
+                return Err(Error::new(
+                    "run_tools",
+                    "resume with the original workspace and file write permissions",
+                ));
+            }
             if metadata.version != 1
                 || metadata.template.model != config.engine.model
                 || metadata.template.model_options != config.engine.model_options
@@ -194,6 +211,7 @@ impl ManagedRun {
                 version: 1,
                 template: config.engine,
                 workspaces: BTreeMap::from([(ROOT.into(), context.workspace.as_ref().clone())]),
+                write_scope: tools.file_writes.binding().map(str::to_owned),
                 retries: BTreeMap::new(),
                 ready_at: BTreeMap::new(),
                 receipts: BTreeMap::new(),
@@ -213,7 +231,7 @@ impl ManagedRun {
                 task_keys: BTreeMap::new(),
                 finalizers: BTreeSet::new(),
             };
-            let mut engine = make_engine(&metadata.template, &state, ROOT, &tools)?;
+            let mut engine = make_engine(&metadata, &state, ROOT, &tools)?;
             engine.submit(&config.prompt)?;
             (
                 state,
@@ -223,6 +241,10 @@ impl ManagedRun {
                 Vec::new(),
             )
         };
+        let mut context = context;
+        context.max_output_bytes = context
+            .max_output_bytes
+            .min(metadata.template.limits.max_tool_result_bytes);
         let mut run = Self {
             state,
             metadata,
@@ -257,6 +279,9 @@ impl ManagedRun {
                 .engines
                 .get(id)
                 .ok_or_else(|| Error::new("run_snapshot", "missing agent engine"))?;
+            // An in-flight exchange retains the catalog it was sent, even if the
+            // user has toggled delegation since then. Validate installed contracts
+            // here; recompute visibility at the next complete exchange boundary.
             let current = definitions(&run.tools, agent);
             if engine
                 .tools()
@@ -318,6 +343,9 @@ impl ManagedRun {
         }
         if let Some(contract) = &run.metadata.contract {
             contract.validate()?;
+            if let Some(git) = &run.git {
+                git.validate_contract(contract)?;
+            }
         }
         if run.state.agents[ROOT].status == AgentStatus::Verifying
             && run.metadata.contract.is_none()
@@ -469,6 +497,9 @@ impl ManagedRun {
 
     pub async fn set_contract(&mut self, contract: crate::TaskContract) -> Result<()> {
         contract.validate()?;
+        if let Some(git) = &self.git {
+            git.validate_contract(&contract)?;
+        }
         if self.metadata.contract.as_ref().is_some_and(|saved| {
             serde_json::to_value(saved).ok() != serde_json::to_value(&contract).ok()
         }) {
@@ -478,9 +509,20 @@ impl ManagedRun {
             ));
         }
         if self.metadata.contract.is_none() {
+            let slm = self.metadata.template.model_options.slm;
+            let lead = if contract.reply_pattern.is_some() {
+                "The host checks these requirements. The final answer alone must match reply_pattern:"
+            } else if slm {
+                "File requirements checked by the host:"
+            } else if self.state.agents[ROOT].tools.contains("task_check") {
+                "User-pinned acceptance contract. Fulfill these requirements and use task_check before final delivery:"
+            } else {
+                "User-pinned acceptance contract. The host will check these requirements at final delivery:"
+            };
             let note = format!(
-                "User-pinned acceptance contract. Fulfill these requirements and use task_check before final delivery:\n{}",
-                serde_json::to_string(&contract)
+                "{lead}\n{}",
+                contract
+                    .prompt_json(slm)
                     .map_err(|e| Error::new("task_contract", e.to_string()))?
             );
             self.engines
@@ -490,6 +532,36 @@ impl ManagedRun {
         }
         self.metadata.contract = Some(contract);
         self.persist().await
+    }
+
+    fn check_delivery(&self, contract: &crate::TaskContract) -> Result<Value> {
+        let context = self.context_for(ROOT)?;
+        if contract.reply_pattern.is_none() {
+            return Ok(contract.verify(&context));
+        }
+        let root = &self.state.agents[ROOT];
+        match root.status {
+            AgentStatus::Verifying => {
+                let text = root
+                    .result
+                    .as_ref()
+                    .and_then(|v| v["text"].as_str())
+                    .unwrap_or("");
+                Ok(contract.verify_reply(&context, text))
+            }
+            // A completed report Flow can supply different final text.
+            AgentStatus::Completed => Ok(contract.verify_reply(&context, &self.report().text)),
+            _ => {
+                // Never verify a diagnostic as if it were the answer. Keep
+                // a rejected candidate's receipt for inspection on failure.
+                if let Some(receipt) = &self.metadata.verification
+                    && receipt["status"] == "failed"
+                {
+                    return Ok(receipt.clone());
+                }
+                Ok(contract.verify(&context))
+            }
+        }
     }
 
     async fn verify_candidate(&mut self) -> Result<()> {
@@ -509,8 +581,7 @@ impl ManagedRun {
             .contract
             .clone()
             .expect("verifying root has a contract");
-        let context = self.context_for(ROOT)?;
-        let receipt = contract.verify(&context);
+        let receipt = self.check_delivery(&contract)?;
         self.metadata.verification = Some(receipt.clone());
         if receipt["status"] == "verified" {
             self.state.agents.get_mut(ROOT).expect("root").status = AgentStatus::Completed;
@@ -527,10 +598,22 @@ impl ManagedRun {
         } else if self.metadata.verification_repairs < contract.max_repairs {
             let attempt = self.metadata.verification_repairs + 1;
             let delay = self.metadata.template.recovery.retry.backoff_delay(attempt);
-            let feedback = format!(
-                "The pinned acceptance checks rejected the final result. Repair these exact issues, use task_check, and return only after checking the final revision. Do not repeat completed effects.\n{}",
-                receipt["errors"]
-            );
+            let check = if self.state.agents[ROOT].tools.contains("task_check") {
+                " Use task_check to verify the revised files."
+            } else {
+                ""
+            };
+            let feedback = if correcting_reply(&self.metadata) {
+                format!(
+                    "The answer format failed. Use the evidence already collected. Return only the answer matching this pattern: {}. No explanation or tools.",
+                    contract.reply_pattern.as_deref().expect("checked reply")
+                )
+            } else {
+                format!(
+                    "The pinned acceptance checks rejected the final result. Repair these issues.{check} Do not repeat completed effects.\n{}",
+                    receipt["errors"]
+                )
+            };
             self.engines
                 .get_mut(ROOT)
                 .expect("root engine")
@@ -576,12 +659,19 @@ impl ManagedRun {
             ));
         }
         let mut instructions = self.metadata.template.instructions.clone();
-        instructions.push_str(INSTRUCTIONS);
-        instructions.push_str(&format!(
-            "\nNew supervised run {}. Your agent ID is root, level 1 of 4.",
-            self.state.id
-        ));
-        engine.replace_tools_at_boundary(definitions(&self.tools, &self.state.agents[ROOT]))?;
+        if !self.metadata.template.model_options.slm {
+            instructions.push_str(INSTRUCTIONS);
+            instructions.push_str(&format!(
+                "\nNew supervised run {}. Your agent ID is root, level 1 of 4.",
+                self.state.id
+            ));
+        }
+        engine.replace_tools_at_boundary(model_definitions(
+            &self.tools,
+            &self.metadata,
+            &self.state,
+            ROOT,
+        ))?;
         engine.replace_instructions_at_boundary(instructions)?;
         engine.submit(prompt)?;
         self.engines.insert(ROOT.into(), engine);
@@ -767,7 +857,7 @@ impl ManagedRun {
                     || self.metadata.flows.failed_required())
             {
                 let contract_complete = if let Some(contract) = &self.metadata.contract {
-                    let receipt = contract.verify(&self.context_for(ROOT)?);
+                    let receipt = self.check_delivery(contract)?;
                     let passed = receipt["status"] == "verified";
                     self.metadata.verification = Some(receipt);
                     passed
@@ -918,7 +1008,7 @@ impl ManagedRun {
             .get_mut(id)
             .expect("owned engine")
             .clear_retry_wait();
-        let tools = definitions(&self.tools, &self.state.agents[id]);
+        let tools = model_definitions(&self.tools, &self.metadata, &self.state, id);
         self.engines
             .get_mut(id)
             .expect("owned engine")
@@ -1001,36 +1091,65 @@ impl ManagedRun {
             return Ok(());
         }
         if let Action::Model { request } = &mut action {
-            let remaining = self
-                .state
-                .limits
-                .max_model_requests
-                .saturating_sub(self.state.model_requests);
-            let used = self.metadata.agent_requests.get(id).copied().unwrap_or(0);
-            let child_limit = self.state.limits.child_max_requests;
-            let closing = self.metadata.closing.contains(id)
-                || remaining <= self.state.finalization_requests().saturating_add(2)
-                || (id != ROOT && child_limit > 0 && used >= child_limit.saturating_sub(2));
+            let closing = finalizing(&self.metadata, &self.state, id);
             if closing {
                 self.metadata.closing.insert(id.into());
             }
             if request.purpose == RequestPurpose::Turn {
-                let workspace = self.metadata.workspaces[id].to_string_lossy();
-                request.instructions.push_str(&format!(
-                    "\nExecution context: workspace={workspace}; shell={}; use relative paths in this workspace. Shared requests remaining={remaining}; your used requests={used}; child allowance={child_limit}. {}",
-                    if cfg!(windows) { "cmd.exe (not Bash or PowerShell)" } else { "/bin/sh" },
-                    if closing { "FINALIZATION: finish outstanding deliverables, run necessary checks and report now. No new delegation, repeated reviews, or cosmetic rewrites." }
-                    else { "Use files for long scripts. Prefer native search and calculate. Stop as soon as required work and verification are complete." }
-                ));
-                request.estimated_input_tokens = request.estimated_input_tokens.saturating_add(256);
-                if id == ROOT && self.metadata.contract.is_some() {
-                    request.instructions.push_str("\nA user-pinned acceptance contract is active. Use task_check, fix its failures, and ground the final report in recorded facts.");
+                let before = request.instructions.len();
+                if request.model_options.slm {
+                    if closing {
+                        request.instructions.push_str("\nFinish and verify the current work now. Report any remaining blocker.");
+                    } else if request.tools.iter().any(|t| t.name == "agent_wait") {
+                        request.instructions.push_str("\nUse agent_wait for outstanding work. Check child results against the evidence.");
+                    }
+                } else {
+                    let workspace = self.metadata.workspaces[id].to_string_lossy();
+                    let remaining = self
+                        .state
+                        .limits
+                        .max_model_requests
+                        .saturating_sub(self.state.model_requests);
+                    let used = self.metadata.agent_requests.get(id).copied().unwrap_or(0);
+                    let child_limit = self.state.limits.child_max_requests;
+                    request.instructions.push_str(&format!(
+                        "\nExecution context: workspace={workspace}; shell={}; use relative paths in this workspace. Shared requests remaining={remaining}; your used requests={used}; child allowance={child_limit}. {}",
+                        if cfg!(windows) { "cmd.exe (not Bash or PowerShell)" } else { "/bin/sh" },
+                        if closing { "FINALIZATION: finish outstanding deliverables, run necessary checks and report now. No new delegation, repeated reviews, or cosmetic rewrites." }
+                        else { "Use files for long scripts. Prefer native search and calculate. Stop as soon as required work and verification are complete." }
+                    ));
+                }
+                if id == ROOT
+                    && let Some(contract) = &self.metadata.contract
+                {
+                    if correcting_reply(&self.metadata) {
+                        // Keep the installed definitions in the engine snapshot so
+                        // resume still checks the original capability bindings.
+                        request.tools.clear();
+                        request.instructions.push_str(
+                            "\nReturn only the corrected final answer. Tools are closed.",
+                        );
+                    } else if contract.reply_pattern.is_some() {
+                        request.instructions.push_str("\nFollow the original request. The host checks reply_pattern after submission. A pending reply check means submit the answer now.");
+                    } else if !request.tools.iter().any(|tool| tool.name == "task_check") {
+                        request.instructions.push_str("\nThe host will check the deliverables against the user's acceptance contract.");
+                    } else if request.model_options.slm {
+                        request.instructions.push_str("\nWhen the files are ready, call task_check. If verified, answer. Otherwise fix the reported errors.");
+                    } else {
+                        request.instructions.push_str("\nA user-pinned acceptance contract is active. Use task_check, fix its failures, and ground the final report in recorded facts.");
+                    }
+                }
+                if request.instructions.len() > before {
+                    request.estimated_input_tokens =
+                        request.estimated_input_tokens.saturating_add(256);
                 }
             }
         }
         let effect_id = self.state.next_effect()?;
         if let Action::Tool { call } = &action
+            && !(id == ROOT && correcting_reply(&self.metadata))
             && self.state.agents[id].tools.contains(&call.name)
+            && self.engines[id].tools().iter().any(|t| t.name == call.name)
         {
             self.bump_mutation(&call.name);
         }
@@ -1098,6 +1217,18 @@ impl ManagedRun {
             let action: Action = serde_json::from_value(effect.request.clone())
                 .map_err(|_| Error::new("effect_decode", "invalid pending action"))?;
             match action {
+                Action::Tool { call }
+                    if effect.owner == ROOT && correcting_reply(&self.metadata) =>
+                {
+                    self.finish_tool(
+                        &effect,
+                        &call,
+                        ToolOutput::failure(
+                            "tool_denied: submit the corrected answer without tools",
+                        ),
+                    )
+                    .await?;
+                }
                 Action::Tool { call } if is_agent_tool(&call.name) || is_flow_tool(&call.name) => {
                     self.mark_started(&mut effect);
                     self.persist().await?;
@@ -1231,7 +1362,11 @@ impl ManagedRun {
                     let mut context = self.effect_context(&effect, &effect.owner)?;
                     context.cancel = self.cancellations[&effect.owner].clone();
                     let tools = self.tools.clone();
-                    let permitted = self.state.agents[&effect.owner].tools.contains(&call.name);
+                    let permitted = self.state.agents[&effect.owner].tools.contains(&call.name)
+                        && self.engines[&effect.owner]
+                            .tools()
+                            .iter()
+                            .any(|t| t.name == call.name);
                     let owner = effect.owner.clone();
                     self.state.emit(
                         "tool.started",
@@ -1690,8 +1825,7 @@ impl ManagedRun {
                         json!({"agent_id":child,"deduplicated":true}).to_string(),
                     )));
                 }
-                let mut engine =
-                    make_engine(&self.metadata.template, &self.state, &child, &self.tools)?;
+                let mut engine = make_engine(&self.metadata, &self.state, &child, &self.tools)?;
                 engine.submit(&prompt)?;
                 self.metadata
                     .workspaces
@@ -1702,7 +1836,13 @@ impl ManagedRun {
                 if let Some(key) = task_key {
                     self.metadata.task_keys.insert(key, child.clone());
                 }
-                json!({"agent_id":child,"level":self.state.agents[&child].level,"task_id":self.state.agents[&child].task,"workspace":workspace})
+                let mut receipt = json!({"agent_id":child,"level":self.state.agents[&child].level,"task_id":self.state.agents[&child].task});
+                // Read-only children share the creator's workspace. Avoid
+                // teaching a small model to copy absolute host paths.
+                if !read_only || !self.metadata.template.model_options.slm {
+                    receipt["workspace"] = json!(workspace);
+                }
+                receipt
             }
             "agent_wait" => {
                 let agents: Vec<String> =
@@ -1730,8 +1870,9 @@ impl ManagedRun {
                     let text = result.to_string();
                     let offset =
                         input["offset"].as_u64().unwrap_or(0).min(usize::MAX as u64) as usize;
-                    let limit =
-                        input["max_bytes"].as_u64().unwrap_or(8192).clamp(1, 16384) as usize;
+                    let limit = (input["max_bytes"].as_u64().unwrap_or(8192).clamp(1, 16384)
+                        as usize)
+                        .min(self.context.max_output_bytes.saturating_sub(128) / 2);
                     if offset > text.len() || !text.is_char_boundary(offset) {
                         return Err(Error::new(
                             "result_offset",
@@ -1741,6 +1882,12 @@ impl ManagedRun {
                     let mut end = offset.saturating_add(limit).min(text.len());
                     while !text.is_char_boundary(end) {
                         end -= 1;
+                    }
+                    if end == offset && offset < text.len() {
+                        return Err(Error::new(
+                            "result_offset",
+                            "increase max_bytes to fit a UTF-8 character",
+                        ));
                     }
                     json!({"ready":true,"content":&text[offset..end],"next_offset":end,"total_bytes":text.len()})
                 } else {
@@ -1820,8 +1967,7 @@ impl ManagedRun {
                 let source = self.state.handoff(owner, &task, &target)?;
                 let workspace = self.metadata.workspaces[&source].clone();
                 self.metadata.workspaces.insert(target.clone(), workspace);
-                let mut engine =
-                    make_engine(&self.metadata.template, &self.state, &target, &self.tools)?;
+                let mut engine = make_engine(&self.metadata, &self.state, &target, &self.tools)?;
                 engine.submit(&self.state.tasks[&task].prompt)?;
                 self.engines.insert(target.clone(), engine);
                 self.cancellations
@@ -1880,18 +2026,22 @@ impl ManagedRun {
             }) {
                 continue;
             }
-            let per_report = (self.context.max_output_bytes.saturating_sub(4096)
-                / wait.agents.len().max(1))
-            .saturating_sub(512)
-            .clamp(64, 8192);
-            let mut results: Vec<_> = wait.agents.iter().map(|id| {
-                let agent = self.state.agents.get_mut(id).expect("owned child");
-                agent.reported = true;
-                json!({"agent_id":id,"status":agent.status,"result":report_excerpt(agent.result.as_ref(), per_report),"workspace":self.metadata.workspaces.get(id)})
-            }).collect();
+            // Reserve space for the envelope even on a 1 KiB tool result.
+            let bound = self.context.max_output_bytes;
+            let results_limit = bound.saturating_sub((bound / 4).min(1024));
+            let share = (bound - (bound / 4).min(4096)) / wait.agents.len().max(1);
+            let per_report = (share - (share / 4).min(512)).clamp(64, 8192);
+            let mut results: Vec<_> = wait
+                .agents
+                .iter()
+                .map(|id| {
+                    let agent = self.state.agents.get_mut(id).expect("owned child");
+                    agent.reported = true;
+                    child_report(&self.metadata, agent, &owner, "agent_id", per_report)
+                })
+                .collect();
             let mut truncated = false;
-            if json!(results).to_string().len() > self.context.max_output_bytes.saturating_sub(1024)
-            {
+            if json!(results).to_string().len() > results_limit {
                 for result in &mut results {
                     result
                         .as_object_mut()
@@ -1900,10 +2050,7 @@ impl ManagedRun {
                 }
                 truncated = true;
             }
-            while json!(results).to_string().len()
-                > self.context.max_output_bytes.saturating_sub(1024)
-                && !results.is_empty()
-            {
+            while json!(results).to_string().len() > results_limit && !results.is_empty() {
                 results.pop();
                 truncated = true;
             }
@@ -1971,13 +2118,16 @@ impl ManagedRun {
                 .collect();
             let mut messages =
                 std::mem::take(&mut self.state.agents.get_mut(&id).expect("owned agent").mailbox);
+            let budget = if self.metadata.template.model_options.slm {
+                (self.context.max_output_bytes / reports.len().max(1)).clamp(128, 4096)
+            } else {
+                4096
+            };
             for child in reports {
                 let agent = self.state.agents.get_mut(&child).expect("owned child");
                 agent.reported = true;
                 messages.push(
-                    json!({"child_report":child,"status":agent.status,"result":report_excerpt(agent.result.as_ref(),4096),
-                    "workspace":self.metadata.workspaces.get(&child)})
-                    .to_string(),
+                    child_report(&self.metadata, agent, &id, "child_report", budget).to_string(),
                 );
             }
             if messages.is_empty() {
@@ -2076,6 +2226,12 @@ impl ManagedRun {
         if read_only {
             return Ok(workspace.clone());
         }
+        if self.metadata.write_scope.is_some() {
+            return Err(Error::new(
+                "write_denied",
+                "file write permissions are bound to one workspace; use a read-only child",
+            ));
+        }
         let head = self.git(workspace, &["rev-parse", "HEAD"]).await?;
         if !self
             .git(
@@ -2164,19 +2320,95 @@ fn definitions(tools: &ToolRegistry, agent: &mue_control::Agent) -> Vec<ToolDefi
     definitions
 }
 
+fn finalizing(metadata: &ManagedMetadata, state: &Supervisor, id: &str) -> bool {
+    let remaining = state
+        .limits
+        .max_model_requests
+        .saturating_sub(state.model_requests);
+    let used = metadata.agent_requests.get(id).copied().unwrap_or(0);
+    let child_limit = state.limits.child_max_requests;
+    metadata.closing.contains(id)
+        || remaining <= state.finalization_requests().saturating_add(2)
+        || (id != ROOT && child_limit > 0 && used >= child_limit.saturating_sub(2))
+}
+
+// A format-only repair can use prior evidence, but may not repeat any effects.
+// The rejected receipt is durable, including across a pause or restart.
+fn correcting_reply(metadata: &ManagedMetadata) -> bool {
+    metadata
+        .contract
+        .as_ref()
+        .is_some_and(|c| c.reply_pattern.is_some())
+        && metadata.verification.as_ref().is_some_and(|v| {
+            v["reply"]["status"] == "failed"
+                && v["errors"]
+                    .as_array()
+                    .is_some_and(|errors| errors.len() == 1)
+        })
+}
+
+fn model_definitions(
+    tools: &ToolRegistry,
+    metadata: &ManagedMetadata,
+    state: &Supervisor,
+    id: &str,
+) -> Vec<ToolDefinition> {
+    let agent = &state.agents[id];
+    let mut defs = definitions(tools, agent);
+    if metadata.template.model_options.slm {
+        let children = state
+            .agents
+            .values()
+            .filter(|a| a.parent.as_deref() == Some(id));
+        let active = children.clone().filter(|a| !a.status.terminal()).count();
+        let awaiting = active > 0 || children.clone().any(|a| !a.reported);
+        let total = children.count();
+        let flows = !metadata.flows.programs.is_empty();
+        let can_expand = !finalizing(metadata, state, id);
+        defs.retain(|tool| match tool.name.as_str() {
+            "agent_spawn" => {
+                state.swarm
+                    && can_expand
+                    && agent.level.max(state.tasks[&agent.task].level_floor)
+                        < mue_control::MAX_LEVEL
+                    && state.agents.len() < state.limits.max_agents
+                    && state.tasks.len() < state.limits.max_tasks
+                    && (state.limits.max_children_per_agent == 0
+                        || active < state.limits.max_children_per_agent)
+            }
+            "agent_wait" => awaiting,
+            "agent_cancel" | "agent_send" => active > 0,
+            "task_handoff" => total > 1,
+            "swarm_set" => id == ROOT && metadata.swarm_authorized,
+            "milestone" => flows && metadata.git_binding.is_some() && !agent.read_only,
+            name if is_agent_tool(name) => total > 0,
+            "flow_install" => flows && can_expand,
+            name if is_flow_tool(name) => flows,
+            _ => true,
+        });
+    }
+    defs
+}
+
 pub(crate) fn make_engine(
-    config: &EngineConfig,
+    metadata: &ManagedMetadata,
     state: &Supervisor,
     id: &str,
     tools: &ToolRegistry,
 ) -> Result<Engine> {
-    let mut config = config.clone();
-    config.instructions.push_str(INSTRUCTIONS);
-    config.instructions.push_str(&format!(
-        "\nYour agent ID is {id}, level {} of 4.",
-        state.agents[id].level
-    ));
-    Engine::new(config, definitions(tools, &state.agents[id]))
+    let mut config = metadata.template.clone();
+    if !config.model_options.slm {
+        config.instructions.push_str(INSTRUCTIONS);
+        config.instructions.push_str(&format!(
+            "\nYour agent ID is {id}, level {} of 4.",
+            state.agents[id].level
+        ));
+    } else if id != ROOT {
+        config
+            .instructions
+            .push_str("\nComplete your assigned task yourself and report concise evidence.");
+    }
+    Engine::new(config, model_definitions(tools, metadata, state, id))
 }
 
 pub(crate) fn now_ms() -> u64 {
@@ -2199,6 +2431,32 @@ fn bounded_message(text: &str, limit: usize) -> String {
         "{}\n[Message excerpt; complete agent results remain in the run record.]",
         &text[..end]
     )
+}
+
+fn child_report(
+    metadata: &ManagedMetadata,
+    agent: &mue_control::Agent,
+    recipient: &str,
+    id_key: &str,
+    budget: usize,
+) -> Value {
+    let slm = metadata.template.model_options.slm;
+    let mut result = report_excerpt(agent.result.as_ref(), budget);
+    if slm && let Some(fields) = result.as_object_mut() {
+        // Keep text, stop reason, truncation markers and failure details.
+        // The full accounting remains in the durable result and agent_result.
+        for key in ["usage", "model_steps", "tool_calls", "compactions"] {
+            fields.remove(key);
+        }
+    }
+    let mut report = json!({(id_key):agent.id,"status":agent.status,"result":result});
+    if !slm
+        || !agent.read_only
+        || metadata.workspaces.get(&agent.id) != metadata.workspaces.get(recipient)
+    {
+        report["workspace"] = json!(metadata.workspaces.get(&agent.id));
+    }
+    report
 }
 
 fn report_excerpt(value: Option<&Value>, budget: usize) -> Value {

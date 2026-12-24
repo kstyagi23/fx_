@@ -1,7 +1,7 @@
-use crate::{io_error, process::shell_command, store::atomic_write};
+use crate::{io_error, process::shell_command, store::atomic_write, write_scope::FileWrites};
 use futures_util::StreamExt;
 use mue_core::{Error, Result, ToolDefinition, ToolOutput};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -74,9 +74,16 @@ impl ToolContext {
         let resolved = if new_file && !joined.exists() {
             canonical_new_path(&joined)?
         } else {
-            joined
-                .canonicalize()
-                .map_err(|error| io_error("resolve tool path", error))?
+            joined.canonicalize().map_err(|error| {
+                if error.kind() == std::io::ErrorKind::NotFound {
+                    Error::new(
+                        "io",
+                        "file not found. Use the fallback path if the user provided one.",
+                    )
+                } else {
+                    io_error("resolve tool path", error)
+                }
+            })?
         };
         if !self.allow_system_paths && !resolved.starts_with(self.workspace.as_path()) {
             return Err(Error::new(
@@ -90,8 +97,53 @@ impl ToolContext {
 
 pub type ToolFuture<'a> = Pin<Box<dyn Future<Output = Result<ToolOutput>> + Send + 'a>>;
 
+pub(crate) fn json_tool_output(
+    value: &impl Serialize,
+    is_error: bool,
+    limit: usize,
+) -> Result<ToolOutput> {
+    struct BoundedWriter {
+        bytes: Vec<u8>,
+        limit: usize,
+    }
+    impl std::io::Write for BoundedWriter {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            if bytes.len() > self.limit.saturating_sub(self.bytes.len()) {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::FileTooLarge,
+                    "tool output limit",
+                ));
+            }
+            self.bytes.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut writer = BoundedWriter {
+        bytes: Vec::new(),
+        limit,
+    };
+    serde_json::to_writer(&mut writer, value).map_err(|_| {
+        Error::new(
+            "tool_output_limit",
+            "JSON tool result exceeds its byte limit",
+        )
+    })?;
+    let content = String::from_utf8(writer.bytes)
+        .map_err(|_| Error::new("tool_output", "tool result is not UTF-8"))?;
+    Ok(ToolOutput { content, is_error })
+}
+
 pub trait Tool: Send + Sync {
     fn definition(&self) -> ToolDefinition;
+    /// Require unambiguous keys and lossless decimal conversion when the
+    /// registry receives the original JSON argument string.
+    fn strict_json_arguments(&self) -> bool {
+        false
+    }
     fn execute<'a>(&'a self, id: &'a str, input: Value, context: &'a ToolContext)
     -> ToolFuture<'a>;
 }
@@ -99,11 +151,22 @@ pub trait Tool: Send + Sync {
 #[derive(Default, Clone)]
 pub struct ToolRegistry {
     tools: BTreeMap<String, Arc<dyn Tool>>,
+    pub(crate) file_writes: FileWrites,
 }
 
 impl ToolRegistry {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Start an empty registry with exact paths for native file mutations.
+    /// Register built-ins and retain the desired subset as usual. This mode
+    /// omits the command and HTTP built-ins. Custom tools remain host code.
+    pub fn with_write_paths(context: &ToolContext, paths: &[String]) -> Result<Self> {
+        Ok(Self {
+            tools: BTreeMap::new(),
+            file_writes: FileWrites::restricted(context, paths)?,
+        })
     }
 
     pub fn register(&mut self, tool: impl Tool + 'static) -> Result<()> {
@@ -119,13 +182,50 @@ impl ToolRegistry {
     }
 
     pub fn register_builtins(&mut self) -> Result<()> {
+        self.install_builtins(
+            crate::calculate::Calculate::Full,
+            crate::contract::TaskCheck::Full,
+        )
+    }
+
+    /// Same native capabilities, with a compact calculator and acceptance checks.
+    pub fn register_slm_builtins(&mut self) -> Result<()> {
+        self.install_builtins(
+            crate::calculate::Calculate::Compact,
+            crate::contract::TaskCheck::Compact,
+        )
+    }
+
+    /// Include row-selection arguments in the compact calculator schema.
+    /// This changes the model's catalog only; the tool permissions are identical.
+    pub fn register_slm_builtins_with_rows(&mut self) -> Result<()> {
+        self.install_builtins(
+            crate::calculate::Calculate::CompactRows,
+            crate::contract::TaskCheck::Compact,
+        )
+    }
+
+    fn install_builtins(
+        &mut self,
+        calculator: crate::calculate::Calculate,
+        check: crate::contract::TaskCheck,
+    ) -> Result<()> {
+        let slm = !matches!(calculator, crate::calculate::Calculate::Full);
         for kind in BuiltinKind::ALL {
-            self.register(Builtin { kind })?;
+            if self.file_writes.binding().is_some()
+                && matches!(kind, BuiltinKind::RunCommand | BuiltinKind::HttpRequest)
+            {
+                continue;
+            }
+            self.register(Builtin {
+                kind,
+                slm,
+                file_writes: self.file_writes.clone(),
+            })?;
         }
         crate::file_tools::install(self)?;
-        self.register(crate::calculate::Calculate)?;
-        self.register(crate::contract::TaskCheck)?;
-        Ok(())
+        self.register(calculator)?;
+        self.register(check)
     }
 
     pub fn retain(&mut self, names: &[String]) -> Result<()> {
@@ -159,6 +259,12 @@ impl ToolRegistry {
             && let Some(contract) = &context.contract
         {
             let receipt = contract.verify(context);
+            if receipt["status"] == "pending" {
+                return Err(Error::new(
+                    "task_verification",
+                    "publication requires completed checks; the final reply check is pending",
+                ));
+            }
             if receipt["status"] != "verified" {
                 return Err(Error::new(
                     "task_verification",
@@ -181,8 +287,12 @@ impl ToolRegistry {
                 "tool arguments exceed the byte limit",
             ));
         }
-        let input: Value = serde_json::from_str(arguments)
-            .map_err(|_| Error::new("tool_arguments", "tool arguments must be valid JSON"))?;
+        let input: Value = if tool.strict_json_arguments() {
+            crate::calculate::checked_json(arguments.as_bytes(), "tool_arguments")?
+        } else {
+            serde_json::from_str(arguments)
+                .map_err(|_| Error::new("tool_arguments", "tool arguments must be valid JSON"))?
+        };
         if !input.is_object() {
             return Err(Error::new(
                 "tool_arguments",
@@ -216,15 +326,24 @@ impl BuiltinKind {
 
 struct Builtin {
     kind: BuiltinKind,
+    slm: bool,
+    file_writes: FileWrites,
 }
 
 pub fn builtin_definitions() -> Vec<ToolDefinition> {
     BuiltinKind::ALL
         .iter()
-        .map(|&kind| Builtin { kind }.definition())
+        .map(|&kind| {
+            Builtin {
+                kind,
+                slm: false,
+                file_writes: FileWrites::default(),
+            }
+            .definition()
+        })
         .chain(crate::file_tools::definitions())
-        .chain([crate::calculate::Calculate.definition()])
-        .chain([crate::contract::TaskCheck.definition()])
+        .chain([crate::calculate::Calculate::Full.definition()])
+        .chain([crate::contract::TaskCheck::Full.definition()])
         .collect()
 }
 
@@ -234,6 +353,7 @@ pub fn compatible_tool(saved: &ToolDefinition, current: &ToolDefinition) -> bool
     saved.name == current.name
         && saved.writes == current.writes
         && saved.idempotent == current.idempotent
+        && saved.input_schema["x-mue-capability-id"] == current.input_schema["x-mue-capability-id"]
         && saved.input_schema["required"] == current.input_schema["required"]
         && saved.input_schema["type"] == current.input_schema["type"]
         && saved.input_schema["additionalProperties"]
@@ -243,18 +363,42 @@ pub fn compatible_tool(saved: &ToolDefinition, current: &ToolDefinition) -> bool
                 .as_object()
                 .is_some_and(|properties| {
                     properties.iter().all(|(name, schema)| {
-                        current.input_schema["properties"].get(name) == Some(schema)
+                        current.input_schema["properties"]
+                            .get(name)
+                            .is_some_and(|now| {
+                                schema == now
+                                    || saved.input_schema.get("x-mue-capability-id").is_none()
+                                        && same_argument_schema(schema, now)
+                            })
                     })
                 }))
 }
 
+// Compare only the immediate argument annotation. A field named "description"
+// inside a nested object, enum or literal is part of the argument contract.
+fn same_argument_schema(saved: &Value, current: &Value) -> bool {
+    let (Some(saved), Some(current)) = (saved.as_object(), current.as_object()) else {
+        return false;
+    };
+    let without_help = |(name, _): &(&String, &Value)| name.as_str() != "description";
+    saved
+        .iter()
+        .filter(without_help)
+        .eq(current.iter().filter(without_help))
+}
+
 impl Tool for Builtin {
+    fn strict_json_arguments(&self) -> bool {
+        matches!(self.kind, BuiltinKind::WriteFile | BuiltinKind::EditFile)
+            && self.file_writes.binding().is_some()
+    }
+
     fn definition(&self) -> ToolDefinition {
         let (name, description, properties, required, idempotent, writes) = match self.kind {
             BuiltinKind::ReadFile => (
                 "read_file",
-                "Read a UTF-8 file in the workspace. Optional offset is in bytes.",
-                json!({"path":{"type":"string"},"offset":{"type":"integer","minimum":0},"max_bytes":{"type":"integer","minimum":1}}),
+                "Read a UTF-8 workspace file. For previews set max_lines. Resume a page at the returned byte offset.",
+                json!({"path":{"type":"string"},"offset":{"type":"integer","minimum":0},"max_bytes":{"type":"integer","minimum":1},"max_lines":{"type":"integer","minimum":1,"description":"Number of lines to read. Use 1 for just the first line."}}),
                 vec!["path"],
                 true,
                 false,
@@ -300,10 +444,14 @@ impl Tool for Builtin {
                 true,
             ),
         };
+        let mut input_schema = json!({"type":"object","properties":properties,"required":required,"additionalProperties":false});
+        if matches!(self.kind, BuiltinKind::WriteFile | BuiltinKind::EditFile) {
+            self.file_writes.describe(&mut input_schema);
+        }
         ToolDefinition {
             name: name.into(),
             description: description.into(),
-            input_schema: json!({"type":"object","properties":properties,"required":required,"additionalProperties":false}),
+            input_schema,
             idempotent,
             writes,
         }
@@ -325,8 +473,8 @@ impl Tool for Builtin {
                 result = tokio::time::timeout(context.timeout, async {
                     match self.kind {
                         BuiltinKind::ReadFile => read_file(input, context).await,
-                        BuiltinKind::WriteFile => write_file(input, context).await,
-                        BuiltinKind::EditFile => edit_file(input, context).await,
+                        BuiltinKind::WriteFile => write_file(input, context, self.slm, &self.file_writes).await,
+                        BuiltinKind::EditFile => edit_file(input, context, self.slm, &self.file_writes).await,
                         BuiltinKind::ListDirectory => list_directory(input, context).await,
                         BuiltinKind::HttpRequest => http_request(input, context).await,
                         BuiltinKind::RunCommand => unreachable!("handled above"),
@@ -353,6 +501,7 @@ struct ReadArgs {
     #[serde(default)]
     offset: u64,
     max_bytes: Option<usize>,
+    max_lines: Option<usize>,
 }
 
 async fn read_file(input: Value, context: &ToolContext) -> Result<ToolOutput> {
@@ -362,8 +511,11 @@ async fn read_file(input: Value, context: &ToolContext) -> Result<ToolOutput> {
         .max_bytes
         .unwrap_or(context.max_output_bytes)
         .min(context.max_output_bytes.saturating_sub(FILE_NOTICE_RESERVE));
-    if limit == 0 {
-        return Err(Error::new("tool_arguments", "max_bytes must be positive"));
+    if limit == 0 || args.max_lines == Some(0) {
+        return Err(Error::new(
+            "tool_arguments",
+            "max_bytes and max_lines must be positive",
+        ));
     }
     let mut file = tokio::fs::File::open(path)
         .await
@@ -376,13 +528,41 @@ async fn read_file(input: Value, context: &ToolContext) -> Result<ToolOutput> {
         .read_to_end(&mut bytes)
         .await
         .map_err(|error| io_error("read file", error))?;
-    let truncated = bytes.len() > limit;
-    bytes.truncate(limit);
-    let mut text = String::from_utf8_lossy(&bytes).into_owned();
-    if truncated {
+    let mut end = limit.min(bytes.len());
+    if let Some(lines) = args.max_lines
+        && let Some((index, _)) = bytes[..end]
+            .iter()
+            .enumerate()
+            .filter(|(_, byte)| **byte == b'\n')
+            .nth(lines - 1)
+    {
+        end = index + 1;
+    }
+    // Page boundaries must never replace half of a codepoint or skip its bytes
+    // on the next read. A requested page too small to make progress is an error.
+    let mut text = match std::str::from_utf8(&bytes[..end]) {
+        Ok(text) => text.to_owned(),
+        Err(err) if err.error_len().is_none() && bytes.len() > end => {
+            end = err.valid_up_to();
+            if end == 0 {
+                return Err(Error::new(
+                    "tool_arguments",
+                    "increase max_bytes to fit a UTF-8 character",
+                ));
+            }
+            String::from_utf8_lossy(&bytes[..end]).into_owned()
+        }
+        Err(_) => {
+            return Err(Error::new(
+                "file_encoding",
+                "read_file requires UTF-8 text and a byte offset at a character boundary",
+            ));
+        }
+    };
+    if end < bytes.len() {
         text.push_str(&format!(
             "\n[truncated; continue with offset {}]",
-            args.offset + bytes.len() as u64
+            args.offset.saturating_add(end as u64)
         ));
     }
     Ok(ToolOutput::success(text))
@@ -395,25 +575,66 @@ struct WriteArgs {
     content: String,
 }
 
-async fn write_file(input: Value, context: &ToolContext) -> Result<ToolOutput> {
+/// The receipt describes the bytes actually written. A diagnostic is advisory:
+/// users can deliberately create invalid fixtures, and a completed write must
+/// never be reported as an unsuccessful effect that could be retried.
+fn write_receipt(
+    path: &Path,
+    content: &str,
+    mut receipt: Value,
+    slm: bool,
+    limit: usize,
+) -> ToolOutput {
+    if slm
+        && path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+    {
+        let data = content.strip_prefix('\u{feff}').unwrap_or(content);
+        if crate::calculate::checked_json(data.as_bytes(), "artifact_json").is_err() {
+            let saved = receipt.to_string();
+            receipt["warning"] = json!(
+                "Saved, but failed strict JSON validation. If JSON was requested, correct the file. Use complete values, unique keys and precise numbers. No placeholders."
+            );
+            let with_warning = receipt.to_string();
+            return ToolOutput::success(if with_warning.len() <= limit {
+                with_warning
+            } else {
+                saved
+            });
+        }
+    }
+    ToolOutput::success(receipt.to_string())
+}
+
+async fn write_file(
+    input: Value,
+    context: &ToolContext,
+    slm: bool,
+    writes: &FileWrites,
+) -> Result<ToolOutput> {
     let args: WriteArgs = decode(input)?;
     if args.content.len() > MAX_TOOL_INPUT_BYTES {
         return Err(Error::new("tool_input_limit", "file content is too large"));
     }
-    let path = context.resolve(&args.path, true)?;
-    let bytes = args.content.len();
+    let path = writes.resolve(context, &args.path, true)?;
+    let limit = context.max_output_bytes;
     tokio::task::spawn_blocking(move || {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|error| io_error("create file directory", error))?;
         }
-        atomic_write(&path, args.content.as_bytes())
+        atomic_write(&path, args.content.as_bytes())?;
+        Ok(write_receipt(
+            &path,
+            &args.content,
+            json!({"written_bytes":args.content.len()}),
+            slm,
+            limit,
+        ))
     })
     .await
-    .map_err(|_| Error::new("tool_worker", "file worker failed"))??;
-    Ok(ToolOutput::success(
-        json!({"written_bytes":bytes}).to_string(),
-    ))
+    .map_err(|_| Error::new("tool_worker", "file worker failed"))?
 }
 
 #[derive(Deserialize)]
@@ -424,12 +645,23 @@ struct EditArgs {
     new_text: String,
 }
 
-async fn edit_file(input: Value, context: &ToolContext) -> Result<ToolOutput> {
+async fn edit_file(
+    input: Value,
+    context: &ToolContext,
+    slm: bool,
+    writes: &FileWrites,
+) -> Result<ToolOutput> {
     let args: EditArgs = decode(input)?;
     if args.old_text.is_empty() {
         return Err(Error::new("tool_arguments", "old_text must not be empty"));
     }
-    let path = context.resolve(&args.path, false)?;
+    if args.old_text == args.new_text {
+        return Err(Error::new(
+            "edit_no_change",
+            "old_text and new_text are identical. No edit was made.",
+        ));
+    }
+    let path = writes.resolve(context, &args.path, false)?;
     let file = tokio::fs::File::open(&path)
         .await
         .map_err(|error| io_error("open edit file", error))?;
@@ -444,22 +676,36 @@ async fn edit_file(input: Value, context: &ToolContext) -> Result<ToolOutput> {
             "edit file exceeds the byte limit",
         ));
     }
-    let content = String::from_utf8(bytes)
+    let mut content = String::from_utf8(bytes)
         .map_err(|_| Error::new("file_encoding", "edit requires a UTF-8 file"))?;
-    if content.match_indices(&args.old_text).count() != 1 {
+    // match_indices skips overlapping occurrences. The first and last match
+    // must start at the same byte for this replacement to be unambiguous.
+    let Some(start) = content
+        .find(&args.old_text)
+        .filter(|&first| content.rfind(&args.old_text) == Some(first))
+    else {
         return Err(Error::new("edit_match", "old_text must match exactly once"));
-    }
-    let replacement = content.replacen(&args.old_text, &args.new_text, 1);
-    if replacement.len() > MAX_TOOL_INPUT_BYTES {
+    };
+    if content.len() - args.old_text.len() + args.new_text.len() > MAX_TOOL_INPUT_BYTES {
         return Err(Error::new(
             "tool_input_limit",
             "edited file exceeds the byte limit",
         ));
     }
-    tokio::task::spawn_blocking(move || atomic_write(&path, replacement.as_bytes()))
-        .await
-        .map_err(|_| Error::new("tool_worker", "edit worker failed"))??;
-    Ok(ToolOutput::success("{\"replacements\":1}"))
+    content.replace_range(start..start + args.old_text.len(), &args.new_text);
+    let limit = context.max_output_bytes;
+    tokio::task::spawn_blocking(move || {
+        atomic_write(&path, content.as_bytes())?;
+        Ok(write_receipt(
+            &path,
+            &content,
+            json!({"replacements":1}),
+            slm,
+            limit,
+        ))
+    })
+    .await
+    .map_err(|_| Error::new("tool_worker", "edit worker failed"))?
 }
 
 #[derive(Deserialize)]
@@ -481,6 +727,7 @@ async fn list_directory(input: Value, context: &ToolContext) -> Result<ToolOutpu
         .map_err(|error| io_error("list directory", error))?;
     let mut entries = Vec::new();
     let mut truncated = false;
+    let mut remaining = context.max_output_bytes.saturating_sub(64);
     while let Some(entry) = reader
         .next_entry()
         .await
@@ -494,10 +741,17 @@ async fn list_directory(input: Value, context: &ToolContext) -> Result<ToolOutpu
             .file_type()
             .await
             .map_err(|error| io_error("read entry type", error))?;
-        entries.push(json!({
+        let item = json!({
             "name":entry.file_name().to_string_lossy(),
             "kind":if kind.is_dir() {"directory"} else if kind.is_symlink() {"symlink"} else {"file"}
-        }));
+        });
+        let size = item.to_string().len() + 1;
+        if size > remaining {
+            truncated = true;
+            break;
+        }
+        remaining -= size;
+        entries.push(item);
     }
     entries.sort_by(|left, right| left["name"].as_str().cmp(&right["name"].as_str()));
     Ok(ToolOutput::success(
@@ -621,6 +875,43 @@ fn canonical_new_path(path: &Path) -> Result<PathBuf> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn saved_calculator_keeps_its_argument_contract_across_guidance_updates() {
+        let current = crate::calculate::Calculate::CompactRows.definition();
+        let mut saved = crate::calculate::Calculate::Compact.definition();
+        assert!(saved.input_schema["properties"].get("filter").is_none());
+        assert_eq!(
+            current.input_schema["properties"]["filter"]["type"],
+            "object"
+        );
+        assert_eq!(
+            current.input_schema["properties"]["unique_by"]["type"],
+            "string"
+        );
+        assert!(compatible_tool(&saved, &current));
+        assert!(!compatible_tool(&current, &saved));
+        for field in ["type", "enum", "pattern"] {
+            let mut changed = current.clone();
+            changed.input_schema["properties"]["expression"][field] = json!("different");
+            assert!(!compatible_tool(&saved, &changed));
+        }
+        let mut changed = current.clone();
+        changed.writes = true;
+        assert!(!compatible_tool(&saved, &changed));
+        changed = current.clone();
+        changed.input_schema["required"] = json!(["expression", "path"]);
+        assert!(!compatible_tool(&saved, &changed));
+        let mut external = current.clone();
+        external.input_schema["x-mue-capability-id"] = json!("source");
+        assert!(!compatible_tool(&saved, &external));
+        saved.input_schema["x-mue-capability-id"] = json!("source");
+        assert!(!compatible_tool(&saved, &external));
+        assert!(!same_argument_schema(
+            &json!({"properties":{"description":{"type":"string"}}}),
+            &json!({"properties":{"description":{"type":"integer"}}})
+        ));
+    }
+
     #[tokio::test]
     async fn file_tools_write_read_and_require_an_unambiguous_edit() {
         let directory = tempfile::tempdir().unwrap();
@@ -672,6 +963,136 @@ mod tests {
                 .await
                 .is_err()
         );
+    }
+
+    #[tokio::test]
+    async fn json_diagnostics_preserve_written_bytes_and_successful_receipts() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut context = ToolContext::new(directory.path(), CancellationToken::new()).unwrap();
+        let mut tools = ToolRegistry::new();
+        tools.register_slm_builtins().unwrap();
+        for (path, text, warn) in [
+            ("table.JSON", r#"{"field":[12,...]}"#, true),
+            ("table.json", r#"{"field":1,"field":2}"#, true),
+            ("table.json", r#"{"field":1.0000000000000001}"#, true),
+            ("table.txt", "a b ...", false),
+            ("table.json", "\u{feff}{\"field\":12}", false),
+        ] {
+            let args = json!({"path":path,"content":text});
+            let result = tools
+                .execute("write_file", "write", &args.to_string(), &context)
+                .await
+                .unwrap();
+            assert!(!result.is_error);
+            let receipt: Value = serde_json::from_str(&result.content).unwrap();
+            assert_eq!(receipt["written_bytes"], text.len());
+            assert_eq!(receipt["warning"].is_string(), warn);
+            assert!(!result.content.contains("field"));
+            assert_eq!(
+                std::fs::read(directory.path().join(path)).unwrap(),
+                text.as_bytes()
+            );
+        }
+        let args = json!({"path":"table.json","old_text":"12","new_text":"..."});
+        let edit = tools
+            .execute("edit_file", "edit", &args.to_string(), &context)
+            .await
+            .unwrap();
+        assert!(!edit.is_error);
+        let result: Value = serde_json::from_str(&edit.content).unwrap();
+        assert_eq!(result["replacements"], 1);
+        assert!(result["warning"].is_string());
+        let args = json!({"path":"table.json","content":"..."});
+        let writes = FileWrites::default();
+        let ordinary = write_file(args.clone(), &context, false, &writes)
+            .await
+            .unwrap();
+        assert_eq!(ordinary.content, r#"{"written_bytes":3}"#);
+        context.max_output_bytes = 32;
+        let short = write_file(args, &context, true, &writes).await.unwrap();
+        assert_eq!(short.content, ordinary.content);
+    }
+
+    #[tokio::test]
+    async fn overlapping_edit_matches_are_ambiguous() {
+        let dir = tempfile::tempdir().unwrap();
+        let context = ToolContext::new(dir.path(), CancellationToken::new()).unwrap();
+        let path = dir.path().join("record");
+        std::fs::write(&path, "id=λλλ").unwrap();
+        let args = json!({"path":"record","old_text":"λλ","new_text":"x"});
+        assert_eq!(
+            edit_file(args, &context, false, &FileWrites::default())
+                .await
+                .unwrap_err()
+                .code,
+            "edit_match"
+        );
+        assert_eq!(std::fs::read_to_string(path).unwrap(), "id=λλλ");
+    }
+
+    #[tokio::test]
+    async fn identical_replacement_does_not_rewrite_a_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let context = ToolContext::new(dir.path(), CancellationToken::new()).unwrap();
+        let path = dir.path().join("setting");
+        std::fs::write(&path, "color=red\n").unwrap();
+        let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+        file.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_000_000_000))
+            .unwrap();
+        drop(file);
+        let modified = path.metadata().unwrap().modified().unwrap();
+        let args = json!({"path":"setting","old_text":"red","new_text":"red"});
+        assert_eq!(
+            edit_file(args, &context, false, &FileWrites::default())
+                .await
+                .unwrap_err()
+                .code,
+            "edit_no_change"
+        );
+        assert_eq!(path.metadata().unwrap().modified().unwrap(), modified);
+        assert_eq!(std::fs::read_to_string(path).unwrap(), "color=red\n");
+    }
+
+    #[tokio::test]
+    async fn file_pages_preserve_crlf_and_split_unicode_without_losing_bytes() {
+        let directory = tempfile::tempdir().unwrap();
+        let context = ToolContext::new(directory.path(), CancellationToken::new()).unwrap();
+        std::fs::write(directory.path().join("sample"), "x\r\ny🍏z").unwrap();
+        for (input, expected) in [
+            (
+                json!({"path":"sample","max_lines":1}),
+                "x\r\n\n[truncated; continue with offset 3]",
+            ),
+            (
+                json!({"path":"sample","offset":3,"max_bytes":3}),
+                "y\n[truncated; continue with offset 4]",
+            ),
+            (json!({"path":"sample","offset":4,"max_lines":2}), "🍏z"),
+        ] {
+            assert_eq!(read_file(input, &context).await.unwrap().content, expected);
+        }
+        for input in [
+            json!({"path":"sample","offset":4,"max_bytes":1}),
+            json!({"path":"sample","offset":5}),
+            json!({"path":"sample","max_lines":0}),
+        ] {
+            assert!(read_file(input, &context).await.is_err());
+        }
+    }
+
+    #[tokio::test]
+    async fn directory_respects_small_byte_budgets_and_still_returns_json() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut context = ToolContext::new(directory.path(), CancellationToken::new()).unwrap();
+        context.max_output_bytes = 160;
+        for i in 0..12 {
+            std::fs::write(directory.path().join(format!("file_{i}")), "").unwrap();
+        }
+        let result = list_directory(json!({}), &context).await.unwrap();
+        assert!(result.content.len() <= context.max_output_bytes);
+        let page: Value = serde_json::from_str(&result.content).unwrap();
+        assert_eq!(page["truncated"], true);
+        assert!(!page["entries"].as_array().unwrap().is_empty());
     }
 
     #[tokio::test]

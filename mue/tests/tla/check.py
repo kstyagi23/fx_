@@ -44,11 +44,15 @@ def main():
         ("mutant-dedup", "OneActivation", "Supervision"),
         ("mutant-gate", "VerifiedPublication", "Supervision"),
         ("mutant-owner", "OneWriter", "Supervision"),
+        ("delivery", None, "Delivery"),
+        ("mutant-waiver", "RequiredCompletion", "Delivery"),
+        ("mutant-report", "RequiredReport", "Delivery"),
     ]
+    models = list(dict.fromkeys(model + ".tla" for _, _, model in cases))
     with tempfile.TemporaryDirectory(prefix="mue-tla-") as temporary:
         work = Path(temporary)
-        shutil.copyfile(HERE / "EffectRecovery.tla", work / "EffectRecovery.tla")
-        shutil.copyfile(HERE / "Supervision.tla", work / "Supervision.tla")
+        for filename in models:
+            shutil.copyfile(HERE / filename, work / filename)
         for name, invariant, model in cases:
             shutil.copyfile(HERE / f"{name}.cfg", work / f"{name}.cfg")
             process = subprocess.run(
@@ -57,6 +61,9 @@ def main():
                 cwd=work, capture_output=True, text=True, encoding="utf-8", timeout=60,
             )
             output = process.stdout + process.stderr
+            # Java prints slash-separated jar:file: URIs even on Windows.
+            # The checksum below identifies the jar independently of its path.
+            output = re.sub(r"jar:file:[^!\r\n]+\.jar!", "jar:file:<tlc-jar>!", output)
             output = output.replace(str(work), "<model-workdir>")
             output = output.replace(str(ROOT), "<project>")
             output = output.replace(str(Path.home()), "<home>")
@@ -71,10 +78,10 @@ def main():
             print(json.dumps({key: value for key, value in record.items() if key != "output"}))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({
-        "models": ["EffectRecovery.tla", "Supervision.tla"],
+        "models": models,
         "tlc_version": "1.8.0",
         "jar_sha256": JAR_SHA256,
-        "scope": "Abstract effect recovery, four-level delegation, event deduplication, revision-bound publication, and quiescent ownership transfer. Runtime coverage is supplied by executable and Rust tests; these models do not prove the whole implementation.",
+        "scope": "Abstract effect recovery, four-level delegation, event deduplication, revision-bound publication, quiescent ownership transfer, required completion and report selection. Runtime coverage is supplied by executable and Rust tests; these models do not prove the whole implementation.",
         "cases": results,
     }, indent=2), encoding="utf-8")
     return 0 if all(result["passed"] for result in results) else 1

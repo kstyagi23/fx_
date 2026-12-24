@@ -76,9 +76,24 @@ Instructions default to an empty string. Omitted
 limits use `mue_core::Limits::default()`. Tool names must be unique, at most
 64 ASCII letters, digits, underscores, or hyphens.
 
+For native Ollama a host can supply, for example,
+`"model_options":{"api":"ollama","context_window":4096,"slm":true}` and
+`"limits":{"max_output_tokens":1024,"max_steps":12,"max_tool_result_bytes":1472}`.
+`slm` defaults to false. It enables compact guidance and checkpoint selection
+in the core. CLI defaults for instructions, tools, output and retry limits
+are host choices. Set them explicitly when embedding, particularly for windows
+of 4,096 tokens or less. The C engine performs no model discovery or network I/O.
+
+For long documents, size both `limits.max_prompt_bytes` and
+`limits.max_context_bytes` when creating the engine. Their SDK defaults
+remain 65,536 and 262,144. The CLI's [native Ollama scaling](../usage.md#context-window-and-output)
+is host policy. For example, at 131,072 tokens the CLI sets both to 393,216
+bytes, with additional limits for estimated tokens, history and output.
+
 Tool contracts describe capabilities supplied by the host. Validate arguments
-and dispatch through the host's installed capability registry. `idempotent`
-means an interrupted call may be repeated safely. The v1 core dispatches
+and check both the saved tool set and installed capabilities before dispatch.
+Report an unavailable tool as a failed `tool_result` with the original ID.
+`idempotent` means an interrupted call may be repeated safely. The v1 core dispatches
 sequentially.
 
 ## Drive a turn
@@ -134,6 +149,12 @@ sequentially.
 
    For Chat-compatible reasoning text, also return `reasoning_field` as
    `reasoning_content` or `reasoning`, preserving the field the API used.
+   For Ollama, store `message.thinking` in `reasoning`, with `reasoning_field`
+   omitted. Convert wire argument objects to JSON strings for the core; reverse
+   that conversion on replay. Preserve IDs (assign a unique ID to each call
+   lacking one) and set `tool_name` and `tool_call_id` on each matching
+   result. Wait for `done: true`, `done_reason: "stop"` before accepting
+   calls. Map `length` to an incomplete generation with no executable calls.
    For Responses, return the original ordered output array as `response_items`,
    including opaque encrypted reasoning and assistant `phase`. Extracted
    `tool_calls` must match its function-call identities and arguments.
@@ -152,6 +173,11 @@ sequentially.
 
 Calling `next` twice without supplying the pending result returns
 `pending_result`, so a host can detect accidental duplicate dispatch.
+With `slm` enabled, `next` can fold repeated tool output lines in the request
+or fit the visible transcript in a [local checkpoint](COMPACTION.md) and
+return the next normal model request.
+Save that snapshot as usual. `compactions` includes local checkpoints; a
+local checkpoint incurs no additional provider request or token usage.
 
 ## Restore and recover
 
@@ -203,3 +229,43 @@ Snapshot format version 3 and C ABI version 1 are separate version numbers;
 The additive recovery/continuation operations and persisted deadline contract
 are documented in [RECOVERY.md](RECOVERY.md). The pure host still controls time,
 transport, tool execution, and persistence.
+
+## Optional runtime adapters
+
+Rust/CLI hosts can install Agent Skills and MCP tools into `ToolRegistry` using
+`SkillCatalog` and `McpClients`. These adapters perform I/O in `mue-runtime`;
+the C engine continues to emit pure model/tool actions and owns no connections.
+Native resume compatibility also checks `x-mue-capability-id` in tool schemas,
+binding a saved capability to its configured source without saving credentials.
+See [adapter configuration and initial scope](SKILLS_MCP.md).
+
+`HttpProvider` handles all three model APIs. `ProviderConfig::from_sources_with_slm`
+selects the small-model recovery and run defaults. `ToolRegistry::register_slm_builtins`
+installs all built-ins with a compact calculator schema and bounded
+[`task_check` feedback](ACCEPTANCE.md#user-pinned-acceptance-contracts).
+Use `register_slm_builtins_with_rows` instead to advertise the optional
+`filter` and `unique_by` calculator arguments for tabular work.
+Rust tools can opt into strict argument decoding by returning `true` from
+`Tool::strict_json_arguments` (default `false`). `ToolRegistry::execute`
+then rejects duplicate fields and numeric literals that change on decode.
+The built-in calculator opts in. Direct callers supplying an already parsed
+`Value` are responsible for validating its original encoding.
+Use `retain` to choose the capabilities. `Engine::replace_tools_at_boundary` leaves active
+model requests and incomplete tool groups on the catalog they started with.
+
+For [exact file destinations](../usage.md#limit-writes-to-named-files),
+start a registry with `ToolRegistry::with_write_paths(&context, &paths)?`
+where `paths` is a `Vec<String>` of relative filenames. Register built-ins
+and call `retain` as usual. This registry omits `run_command` and
+`http_request`. It checks the workspace and destinations when executing
+native `write_file`, `edit_file` and `apply_patch`, and uses strict argument
+decoding for those tools. A Rust host that registers custom tools must
+enforce their permissions separately. The C engine still delegates all
+tool effects to its host.
+
+`mue_runtime::retrieve(&context, relative_path, question).await` prepares
+bounded [one-file evidence](../usage.md#retrieve-evidence-from-one-file)
+for host-supplied input. `Retrieval` holds the path, source SHA-256 and
+`Excerpt` records with `line`, `text` and `clipped`. The CLI attaches the
+serialized evidence to the prompt before submission. The C API has no
+implicit file access; the embedding host controls evidence selection.

@@ -5,7 +5,7 @@ pub fn agent_definitions() -> Vec<ToolDefinition> {
     [
         ("agent_spawn", "Delegate a task to a child. Root is level 1; level 4 cannot spawn. Children default to read-only. Writable children receive isolated Git worktrees.",
          json!({"prompt":{"type":"string"},"tools":{"type":"array","items":{"type":"string"}},"read_only":{"type":"boolean"},"task_key":{"type":"string","description":"Stable work-item key; identical keys in the same ownership/workspace revision reuse the existing child."}}), vec!["prompt"]),
-        ("agent_wait", "Suspend until the selected descendants finish; this consumes no model slot. Returns their results and workspaces.",
+        ("agent_wait", "Wait for the selected agent IDs. Returns status, results and any separate workspaces. Uses no model slot while waiting.",
          json!({"agents":{"type":"array","items":{"type":"string"},"minItems":1}}), vec!["agents"]),
         ("agent_status", "Inspect this agent and its descendants. Results are recorded by the supervisor.",
          json!({}), vec![]),
