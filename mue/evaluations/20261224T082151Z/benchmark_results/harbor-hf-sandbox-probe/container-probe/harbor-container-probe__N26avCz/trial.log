@@ -1,0 +1,143 @@
+Creating HF Sandbox: image=ubuntu:24.04, flavor=cpu-basic, idle_timeout=600s
+Trial harbor-container-probe__N26avCz failed: Client error '401 Unauthorized' for url 'https://huggingface.co/api/jobs/me' (Request ID: Root=1-6b2cd7c0-76f8658902ebe15f6836b588;d95da8fa-7dda-4166-a78e-210fb224b761)
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+
+Invalid username or password.
+Failed to download logs to C:\VAULT\fx_\mue\evaluations\20261224T082151Z\benchmark_results\harbor-hf-sandbox-probe\container-probe\harbor-container-probe__N26avCz\agent: HF Sandbox is not running. Call start() before using the environment.
+Traceback (most recent call last):
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\utils\_http.py", line 880, in hf_raise_for_status
+    response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\httpx2\_models.py", line 842, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx2.HTTPStatusError: Client error '401 Unauthorized' for url 'https://huggingface.co/api/jobs/me'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 497, in run
+    await self._prepare()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 536, in _prepare
+    await self._setup_agent_environment()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 1684, in _setup_agent_environment
+    await self._start_agent_environment()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 1690, in _start_agent_environment
+    await asyncio.wait_for(
+    ...<4 lines>...
+    )
+  File "C:\Users\kstya\anaconda3\Lib\asyncio\tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\environments\hf_sandbox.py", line 163, in start
+    self._sandbox = await asyncio.to_thread(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "C:\Users\kstya\anaconda3\Lib\asyncio\threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kstya\anaconda3\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\_sandbox.py", line 955, in create
+    job = api.run_job(
+        image=image,
+    ...<8 lines>...
+        namespace=namespace,
+    )
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\hf_api.py", line 12951, in run_job
+    hf_raise_for_status(response)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\utils\_http.py", line 1016, in hf_raise_for_status
+    raise _format(HfHubHTTPError, str(e), response) from e
+huggingface_hub.errors.HfHubHTTPError: Client error '401 Unauthorized' for url 'https://huggingface.co/api/jobs/me' (Request ID: Root=1-6b2cd7c0-76f8658902ebe15f6836b588;d95da8fa-7dda-4166-a78e-210fb224b761)
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+
+Invalid username or password.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 708, in _download_role_logs
+    await self.agent_environment.download_dir(
+    ...<2 lines>...
+    )
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\environments\hf_sandbox.py", line 300, in download_dir
+    sandbox = self._require_sandbox()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\environments\hf_sandbox.py", line 139, in _require_sandbox
+    raise RuntimeError(
+        "HF Sandbox is not running. Call start() before using the environment."
+    )
+RuntimeError: HF Sandbox is not running. Call start() before using the environment.
+Collecting main service artifacts
+Failed to download artifact '/logs/artifacts' from service 'main' (best-effort)
+Traceback (most recent call last):
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\utils\_http.py", line 880, in hf_raise_for_status
+    response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\httpx2\_models.py", line 842, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx2.HTTPStatusError: Client error '401 Unauthorized' for url 'https://huggingface.co/api/jobs/me'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 497, in run
+    await self._prepare()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 536, in _prepare
+    await self._setup_agent_environment()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 1684, in _setup_agent_environment
+    await self._start_agent_environment()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\trial.py", line 1690, in _start_agent_environment
+    await asyncio.wait_for(
+    ...<4 lines>...
+    )
+  File "C:\Users\kstya\anaconda3\Lib\asyncio\tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\environments\hf_sandbox.py", line 163, in start
+    self._sandbox = await asyncio.to_thread(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "C:\Users\kstya\anaconda3\Lib\asyncio\threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kstya\anaconda3\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\_sandbox.py", line 955, in create
+    job = api.run_job(
+        image=image,
+    ...<8 lines>...
+        namespace=namespace,
+    )
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\hf_api.py", line 12951, in run_job
+    hf_raise_for_status(response)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\huggingface_hub\utils\_http.py", line 1016, in hf_raise_for_status
+    raise _format(HfHubHTTPError, str(e), response) from e
+huggingface_hub.errors.HfHubHTTPError: Client error '401 Unauthorized' for url 'https://huggingface.co/api/jobs/me' (Request ID: Root=1-6b2cd7c0-76f8658902ebe15f6836b588;d95da8fa-7dda-4166-a78e-210fb224b761)
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+
+Invalid username or password.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\trial\artifact_handler.py", line 305, in _download_artifact
+    await source_env.service_download_dir(
+    ...<3 lines>...
+    )
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\environments\base.py", line 1300, in service_download_dir
+    await self.download_dir(source_dir, target_dir)
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\environments\hf_sandbox.py", line 300, in download_dir
+    sandbox = self._require_sandbox()
+  File "C:\Users\kstya\AppData\Local\Temp\opencode\mue-harbor-20261224T082151Z\Lib\site-packages\harbor\environments\hf_sandbox.py", line 139, in _require_sandbox
+    raise RuntimeError(
+        "HF Sandbox is not running. Call start() before using the environment."
+    )
+RuntimeError: HF Sandbox is not running. Call start() before using the environment.
+HF Sandbox already stopped.

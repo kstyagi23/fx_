@@ -1,0 +1,82 @@
+[project]
+name = "harness-leaderboard"
+version = "0.1.22"
+description = "Which coding-agent harness should you use for a given model? Harbor evals on Hugging Face infrastructure."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+    # Pinned: workers install with `uv pip install`, which ignores uv.lock.
+    "huggingface-hub==1.33.0",
+]
+
+[project.optional-dependencies]
+# Installed in the HF Jobs that run a benchmark shard of an eval run.
+worker = [
+    "harbor[hf-sandbox]==0.24.0",
+    "pydantic==2.14.1",
+]
+# Installed in the Space.
+space = [
+    # The scanner and release gate share ATIF validation keys including both package versions.
+    "harbor==0.24.0",
+    "pydantic==2.14.1",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "mcp>=1.12,<2",
+    "httpx>=0.27",
+    # The page and /api/index are precompressed (space/app.py Page); Chrome and every browser accept brotli, which is 23% smaller than gzip 9.
+    "brotli>=1.1",
+    # The launcher's GPU margin follows the Zurich calendar (hlb/config.py gpu_margin); slim images may lack the system zoneinfo.
+    "tzdata>=2024.1",
+    # Visit counts read the city of an address from an offline DB-IP Lite database (hlb/visits.py MmdbGeo; the Dockerfile fetches it).
+    "maxminddb>=2.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "filelock>=3.16",
+    "orjson>=3.10",
+    "partial-json-parser==0.2.1.1.post7",
+    "harness-leaderboard[worker,space]",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# community/: the community harness manifests (docs/adding-a-harness.md), data the Space and the Jobs read.
+packages = ["hlb", "community"]
+
+# The lock names pypi.org on every machine: without this, a machine whose uv config or environment points at a mirror
+# rewrites every package source in uv.lock on its next `uv run` (and leaves the checkout dirty, which blocks deploys).
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["sdk_probe(mode, make_spec, timeout): a native OpenHands probe with an isolated scripted upstream"]
+
+# A minimal lint gate, not a style guide: it catches the defects a linter reports on the day they are written (an unused or
+# shadowed name, a rebound live variable, an undefined name). CI job `lint` runs it with the ruff version pinned in
+# .github/workflows/ci.yml (local command: CONTRIBUTING.md); ruff is not a project dependency. Line length is not
+# enforced and no formatter is run (the repo writes long lines on purpose).
+[tool.ruff]
+target-version = "py312"
+# docs/ holds frozen one-off analyses that are kept as they ran, so they are outside the gate.
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+# F pyflakes, E9 syntax and IO errors, PLW0602/PLW0603 global statements, B010/B015/B023 from bugbear. Left out on purpose: B905
+# (zip without strict= would raise where the lengths differ), A002 (the `format` parameters mirror a library signature),
+# E501 and every other style rule.
+select = ["F", "E9", "PLW0602", "PLW0603", "B010", "B015", "B023"]
+
+[tool.ruff.lint.per-file-ignores]
+# Served byte for byte and pinned by sha256 in the registry, so it cannot take a noqa comment: its bare `name in indices` is deliberate (see the comment on that line).
+"hlb/data/ripple_stream_strict_candidate.py" = ["B015"]
+# Uploaded into every trial sandbox as it is, kept byte for byte; its ARGS/RECORDER are process singletons.
+"hlb/data/meter.py" = ["PLW0603"]

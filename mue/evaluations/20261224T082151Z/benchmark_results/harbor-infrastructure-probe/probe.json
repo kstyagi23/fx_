@@ -1,0 +1,11 @@
+{
+  "kind": "synthetic_model_free_infrastructure_probe",
+  "started_utc": "2026-12-24T08:27:03.201064+00:00",
+  "benchmark_trial": false,
+  "harbor_version": "0.24.0",
+  "backend": "docker",
+  "n_concurrent": 1,
+  "exit_code": 1,
+  "ended_utc": "2026-12-24T08:27:05.270727+00:00",
+  "container_launched": false
+}

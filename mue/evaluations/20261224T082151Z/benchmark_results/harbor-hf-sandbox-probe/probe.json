@@ -1,0 +1,14 @@
+{
+  "kind": "synthetic_model_free_infrastructure_probe",
+  "started_utc": "2026-12-24T08:28:43.287260+00:00",
+  "benchmark_trial": false,
+  "harbor_version": "0.24.0",
+  "backend": "hf-sandbox",
+  "n_concurrent": 1,
+  "exit_code": 0,
+  "ended_utc": "2026-12-24T08:29:14.338865+00:00",
+  "container_launched": false,
+  "harbor_exception_type": "HfHubHTTPError",
+  "harbor_verifier_present": false,
+  "cli_zero_is_not_proof_of_trial_success": true
+}

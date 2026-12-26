@@ -1,0 +1,93 @@
+{
+  "timestamp_utc": "2026-12-24T08:46:52.159375+00:00",
+  "integrity_checks_passed": true,
+  "evaluation_complete": false,
+  "official_benchmark_smoke_complete": false,
+  "official_benchmark_trials_started": 0,
+  "model_identity_verified": false,
+  "complete_period_resource_coverage": false,
+  "checks": {
+    "planned_slots_match_pinned_manifest": {
+      "passed": true,
+      "detail": "585 unique planned slots; no slot is labeled as a completed trial."
+    },
+    "no_fabricated_benchmark_rows": {
+      "passed": true,
+      "detail": "0 benchmark trial rows; scores are unavailable."
+    },
+    "summary_reconciles_with_plan": {
+      "passed": true,
+      "detail": "Planned counts match the manifest; no unsupported score or interval is published."
+    },
+    "probes_separate_from_benchmark": {
+      "passed": true,
+      "detail": "Two failed synthetic isolation probes are not counted as benchmark failures."
+    },
+    "all_observed_model_calls_accounted_for": {
+      "passed": true,
+      "detail": "2 diagnostic request records; no benchmark calls."
+    },
+    "usage_has_source_or_unavailable_marker": {
+      "passed": true,
+      "detail": "Every recorded call identifies provider-reported or unavailable usage."
+    },
+    "provider_usage_reconciles_with_native_diagnostic": {
+      "passed": true,
+      "detail": "Meter totals match native final usage for the diagnostic, including repeated context."
+    },
+    "call_records_exclude_bodies_and_credentials": {
+      "passed": true,
+      "detail": "Structured call records contain no body, message, prompt or authorization fields."
+    },
+    "diagnostic_tool_call_succeeded": {
+      "passed": true,
+      "detail": "The calculator diagnostic and the fixed model-free sleep diagnostic both completed."
+    },
+    "diagnostic_resource_samples_present": {
+      "passed": true,
+      "detail": "Both diagnostics have at least one live process-tree sample; samples do not cover benchmark trials."
+    },
+    "diagnostic_executable_identity_reconciles": {
+      "passed": true,
+      "detail": "Both diagnostics use the release executable hash recorded in environment.json."
+    },
+    "sampler_provenance_preserved": {
+      "passed": true,
+      "detail": "The sampler used for the saved data and the corrected sampler are both retained."
+    },
+    "offline_instrumentation_tests_passed": {
+      "passed": true,
+      "detail": "The saved deterministic test log reports OK."
+    },
+    "interactive_report_has_no_external_scripts": {
+      "passed": true,
+      "detail": "The HTML embeds its plotting library and identifies the blocked status."
+    },
+    "local_report_links_resolve": {
+      "passed": true,
+      "detail": "Checked 32 report links; unresolved: none."
+    },
+    "diagnostic_plot_files_present": {
+      "passed": true,
+      "detail": "Diagnostic-only CPU, RAM, GPU and token plots have valid PNG signatures."
+    },
+    "no_exact_known_credential_matches": {
+      "passed": true,
+      "detail": "Scanned 69 files for exact known values; this is not an exhaustive secret audit."
+    }
+  },
+  "secret_scan_scope": {
+    "configured_credential_names_checked": true,
+    "inherited_secret_named_variables_checked": true,
+    "cached_huggingface_token_checked": true,
+    "exact_matches_only": true
+  },
+  "files_with_exact_known_credential_match": [],
+  "unverified": [
+    "absence of unknown secrets",
+    "original environment file before/after hash (no baseline hash was recorded)",
+    "hidden-test access by any future agent",
+    "network isolation and official verifiers",
+    "full-evaluation metering and resource coverage"
+  ]
+}

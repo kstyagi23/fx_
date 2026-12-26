@@ -1,0 +1,72 @@
+{
+  "captured_utc": "2026-12-24T08:33:14.341569+00:00",
+  "leaderboard_space_commit": "62314e1806886cf53a2277c5b976911b95e71eef",
+  "leaderboard_version": "0.1.22",
+  "sources": [
+    {
+      "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard/raw/62314e1806886cf53a2277c5b976911b95e71eef/README.md",
+      "local_file": "README.md",
+      "sha256": "75f34a90a35ff2bc83adb11c8ab1aef3bfc149f44f1d7012611edea02ab94fe1",
+      "bytes": 9573
+    },
+    {
+      "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard/raw/62314e1806886cf53a2277c5b976911b95e71eef/CHANGELOG.md",
+      "local_file": "CHANGELOG.md",
+      "sha256": "534b0c9816e4fb7ea01319ca082c16346169c2fd7147a8c09d16692edc686cc3",
+      "bytes": 274535
+    },
+    {
+      "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard/raw/62314e1806886cf53a2277c5b976911b95e71eef/hlb/data/benchmarks.json",
+      "local_file": "benchmarks.json",
+      "sha256": "e831d42e76e37a506683b833cb35b9a34341e9306c9d0caa955eb0bbbffde612",
+      "bytes": 78027
+    },
+    {
+      "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard/raw/62314e1806886cf53a2277c5b976911b95e71eef/pyproject.toml",
+      "local_file": "pyproject.toml",
+      "sha256": "914cd9d0ff002406e3fce715aa5035dd8f6f8a0e3fa243b6eef812ad2c2b1569",
+      "bytes": 3533
+    }
+  ],
+  "benchmarks": {
+    "terminal-bench-2.1": {
+      "version": "2.1",
+      "repository": "https://github.com/harbor-framework/terminal-bench-2-1.git",
+      "commit": "d49e28f1e4ddd13d289e85a5f312a66750951932",
+      "path": "tasks",
+      "upstream_tasks": 89,
+      "leaderboard_full_tasks": 87,
+      "excluded": {
+        "qemu-startup": "Needs a patched QEMU image to run on HF Sandbox (the upstream image fails without KVM).",
+        "qemu-alpine-ssh": "Needs a patched QEMU image to run on HF Sandbox (the upstream image fails without KVM)."
+      },
+      "smoke_tasks": [
+        "configure-git-webserver",
+        "portfolio-optimization",
+        "rstan-to-pystan"
+      ]
+    },
+    "deep-swe": {
+      "version": "v1.1",
+      "repository": "https://github.com/datacurve-ai/deep-swe.git",
+      "commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea",
+      "path": "tasks",
+      "upstream_tasks": 113,
+      "leaderboard_full_tasks": 108,
+      "excluded": {
+        "helm-unified-manifest-stream": "Its reference solution fails 4 of its 5 target tests on HF Sandbox, so no harness can pass it.",
+        "vulture-persistent-analysis-cache": "Its grader fails correct solutions that add their options at the top of the DEFAULTS dict (13 of 15 early trials that passed all target tests failed this way).",
+        "langchain-request-coalescing": "A no-op agent check reported a stale test snapshot (FakeListChatModel's repr gained output_version=None; datacurve-ai/deep-swe#17). Historical trials on the pinned image passed this task; the check does not establish that those trials were impossible.",
+        "narwhals-rolling-window-suite": "A no-op agent check reported unrelated test failures with polars 1.40 or later (datacurve-ai/deep-swe#30). Historical trials on the pinned image passed this task; the check does not establish that those trials were impossible.",
+        "skrub-duration-encoding": "A no-op agent check reported unrelated deprecation failures with polars 1.40 or later (datacurve-ai/deep-swe#11, #30). Historical trials on the pinned image passed this task; the check does not establish that those trials were impossible."
+      },
+      "smoke_tasks": [
+        "eicrud-keyset-pagination-cursor",
+        "httpx-streaming-json-iteration",
+        "tengo-destructuring-bindings"
+      ]
+    }
+  },
+  "planned_trials": 585,
+  "task_definitions_or_hidden_tests_downloaded": false
+}

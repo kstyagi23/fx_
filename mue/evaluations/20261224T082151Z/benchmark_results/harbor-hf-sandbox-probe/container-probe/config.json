@@ -1,0 +1,19 @@
+{
+    "job_name": "container-probe",
+    "jobs_dir": "C:\\VAULT\\fx_\\mue\\evaluations\\20261224T082151Z\\benchmark_results\\harbor-hf-sandbox-probe",
+    "n_concurrent_trials": 1,
+    "quiet": true,
+    "environment": {
+        "type": "hf-sandbox"
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "C:\\VAULT\\fx_\\mue\\evaluations\\20261224T082151Z\\fixtures\\harbor-container-probe"
+        }
+    ]
+}

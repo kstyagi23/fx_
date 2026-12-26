@@ -1,0 +1,62 @@
+{
+  "scope": "diagnostic_not_benchmark",
+  "trial_id": "diagnostic-model-tool-01",
+  "started_utc": "2026-12-24T08:36:00.666592+00:00",
+  "ended_utc": "2026-12-24T08:36:01.539519+00:00",
+  "wall_seconds_including_startup_and_monitor_shutdown": 0.8729532999568619,
+  "agent_wall_seconds": 0.7445488999946974,
+  "model_identifier": "electron",
+  "executable_sha256": "2414d8cfc1c38a928aa18032e2dad5a7f7ae8ef995bc04fd0d915fc0c57543db",
+  "executable_version": "0.3.0",
+  "prompt": "Use the calculate tool to compute 19.95 * 7. Return the number.",
+  "tool_selection": [
+    "calculate"
+  ],
+  "ephemeral": true,
+  "concurrency": 1,
+  "exit_code": 0,
+  "stderr_error_codes": [],
+  "stderr_bytes": 0,
+  "monitor_exit_code": 0,
+  "first_model_start_seconds": 0.07113399996887892,
+  "tool_execution_seconds_observed": 0.006756500049959868,
+  "events": {
+    "turn_start": 1,
+    "model_start": 2,
+    "request_metadata": 2,
+    "text_delta": 3,
+    "tool_start": 1,
+    "tool_end": 1,
+    "turn_end": 1
+  },
+  "text_delta_bytes": 6,
+  "reasoning_delta_bytes": 0,
+  "final_event": {
+    "type": "turn_end",
+    "result": {
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 1392,
+        "output_tokens": 48,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": null
+      },
+      "model_steps": 2,
+      "tool_calls": 1,
+      "compactions": 0
+    },
+    "answer_contains_expected": true,
+    "answer_bytes": 6,
+    "timestamp_utc": "2026-12-24T08:36:01.433898+00:00",
+    "elapsed_seconds": 0.7613451999495737
+  },
+  "model_call_records": 2,
+  "successful_model_calls": 2,
+  "model_calls_with_complete_provider_usage": 2,
+  "token_usage_complete": true,
+  "input_tokens_provider_reported": 1392,
+  "output_tokens_provider_reported": 48,
+  "tool_call_observed": true,
+  "tool_calls_failed": 0,
+  "benchmark_verdict": null
+}

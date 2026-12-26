@@ -1,0 +1,11 @@
+{
+  "timestamp_utc": "2026-12-24T08:38:19.809224+00:00",
+  "executables": {
+    "docker": null,
+    "podman": null,
+    "wsl": "C:\\WINDOWS\\system32\\wsl.EXE"
+  },
+  "wsl_status_exit_code": null,
+  "wsl_status_text": null,
+  "wsl_status_error_kind": "TimeoutExpired"
+}

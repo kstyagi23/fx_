@@ -1,0 +1,14 @@
+{
+    "task": {
+        "path": "C:\\VAULT\\fx_\\mue\\evaluations\\20261224T082151Z\\fixtures\\harbor-container-probe"
+    },
+    "trial_name": "harbor-container-probe__N26avCz",
+    "trials_dir": "C:\\VAULT\\fx_\\mue\\evaluations\\20261224T082151Z\\benchmark_results\\harbor-hf-sandbox-probe\\container-probe",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "hf-sandbox"
+    },
+    "job_id": "d73ef90b-f330-401d-8bb8-d78a93ec7211"
+}

@@ -1,0 +1,8 @@
+{"type":"turn_start","resumed":false,"timestamp_utc":"2026-12-24T08:36:00.737299+00:00","elapsed_seconds":0.07063939998624846}
+{"type":"model_start","step":1,"timestamp_utc":"2026-12-24T08:36:00.743529+00:00","elapsed_seconds":0.07113399996887892}
+{"type":"request_metadata","request_bytes":1842,"message_count":1,"system_bytes":448,"max_output_tokens":4096,"tool_names":["calculate"],"timestamp_utc":"2026-12-24T08:36:00.744134+00:00","elapsed_seconds":0.077223599946592}
+{"type":"tool_start","id":"chatcmpl-tool-b5a781dd2551e22f","name":"calculate","timestamp_utc":"2026-12-24T08:36:01.253329+00:00","elapsed_seconds":0.5804805999505334}
+{"type":"tool_end","is_error":false,"id":"chatcmpl-tool-b5a781dd2551e22f","name":"calculate","timestamp_utc":"2026-12-24T08:36:01.259373+00:00","elapsed_seconds":0.5872371000004932}
+{"type":"model_start","step":2,"timestamp_utc":"2026-12-24T08:36:01.265570+00:00","elapsed_seconds":0.5929624999989755}
+{"type":"request_metadata","request_bytes":2258,"message_count":3,"system_bytes":448,"max_output_tokens":4096,"tool_names":["calculate"],"timestamp_utc":"2026-12-24T08:36:01.265851+00:00","elapsed_seconds":0.5991940999520011}
+{"type":"turn_end","result":{"stop_reason":"end_turn","usage":{"input_tokens":1392,"output_tokens":48,"reasoning_tokens":0,"cache_read_tokens":null},"model_steps":2,"tool_calls":1,"compactions":0},"answer_contains_expected":true,"answer_bytes":6,"timestamp_utc":"2026-12-24T08:36:01.433898+00:00","elapsed_seconds":0.7613451999495737}

@@ -1,0 +1,11 @@
+{
+  "trial_ids": [
+    "diagnostic-model-tool-01",
+    "diagnostic-resource-tree-01"
+  ],
+  "captured_source_path": "scripts/resource_monitor_captured.py",
+  "captured_source_sha256": "e0bd8ea00b29e8780f0ce9230b146e4e60c1e38418810aee2e07350d67db1b62",
+  "updated_source_path": "scripts/resource_monitor.py",
+  "updated_source_sha256": "57ac0d2bf9cb7a7115f919f67e077be1d2d144097a75aef39ce416f45396454f",
+  "change_after_capture": "Pair UTC and monotonic timestamps after system-counter collection; existing measurements are unchanged."
+}

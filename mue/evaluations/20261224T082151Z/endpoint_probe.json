@@ -1,0 +1,11 @@
+{
+  "timestamp_utc": "2026-12-24T08:23:16.472874+00:00",
+  "configured_model": "electron",
+  "sanitized_base_url": "https://xyz.aisdlcmarutisuzuki.com/v1",
+  "probe": "authenticated GET model list",
+  "http_status": 200,
+  "endpoint_reachable": true,
+  "configured_identifier_listed": true,
+  "actual_weights_or_revision_verified": false,
+  "model_list_parsed": true
+}

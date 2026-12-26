@@ -1,0 +1,121 @@
+{
+  "captured_utc": "2026-12-24T08:35:40.381730+00:00",
+  "evaluation_directory": "C:\\VAULT\\fx_\\mue\\evaluations\\20261224T082151Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "kernel_version": "10.0.26300",
+    "os_details": {
+      "Caption": "Microsoft Windows 11 Home Single Language",
+      "Version": "10.0.26300",
+      "BuildNumber": "26300",
+      "OSArchitecture": "64-bit"
+    },
+    "cpu": {
+      "Name": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+      "NumberOfCores": 10,
+      "NumberOfLogicalProcessors": 20
+    },
+    "physical_cpu_cores": 10,
+    "logical_cpu_threads": 20,
+    "total_ram_bytes": 24823836672,
+    "nvidia_gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "vram_mib": 6141,
+        "driver": "572.83"
+      }
+    ],
+    "video_controllers": [
+      {
+        "Name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "AdapterRAM": 4293918720,
+        "DriverVersion": "32.0.15.7283"
+      },
+      {
+        "Name": "AMD Radeon(TM) 880M Graphics",
+        "AdapterRAM": 536870912,
+        "DriverVersion": "32.0.22076.3"
+      }
+    ],
+    "video_controller_vram_note": "Windows AdapterRAM can truncate discrete VRAM and can describe shared-memory apertures; prefer nvidia-smi for the NVIDIA GPU."
+  },
+  "software": {
+    "python": "3.13.9",
+    "python_executable": "C:\\Users\\kstya\\anaconda3\\python.exe",
+    "psutil": "7.0.0",
+    "aiohttp": "3.14.3",
+    "matplotlib": "3.10.6",
+    "plotly": "6.3.0",
+    "harbor": "0.24.0",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "repository_commit": "53150a9f1ebc97f1a1b69014622cc04cc9b99854",
+    "mue_source_last_commit": "eaa0341f7e0980fd176c9145f1a2dd41ff5b3586",
+    "tracked_mue_source_dirty": false,
+    "measured_executable": "C:\\Users\\kstya\\AppData\\Local\\Temp\\opencode\\mue-build-20261224T082151Z\\release\\mue.exe",
+    "measured_executable_sha256": "2414d8cfc1c38a928aa18032e2dad5a7f7ae8ef995bc04fd0d915fc0c57543db",
+    "measured_executable_version": "mue 0.3.0 (native Rust, ABI 1)",
+    "build_command": "cargo build --workspace --release --locked --target-dir <isolated-build-dir>"
+  },
+  "model_file_configuration_sanitized": {
+    "model_identifier": "electron",
+    "base_url_sanitized": "https://xyz.aisdlcmarutisuzuki.com/v1",
+    "api": "chat_completions",
+    "context_window_tokens": 1100000,
+    "reasoning_effort": null,
+    "reasoning_summary": null,
+    "reasoning_mode": null,
+    "reasoning_context": null,
+    "thinking": null,
+    "temperature": null,
+    "output_limit_field": null,
+    "model_parameters": null,
+    "runtime_overrides": {},
+    "credential_configured": true
+  },
+  "benchmark_snapshots": {
+    "terminal-bench-2.1": {
+      "version": "2.1",
+      "repository": "https://github.com/harbor-framework/terminal-bench-2-1.git",
+      "commit": "d49e28f1e4ddd13d289e85a5f312a66750951932",
+      "path": "tasks",
+      "upstream_tasks": 89,
+      "leaderboard_full_tasks": 87,
+      "excluded": {
+        "qemu-startup": "Needs a patched QEMU image to run on HF Sandbox (the upstream image fails without KVM).",
+        "qemu-alpine-ssh": "Needs a patched QEMU image to run on HF Sandbox (the upstream image fails without KVM)."
+      },
+      "smoke_tasks": [
+        "configure-git-webserver",
+        "portfolio-optimization",
+        "rstan-to-pystan"
+      ]
+    },
+    "deep-swe": {
+      "version": "v1.1",
+      "repository": "https://github.com/datacurve-ai/deep-swe.git",
+      "commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea",
+      "path": "tasks",
+      "upstream_tasks": 113,
+      "leaderboard_full_tasks": 108,
+      "excluded": {
+        "helm-unified-manifest-stream": "Its reference solution fails 4 of its 5 target tests on HF Sandbox, so no harness can pass it.",
+        "vulture-persistent-analysis-cache": "Its grader fails correct solutions that add their options at the top of the DEFAULTS dict (13 of 15 early trials that passed all target tests failed this way).",
+        "langchain-request-coalescing": "A no-op agent check reported a stale test snapshot (FakeListChatModel's repr gained output_version=None; datacurve-ai/deep-swe#17). Historical trials on the pinned image passed this task; the check does not establish that those trials were impossible.",
+        "narwhals-rolling-window-suite": "A no-op agent check reported unrelated test failures with polars 1.40 or later (datacurve-ai/deep-swe#30). Historical trials on the pinned image passed this task; the check does not establish that those trials were impossible.",
+        "skrub-duration-encoding": "A no-op agent check reported unrelated deprecation failures with polars 1.40 or later (datacurve-ai/deep-swe#11, #30). Historical trials on the pinned image passed this task; the check does not establish that those trials were impossible."
+      },
+      "smoke_tasks": [
+        "eicrud-keyset-pagination-cursor",
+        "httpx-streaming-json-iteration",
+        "tengo-destructuring-bindings"
+      ]
+    }
+  },
+  "leaderboard_space_commit": "62314e1806886cf53a2277c5b976911b95e71eef",
+  "leaderboard_version": "0.1.22",
+  "diagnostic_concurrency": 1,
+  "benchmark_concurrency": null,
+  "benchmark_attempts_started": 0,
+  "credential_values_recorded": false
+}

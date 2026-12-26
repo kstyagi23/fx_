@@ -1,0 +1,1 @@
+benchmark,task_id,attempt,final_status,passed,infrastructure_failure,duration_seconds,input_tokens,output_tokens,reasoning_tokens,total_tokens,model_calls,tool_calls,tool_calls_failed,average_cpu_pct_normalized,peak_cpu_pct_normalized,average_rss_bytes,peak_rss_bytes,gpu_utilization_pct,gpu_memory_peak_mib
